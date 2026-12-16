@@ -256,10 +256,10 @@ body.gated{overflow:hidden}
 @keyframes flash{30%{box-shadow:0 0 0 10px color-mix(in srgb,var(--blue) 30%,transparent)}}
 .free{font:12px 'Geist Mono',monospace;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-top:4px}
 #dlgWheel{width:min(520px,calc(100% - 24px));text-align:center}
-.wbox{position:relative;width:min(370px,100%);aspect-ratio:1;margin:20px auto 10px}
+.wbox{position:relative;width:min(390px,100%);aspect-ratio:1;margin:34px auto 12px}
 .wbox canvas{width:100%;height:100%;display:block}
-.wptr{position:absolute;left:50%;top:-8px;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:28px solid var(--blue);transform:translateX(-50%);transform-origin:50% 0;transition:transform .14s;filter:drop-shadow(0 2px 0 var(--card))}
-.wptr.kick{transform:translateX(-50%) rotate(-20deg);transition:none}
+.wptr{position:absolute;left:calc(50% - 3px);top:-22px;width:34px;height:46px;transform:translateX(-50%);transform-origin:50% 15px;transition:transform .14s;z-index:1}
+.wptr.kick{transform:translateX(-50%) rotate(-16deg);transition:none}
 .wres{display:grid;gap:4px;justify-items:center;min-height:0}
 .wres h3{font:400 52px/1 'Instrument Serif',serif;color:var(--blue);animation:pop .6s both}
 .wres p{animation:pop .6s .15s both}
@@ -427,7 +427,7 @@ body.gated{overflow:hidden}
 <dialog id="dlgWheel" aria-labelledby="wT">
   <div class="dlg-top"><h3 id="wT">La roue des chambres</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
   <p class="mute" id="wSub" style="margin-top:8px"></p>
-  <div class="wbox"><canvas id="wheel" aria-hidden="true"></canvas><span class="wptr" id="wPtr"></span></div>
+  <div class="wbox"><canvas id="wheel" aria-hidden="true"></canvas><svg class="wptr" id="wPtr" viewBox="0 0 34 46" aria-hidden="true"><path d="M17 44 4 18a14 14 0 1 1 26 0Z" fill="var(--blue)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><circle cx="17" cy="15" r="5" fill="var(--card)" stroke="var(--ink)" stroke-width="1.2"/></svg></div>
   <div class="wres" id="wRes" aria-live="polite"></div>
   <button class="btn pri" id="wGo" type="button">Lancer la roue</button>
 </dialog>
@@ -980,34 +980,59 @@ function cssColor(v) { const i = document.createElement("i"); i.style.color = `v
 function openWheel() {
   if (!need()) return;
   const free = freeRooms();
-  wheel = {segs: free, rot: 0, spinning: false};
+  wheel = {segs: free, rot: 0, spinning: false, looping: wheel?.looping};
   $("#wRes").innerHTML = ""; $("#wGo").hidden = false; $("#wGo").disabled = !free.length;
   $("#wSub").textContent = free.length ? `${free.length} chambre${free.length > 1 ? "s" : ""} encore disponible${free.length > 1 ? "s" : ""}, chacune avec exactement la même chance. Un seul lancer pour vous deux.` : "Toutes les chambres sont déjà attribuées.";
-  $("#dlgWheel").showModal(); drawWheel();
+  $("#dlgWheel").showModal(); if (!wheel.looping) wheelLoop();
+}
+const TONE = {1: "#7A3E6A", 2: "#9EA3AB", 3: "#1FA595", 4: "#F2B53A", 5: "#F26B5B", 6: "#2F4BFF", 7: "#E98AAE"};
+const shortName = r => r.label ? "à négocier" : r.name.replace(/^(la chambre|le dortoir( des)?)\s*/i, "");
+const lightTxt = hex => { const n = parseInt(hex.slice(1), 16), l = .299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255); return l < 150; };
+function wheelLoop() {
+  if (!wheel || !$("#dlgWheel").open) { if (wheel) wheel.looping = false; return; }
+  wheel.looping = true; drawWheel(); requestAnimationFrame(wheelLoop);
 }
 function drawWheel() {
   const cv = $("#wheel"), W = cv.clientWidth || 340, dpr = Math.min(2, devicePixelRatio || 1);
   if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(W * dpr); }
-  const c = cv.getContext("2d"), n = Math.max(1, wheel.segs.length), st = 2 * Math.PI / n, r = W / 2 - 4;
+  const c = cv.getContext("2d"), n = Math.max(1, wheel.segs.length), st = 2 * Math.PI / n, R = W / 2 - 8, rim = Math.max(14, R * .1), r = R - rim, now = performance.now() / 1000;
   wheel.col ||= {ink: cssColor("--ink"), blue: cssColor("--blue"), card: cssColor("--card")};
-  const {ink, blue, card} = wheel.col;
-  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, W); c.save(); c.translate(W / 2, W / 2);
-  c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fillStyle = card; c.fill();
-  c.rotate(wheel.rot);
+  const {ink, blue, card} = wheel.col, cx = W / 2 - 3, cy = W / 2 - 3;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, W); c.lineJoin = "round";
+  // ombre portée franche, comme les cartes du site
+  c.beginPath(); c.arc(cx + 6, cy + 6, R, 0, Math.PI * 2); c.fillStyle = blue; c.fill();
+  // jante
+  c.beginPath(); c.arc(cx, cy, R, 0, Math.PI * 2); c.fillStyle = card; c.fill(); c.strokeStyle = ink; c.lineWidth = 1.4; c.stroke();
+  c.save(); c.translate(cx, cy); c.rotate(wheel.rot);
   wheel.segs.forEach((num, i) => {
-    const a0 = -Math.PI / 2 + (i - .5) * st;
+    const a0 = -Math.PI / 2 + (i - .5) * st, room = roomOf(num), tone = TONE[num], dim = wheel.win !== undefined && wheel.win !== i;
     c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, a0, a0 + st); c.closePath();
-    c.globalAlpha = i % 2 ? .05 : .15; c.fillStyle = blue; c.fill();
-    c.globalAlpha = .55; c.strokeStyle = ink; c.lineWidth = .8; c.stroke();
-    c.save(); c.rotate(i * st); c.globalAlpha = 1; c.fillStyle = ink; c.textAlign = "center"; c.textBaseline = "middle";
-    c.font = `${Math.round(Math.min(40, r * .55, r * st * .5) * (roomOf(num).label ? .62 : 1))}px 'Instrument Serif', Georgia, serif`; c.fillText(roomOf(num).label || String(num), 0, -r * .74);
-    c.globalAlpha = .35; c.beginPath(); c.arc(0, -r * .93, 1.6, 0, Math.PI * 2); c.fill(); c.restore();
+    c.globalAlpha = dim ? .25 : 1;
+    if (tone) { c.fillStyle = tone; c.fill(); }
+    else { c.fillStyle = card; c.fill(); c.save(); c.clip(); c.strokeStyle = blue; c.globalAlpha = dim ? .12 : .35; c.lineWidth = 1; for (let d = -2 * r; d < 2 * r; d += 7) { c.beginPath(); c.moveTo(d, -r); c.lineTo(d + 2 * r, r); c.stroke(); } c.restore(); c.globalAlpha = dim ? .25 : 1; }
+    c.strokeStyle = ink; c.lineWidth = 1.1; c.stroke();
+    c.save(); c.rotate(i * st); c.textAlign = "center"; c.textBaseline = "middle";
+    const txt = tone && lightTxt(tone) ? "#fff" : ink, big = Math.min(46, r * .34, r * st * .52);
+    c.fillStyle = txt; c.font = `${Math.round(big * (room.label ? .7 : 1))}px 'Instrument Serif', Georgia, serif`; c.fillText(room.label || String(num), 0, -r * .76);
+    c.font = `500 ${Math.round(Math.max(8, Math.min(11, r * st * .11)))}px 'Geist Mono', ui-monospace, monospace`; c.globalAlpha *= .85; c.fillText(shortName(room).toUpperCase(), 0, -r * .5);
+    c.restore();
+    // clou à chaque frontière
+    c.save(); c.rotate(a0 + Math.PI / 2); c.globalAlpha = 1; c.beginPath(); c.arc(0, -r - rim * .02, 2.6, 0, Math.PI * 2); c.fillStyle = card; c.fill(); c.strokeStyle = ink; c.lineWidth = 1; c.stroke(); c.restore();
   });
-  c.restore(); c.globalAlpha = 1;
-  c.beginPath(); c.arc(W / 2, W / 2, r, 0, Math.PI * 2); c.strokeStyle = ink; c.lineWidth = 1.3; c.stroke();
-  c.beginPath(); c.arc(W / 2, W / 2, r - 7, 0, Math.PI * 2); c.lineWidth = .5; c.globalAlpha = .4; c.stroke(); c.globalAlpha = 1;
-  c.beginPath(); c.arc(W / 2, W / 2, r * .14, 0, Math.PI * 2); c.fillStyle = card; c.fill(); c.lineWidth = 1.2; c.stroke();
-  c.beginPath(); c.arc(W / 2, W / 2, r * .05, 0, Math.PI * 2); c.fillStyle = blue; c.fill();
+  c.globalAlpha = 1; c.restore();
+  c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.strokeStyle = ink; c.lineWidth = 1.4; c.stroke();
+  // ampoules de fête foraine sur la jante
+  const nb = 24, phase = wheel.spinning ? Math.floor(now * 14) : wheel.win !== undefined ? Math.floor(now * 4) : Math.floor(now * 1.6);
+  for (let i = 0; i < nb; i++) {
+    const a = i / nb * Math.PI * 2, x = cx + Math.cos(a) * (R - rim / 2), y = cy + Math.sin(a) * (R - rim / 2);
+    const on = wheel.spinning ? (i + phase) % 3 === 0 : wheel.win !== undefined ? phase % 2 === 0 : (i + phase) % 2 === 0;
+    c.beginPath(); c.arc(x, y, Math.max(2.4, rim * .2), 0, Math.PI * 2);
+    c.fillStyle = on ? "#F2B53A" : card; c.fill(); c.strokeStyle = ink; c.globalAlpha = on ? .9 : .45; c.lineWidth = .8; c.stroke(); c.globalAlpha = 1;
+  }
+  // moyeu
+  c.beginPath(); c.arc(cx, cy, r * .2, 0, Math.PI * 2); c.fillStyle = card; c.fill(); c.strokeStyle = ink; c.lineWidth = 1.4; c.stroke();
+  c.beginPath(); c.arc(cx, cy, r * .2 - 4, 0, Math.PI * 2); c.lineWidth = .6; c.globalAlpha = .5; c.stroke(); c.globalAlpha = 1;
+  c.fillStyle = blue; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `italic ${Math.round(r * .13)}px 'Instrument Serif', Georgia, serif`; c.fillText("covid", cx, cy + 1);
 }
 async function spin() {
   if (!wheel || wheel.spinning || !me) return;
@@ -1029,14 +1054,14 @@ async function spin() {
   await new Promise(done => {
     const step = now => {
       const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 4);
-      wheel.rot = base + total * e; drawWheel();
+      wheel.rot = base + total * e;
       const idx = Math.floor(wheel.rot / st + .5);
       if (idx !== lastIdx) { lastIdx = idx; ptr.classList.add("kick"); requestAnimationFrame(() => ptr.classList.remove("kick")); }
       t < 1 ? requestAnimationFrame(step) : done();
     };
     requestAnimationFrame(step);
   });
-  wheel.spinning = false; const r = roomOf(room);
+  wheel.spinning = false; wheel.win = k; const r = roomOf(room);
   $("#wGo").hidden = true; $("#wSub").textContent = "Le résultat est enregistré pour vous deux.";
   $("#wRes").innerHTML = `<span class="mono mute">Votre chambre</span><h3>${esc(roomNo(room))}</h3><p class="serif" style="font-size:24px">${esc(r.name)}</p><button class="btn pri" type="button" data-room="${room}" style="margin-top:10px">Découvrir la chambre</button>`;
   render();
@@ -1244,60 +1269,7 @@ const Chateau = (() => {
 
   const LW = (() => { const v = [-.5, .78, .42], n = Math.hypot(...v); return v.map(x => x / n); })();
 
-  // ---------- la bande (silhouettes illustrées, animées)
-  const SHIRT = ["#F26B5B", "#F2B53A", "#3FB58F", "#7FB0F0", "#E98AAE", "#8E6CE8", "#F08A3C", "#2F4BFF"];
-  const SKIN = ["#F3D3BA", "#E6B793", "#C98E66", "#8D5A3B"], HAIR = ["#2B2118", "#5A3A22", "#C99A55", "#1A1A1A", "#8A4B2A"], PANTS = ["#2B3352", "#6E86B8", "#3A3A3A", "#C9B48E"];
-  const people = [
-    {p: [-4, 0, -27], A: "kickPrep", B: "kick", sp: 2.4, mode: "burst"},
-    {p: [2, 0, -24], A: "run", B: "run2", sp: 9, path: [6, 3.5, .23, 0]},
-    {p: [5, 0, -27], A: "run", B: "run2", sp: 8.5, path: [5, 3.5, .19, 2]},
-    {p: [8, 0, -23], A: "run", B: "run2", sp: 9.5, path: [3.5, 4, .27, 4]},
-    {p: [13, 0, -25.5], A: "goal", B: "goal2", sp: .9, path: [0, 1.4, .45, 0], mode: "slow"},
-    {p: [3, 0, -25.5], ball: 1, path: [7, 3.2, .23, 1]},
-    {jump: 1},
-    {p: [2.5, 0, 34], A: "swim", B: "swim2", sp: 3, path: [0, 6, .12, 0], swim: 1},
-    {p: [-2.6, 0, 30], A: "stand", B: "cheer", sp: .5, mode: "gesture"},
-    {p: [-4.2, .42, 32.3], A: "lie", B: "lie2", sp: .25, mode: "gesture"},
-    {p: [9.2, .42, 33.3], A: "read", B: "read2", sp: .2, flip: 1, mode: "gesture", ph: 2},
-    {p: [-.8, 0, 13.9], A: "sit", B: "sit2", sp: .31, mode: "gesture"},
-    {p: [4.2, 0, 13.9], A: "sit", B: "sit2", sp: .35, ph: 2.6, mode: "gesture"},
-    {p: [1.7, 0, 18.1], A: "sit", B: "sit2", sp: .29, flip: 1, ph: 3.9, mode: "gesture"},
-    {p: [6.7, 0, 18.1], A: "sit", B: "sit2", sp: .25, flip: 1, ph: .7, mode: "gesture"},
-    {p: [-12.4, -.35, 15.3], A: "cards", B: "cards2", sp: .33, ph: 1.1, mode: "gesture"},
-    {p: [-8, -.35, 16.6], A: "sit", B: "sit2", sp: .27, flip: 1, ph: 4.2, mode: "gesture"},
-    {p: [-10.2, -.3, 18.9], A: "lie", B: "lie2", sp: .22, ph: 2.2, mode: "gesture"},
-    {p: [3.5, 0, 11.4], A: "serve", B: "serve2", sp: 6, path: [5, 0, .09, 0], walk: 1},
-    {p: [-26, 0, -6.2], A: "cards", B: "cards2", sp: .45, mode: "gesture"},
-    {p: [-26, 0, -1.8], A: "cards", B: "cards2", sp: .38, flip: 1, ph: 1.7, mode: "gesture"},
-    {p: [-28.2, 0, -4], A: "cards", B: "cards2", sp: .52, ph: 3.1, mode: "gesture"},
-    {p: [-23.8, 0, -4], A: "cards", B: "cards2", sp: .41, flip: 1, ph: 4.4, mode: "gesture"},
-    {p: [21, 0, 5.5], A: "throw", B: "throw2", sp: .5, mode: "gesture"},
-    {p: [22.8, 0, 7.2], A: "stand", B: "stand2", sp: .3, flip: 1, mode: "gesture"},
-    {p: [-20.8, 0, 14.5], A: "guitar", B: "guitar2", sp: 9, mode: "strum"},
-    {p: [27, 0, 16], A: "lie", B: "lie2", sp: .2, ph: 4, mode: "gesture"}
-  ];
-  people.forEach((m, i) => { grp(null, "none", .2); cur.fig = m; m.flip = m.flip ? -1 : 1; m.ph = m.ph || 0; m.col = {s: SHIRT[i % SHIRT.length], k: SKIN[(i * 3) % 4], h: HAIR[(i * 7) % 5], p: PANTS[(i * 5) % 4]}; if (m.jump) m.p = [-4.5, 0, 31]; });
-
-  // ---------- préparation
-  const T_DRAW = 4.6, DUR = .8;
-  // traits d'architecte : les arêtes principales débordent légèrement des angles
-  const EXT = {l: .55, h: .4};
-  for (const it of I) it.lines = it.lines.flatMap(g => {
-    const e = EXT[g.k]; if (!e) return [g];
-    const out = [];
-    for (let i = 1; i < g.p.length; i++) {
-      const a = g.p[i - 1], b = g.p[i], d = b.map((v, j) => v - a[j]), L = Math.hypot(...d); if (L < 1e-6) continue;
-      const u = d.map(v => v / L), ee = Math.min(e, L * .25);
-      out.push({k: g.k, p: [a.map((v, j) => v - u[j] * ee), b.map((v, j) => v + u[j] * ee)]});
-    }
-    return out;
-  });
-  I.forEach((it, n) => {
-    it.t0 = it.ground ? 0 : n / I.length * (T_DRAW - 1.6);
-    it.lines.forEach((g, j) => { let L = 0; g.len = [0]; for (let i = 1; i < g.p.length; i++) { const a = g.p[i - 1], b = g.p[i]; L += Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); g.len.push(L); } g.L = L; g.t0 = it.t0 + j / Math.max(1, it.lines.length) * .7; });
-  });
-
-  // ---------- poses (deux à deux, même structure)
+  // ---------- la bande : 22 silhouettes au trait qui vivent leur vie sur tout le domaine
   const POSE = {
     stand: {h: [0, 1.95], t: [0, 1.68, 0, 1], g: [[0, 1, -.14, .5, -.18, 0], [0, 1, .14, .5, .18, 0]], a: [[0, 1.6, -.28, 1.3, -.3, 1.02], [0, 1.6, .28, 1.3, .3, 1.02]], x: []},
     stand2: {h: [0, 1.95], t: [0, 1.68, 0, 1], g: [[0, 1, -.14, .5, -.18, 0], [0, 1, .14, .5, .18, 0]], a: [[0, 1.6, -.3, 1.3, -.08, 1.15], [0, 1.6, .35, 1.85, .45, 2.15]], x: []},
@@ -1330,30 +1302,159 @@ const Chateau = (() => {
   };
   const lerp = (a, b, t) => Array.isArray(a) ? a.map((v, i) => lerp(v, b[i], t)) : typeof a === "object" ? Object.fromEntries(Object.keys(a).map(k => [k, lerp(a[k], b[k], t)])) : a + (b - a) * t;
   const sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
-  const wander = (m, t) => { const [ax, az, w, ph] = m.path || [0, 0, 0, 0]; return [m.p[0] + ax * (.65 * Math.sin(w * t + ph) + .35 * Math.sin(.41 * w * t + 1.7 * ph + 1)), m.p[1], m.p[2] + az * (.6 * Math.sin(1.27 * w * t + ph * .7) + .4 * Math.sin(.29 * w * t + ph + 2))]; };
-  function animFig(m, t) {
-    m.show = 1; m.splash = -1;
-    if (m.jump) { // attente, élan, bombe, nage jusqu'au bord, retour à pied : boucle de 14 s
-      const u = (t + 3) % 14;
-      if (u < 3) { m.cur = [-4.5, 0, 31]; m.pose = lerp(POSE.stand, POSE.stand2, sm(Math.sin(u * 1.2))); m.fl = 1; }
-      else if (u < 4.1) { const v = (u - 3) / 1.1; m.cur = [-4.5 + 3 * v, 0, 31]; m.pose = lerp(POSE.run, POSE.run2, (Math.sin(u * 14) + 1) / 2); m.fl = 1; }
-      else if (u < 5) { const v = (u - 4.1) / .9; m.cur = [-1.5 + 4 * v, 3.6 * 4 * v * (1 - v), 31]; m.pose = POSE.jump; }
-      else if (u < 6.2) { m.cur = [2.5, 0, 31]; m.show = 0; m.splash = (u - 5) / 1.6; }
-      else if (u < 9.5) { const v = (u - 6.2) / 3.3; m.cur = [2.5 - 3.2 * v, 0, 31 - .5 * v]; m.pose = lerp(POSE.swim, POSE.swim2, (Math.sin(u * 4) + 1) / 2); m.fl = -1; if (u < 7.4) m.splash = (u - 5) / 1.6; }
-      else { const v = (u - 9.5) / 4.5; m.cur = [-1.9 - 2.6 * v, 0, 30.5 + .5 * v]; m.pose = lerp(POSE.walk, POSE.walk2, (Math.sin(u * 6) + 1) / 2); m.fl = -1; }
-      return;
+  let seed = /still=/.test(location.search) ? 4242 : 1 + Math.floor(Math.random() * 2e9);
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  // obstacles au sol (x0, x1, z0, z1) : logis, tours, table, salon, piscine, table de cartes
+  const OBS = [[-14.6, 14.6, -9.6, 9.6], [-18, -10.8, -13, 13], [-2.4, 9.4, 13, 19], [-14, -6.4, 12.2, 19.8], [-2, 7, 25.2, 42.8], [-28.8, -23.2, -6.8, -1.2]];
+  const inBox = (x, z, o, m = 0) => x > o[0] - m && x < o[1] + m && z > o[2] - m && z < o[3] + m;
+  const free = (x, z) => Math.hypot(x, z - 4) < 37 && !OBS.some(o => inBox(x, z, o, .6));
+  const hits = (a, b, o) => {
+    let t0 = 0, t1 = 1; const dx = b[0] - a[0], dz = b[2] - a[2];
+    for (const [p, q] of [[-dx, a[0] - o[0]], [dx, o[1] - a[0]], [-dz, a[2] - o[2]], [dz, o[3] - a[2]]]) {
+      if (Math.abs(p) < 1e-9) { if (q < 0) return false; continue; }
+      const r = q / p; if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; }
     }
-    m.cur = wander(m, t);
-    if (m.ball) { m.cur[1] = Math.abs(Math.sin(t * 3.2)) * .8 * (.6 + .4 * Math.sin(t * .37)); return; }
-    let f;
-    if (m.mode === "gesture") f = sm(Math.sin(t * m.sp + m.ph) * 1.6 - .5) * (.85 + .15 * Math.sin(t * 2.3 + m.ph));
-    else if (m.mode === "strum") f = (Math.sin(t * m.sp) + 1) / 2 * sm(Math.sin(t * .4 + m.ph) * 2 + .6);
-    else if (m.mode === "burst") f = sm(Math.sin(t * m.sp) * 1.5 + .2 * Math.sin(t * .31));
-    else if (m.mode === "slow") f = sm((Math.sin(t * m.sp + m.ph) + 1) / 2);
-    else f = (Math.sin(t * m.sp + m.ph) + 1) / 2;
-    m.pose = lerp(POSE[m.A], POSE[m.B], f);
-    if (m.path) { const n = wander(m, t + .05); const dx = n[0] - m.cur[0], dz = n[2] - m.cur[2]; m.fl = Math.abs(dx) > .002 ? Math.sign(dx) : m.flip; } else m.fl = m.flip;
+    return t0 < t1;
+  };
+  const NODES = OBS.flatMap(o => [[o[0] - 1.1, 0, o[2] - 1.1], [o[1] + 1.1, 0, o[2] - 1.1], [o[1] + 1.1, 0, o[3] + 1.1], [o[0] - 1.1, 0, o[3] + 1.1]]).filter(p => !OBS.some(o => inBox(p[0], p[2], o, .3)));
+  function wayTo(a, b) { // plus court chemin qui contourne les obstacles
+    const act = OBS.filter(o => !inBox(a[0], a[2], o, .05) && !inBox(b[0], b[2], o, .05)), clear = (p, q) => !act.some(o => hits(p, q, o));
+    if (clear(a, b)) return [b];
+    const N = [a, ...NODES, b], n = N.length, d = Array(n).fill(1e9), pr = Array(n).fill(-1), done = Array(n).fill(false); d[0] = 0;
+    for (;;) {
+      let u = -1; for (let i = 0; i < n; i++) if (!done[i] && (u < 0 || d[i] < d[u])) u = i;
+      if (u < 0 || d[u] >= 1e9 || u === n - 1) break; done[u] = true;
+      for (let v = 0; v < n; v++) if (!done[v]) { const w = d[u] + Math.hypot(N[v][0] - N[u][0], N[v][2] - N[u][2]); if (w < d[v] && clear(N[u], N[v])) { d[v] = w; pr[v] = u; } }
+    }
+    if (pr[n - 1] < 0) return [b];
+    const out = []; for (let v = n - 1; v > 0; v = pr[v]) out.unshift(N[v].slice()); return out;
+  };
+  const spot = (c, r) => { for (let i = 0; i < 60; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * r, x = c[0] + Math.cos(a) * d, z = c[2] + Math.sin(a) * d; if (free(x, z)) return [x, 0, z]; } return [0, 0, 22]; };
+  const TABLE = [3.5, 0, 16], LOUNGE = [-10.2, 0, 16], CARDS = [-26, 0, -4];
+  const SEATS = [
+    ...[-.8, 1.7, 4.2, 6.7].flatMap(x => [{p: [x, 0, 13.9], k: "sit", look: TABLE}, {p: [x, 0, 18.1], k: "sit", look: TABLE}]),
+    ...[[-12.6, 15.2], [-12.6, 16.8], [-7.8, 15.2], [-7.8, 16.8], [-10.2, 13.3], [-10.2, 18.7]].map(([x, z]) => ({p: [x, -.35, z], k: "sit", look: LOUNGE})),
+    ...[[-26, -6.2], [-26, -1.8], [-28.2, -4], [-23.8, -4]].map(([x, z]) => ({p: [x, 0, z], k: "cards", look: CARDS})),
+    {p: [-4.2, .42, 32.3], k: "lie"}, {p: [9.2, .42, 33.3], k: "read"}
+  ];
+  const HOT = [[0, 0, 22], [-8, 0, 24], [14, 0, 20], [20, 0, 6], [-22, 0, 8], [0, 0, -14], [18, 0, -10], [-22, 0, -18], [13, 0, 34], [-14, 0, 30]];
+  const FIELD = [-9, 13, -34, -17], fieldPt = () => [FIELD[0] + rnd() * (FIELD[1] - FIELD[0]), 0, FIELD[2] + rnd() * (FIELD[3] - FIELD[2])];
+  const ball = {ball: 1, cur: [2, 0, -25.5], v: [0, 0]};
+  const agents = [];
+  const PLANS = {
+    seat: [3, m => { const s = SEATS.filter(s => !s.who && s.k !== "lie" && s.k !== "read"); if (!s.length) return null; const t = pick(s); t.who = m;
+      const A = t.k === "cards" ? ["cards", "cards2"] : ["sit", "sit2"];
+      return [{type: "go", to: [t.p[0], 0, t.p[2]]}, {type: "act", A: A[0], B: A[1], sp: .25 + rnd() * .2, dur: 14 + rnd() * 26, at: t.p, look: t.look}, {type: "free", slot: t}]; }],
+    lounger: [1, m => { const s = SEATS.filter(s => !s.who && (s.k === "lie" || s.k === "read")); if (!s.length) return null; const t = pick(s); t.who = m;
+      return [{type: "go", to: [t.p[0] + .6, 0, t.p[2]]}, {type: "act", A: t.k, B: t.k + "2", sp: .2, dur: 18 + rnd() * 30, at: t.p}, {type: "free", slot: t}]; }],
+    chat: [2.6, m => { const to = spot(pick(HOT), 4.5); return [{type: "go", to}, {type: "act", A: "stand", B: rnd() < .25 ? "cheer" : "stand2", sp: .4 + rnd() * .5, dur: 6 + rnd() * 14, at: to, look: "near", stand: 1}]; }],
+    stroll: [2, m => { const to = spot([0, 0, 4], 36); return [{type: "go", to}, {type: "act", A: "stand", B: "stand2", sp: .3, dur: 1.5 + rnd() * 3, at: to, stand: 1}]; }],
+    foot: [1.7, m => agents.filter(a => a.q[0]?.type === "foot" || a.q[1]?.type === "foot").length >= 6 ? null : [{type: "go", to: fieldPt()}, {type: "foot", dur: 20 + rnd() * 30}]],
+    swim: [1.4, m => { const z = 28 + rnd() * 12, z2 = 28 + rnd() * 12; return [{type: "go", to: [-2.4, 0, z]}, {type: "jump", from: [-2.4, 0, z], to: [.6, 0, z]},
+      {type: "swim", to: [1 + rnd() * 4, 0, 27 + rnd() * 14]}, {type: "swim", to: [1 + rnd() * 4, 0, 27 + rnd() * 14]}, {type: "swim", to: [-.6, 0, z2]}, {type: "go", to: [-2.4, 0, z2], sp: 1}]; }],
+    inside: [.9, m => [{type: "go", to: [2.8, 0, 11]}, {type: "go", to: [2.8, 0, 9.2], sp: 1}, {type: "hide", dur: 5 + rnd() * 14}, {type: "go", to: [2.8 + (rnd() - .5) * 3, 0, 11.5], sp: 1.3}]],
+    guitar: [.5, m => agents.some(a => a.q.some(s => s.A === "guitar")) ? null : (to => [{type: "go", to}, {type: "act", A: "guitar", B: "guitar2", sp: 9, mode: "strum", dur: 20 + rnd() * 20, at: to}])(spot([-17, 0, 22], 5))],
+    petanque: [.8, m => { const to = spot([21, 0, 6], 3); return [{type: "go", to}, {type: "act", A: "throw", B: "throw2", sp: .5, dur: 10 + rnd() * 14, at: to, look: [21, 0, 10], stand: 1}]; }]
+  };
+  function choose(m) {
+    const ks = Object.keys(PLANS).filter(k => k !== m.last);
+    for (let i = 0; i < 12; i++) {
+      let r = rnd() * ks.reduce((s, k) => s + PLANS[k][0], 0), k = ks[0];
+      for (const kk of ks) { r -= PLANS[kk][0]; if (r <= 0) { k = kk; break; } }
+      const q = PLANS[k][1](m); if (q) { m.last = k; return q; }
+    }
+    return PLANS.stroll[1](m);
   }
+  function gait(ph, run) {
+    const A = run ? .5 : .3, lift = run ? .32 : .1, lean = run ? .1 : .02, by = (run ? .06 : .025) * Math.abs(Math.cos(ph)), hy = (run ? .96 : 1) + by;
+    const leg = sg => { const sn = Math.sin(ph + sg), cs = Math.cos(ph + sg), fx = A * sn, fy = lift * Math.max(0, cs); return [0, hy, fx / 2 + (run ? .16 : .06) + .08 * Math.max(0, cs), hy / 2 + fy * .6, fx, fy]; };
+    const arm = sg => { const sn = -Math.sin(ph + sg); return run ? [lean, 1.6 + by, .12 * sn + lean, 1.32 + by, .3 * sn + lean + .12, 1.5 + by] : [lean, 1.6 + by, .1 * sn + lean, 1.31 + by, .2 * sn + lean, 1.04 + by]; };
+    return {h: [lean * 1.4, 1.95 + by], t: [lean, 1.68 + by, 0, hy], g: [leg(0), leg(Math.PI)], a: [arm(0), arm(Math.PI)], x: []};
+  }
+  const nearest = m => { let b = null, bd = 7; for (const o of agents) if (o !== m && o.show) { const d = Math.hypot(o.cur[0] - m.cur[0], o.cur[2] - m.cur[2]); if (d < bd) { bd = d; b = o.cur; } } return b; };
+  function moveTo(m, to, dist) {
+    const dx = to[0] - m.cur[0], dz = to[2] - m.cur[2], d = Math.hypot(dx, dz);
+    if (d > 1e-4) m.dir = [dx / d, dz / d];
+    if (d <= dist) { m.cur = [to[0], 0, to[2]]; return true; }
+    m.cur = [m.cur[0] + dx / d * dist, 0, m.cur[2] + dz / d * dist]; return false;
+  }
+  function stepAgent(m, dt, t) {
+    if (!m.q.length) m.q = choose(m);
+    const s = m.q[0];
+    m.show = 1; m.look = null; m.swim = 0; m.shadow = 0;
+    if (s.type === "go") {
+      s.path ||= wayTo(m.cur, s.to);
+      const run = s.gait === "run", mv = (s.sp || m.walk) * dt;
+      if (moveTo(m, s.path[0], mv)) { s.path.shift(); if (!s.path.length) m.q.shift(); }
+      m.ph += mv * (run ? 1.7 : 2.7); m.pose = gait(m.ph, run); m.shadow = 1;
+    } else if (s.type === "act") {
+      s.el = (s.el || 0) + dt; m.cur = s.at.slice(); m.dir = null;
+      let f; if (s.mode === "strum") f = (Math.sin(t * s.sp) + 1) / 2 * sm(Math.sin(t * .4 + m.ph0) * 2 + .6);
+      else f = sm(Math.sin(t * s.sp + m.ph0) * 1.6 - .5) * (.85 + .15 * Math.sin(t * 2.3 + m.ph0));
+      m.pose = lerp(POSE[s.A], POSE[s.B], f); m.look = s.look === "near" ? nearest(m) : s.look || null; m.shadow = s.stand;
+      if (s.el >= s.dur) m.q.shift();
+    } else if (s.type === "hide") { s.el = (s.el || 0) + dt; m.show = 0; if (s.el >= s.dur) m.q.shift(); }
+    else if (s.type === "free") { s.slot.who = null; m.q.shift(); }
+    else if (s.type === "jump") {
+      s.el = (s.el || 0) + dt; const v = Math.min(1, s.el / .9);
+      m.cur = [s.from[0] + (s.to[0] - s.from[0]) * v, 2.4 * 4 * v * (1 - v), s.from[2]]; m.dir = [1, 0]; m.pose = POSE.jump;
+      if (v >= 1) { m.splashAt = s.to; m.splashT = 0; m.cur[1] = 0; m.q.shift(); }
+    } else if (s.type === "swim") {
+      if (moveTo(m, s.to, .85 * dt)) m.q.shift();
+      m.pose = lerp(POSE.swim, POSE.swim2, (Math.sin(t * 4 + m.ph0) + 1) / 2); m.swim = 1;
+    } else if (s.type === "foot") {
+      s.el = (s.el || 0) + dt; s.re = (s.re || 0) - dt;
+      if (s.re <= 0 || !s.tg) { s.tg = rnd() < .6 ? [ball.cur[0] + (rnd() - .5), 0, ball.cur[2] + (rnd() - .5)] : fieldPt(); s.re = 1 + rnd() * 2; }
+      const d = Math.hypot(s.tg[0] - m.cur[0], s.tg[2] - m.cur[2]);
+      if (d > .4) { const mv = 4.2 * dt; moveTo(m, s.tg, mv); m.ph += mv * 1.7; m.pose = gait(m.ph, true); }
+      else { m.pose = lerp(POSE.stand, POSE.goal2, sm(Math.sin(t * 2 + m.ph0))); m.look = ball.cur; }
+      m.shadow = 1; if (s.el >= s.dur) m.q.shift();
+    }
+    if (m.splashT !== undefined) m.splashT += dt;
+  }
+  function stepBall(dt, t) {
+    const b = ball, sp = Math.hypot(...b.v);
+    for (const m of agents) if (m.q[0]?.type === "foot" && Math.hypot(m.cur[0] - b.cur[0], m.cur[2] - b.cur[2]) < .9 && sp < 2.5) {
+      const a = Math.atan2(-25.5 - b.cur[2], 2 - b.cur[0]) + (rnd() - .5) * 2.4, v = 5 + rnd() * 4; b.v = [Math.cos(a) * v, Math.sin(a) * v]; break;
+    }
+    b.v = b.v.map(v => v * Math.exp(-1.1 * dt));
+    let x = b.cur[0] + b.v[0] * dt, z = b.cur[2] + b.v[1] * dt;
+    if (x < FIELD[0] || x > FIELD[1]) { b.v[0] *= -.7; x = Math.max(FIELD[0], Math.min(FIELD[1], x)); }
+    if (z < FIELD[2] || z > FIELD[3]) { b.v[1] *= -.7; z = Math.max(FIELD[2], Math.min(FIELD[3], z)); }
+    b.cur = [x, Math.min(.7, Math.hypot(...b.v) * .07) * Math.abs(Math.sin(t * 7)), z];
+  }
+  function sim(dt, t) { for (const m of agents) stepAgent(m, dt, t); stepBall(dt, t); }
+  const LONG = /^(Victoria|Constance|Charlotte|Juliette|Isaure|Clara|Raphaelle|Mathilde)/;
+  const names = (typeof PEOPLE !== "undefined" ? PEOPLE.map(p => p.name) : []);
+  for (let i = 0; i < 22; i++) {
+    const m = {q: [], cur: spot([0, 0, 4], 34), walk: 1.4 + rnd() * .5, ph: rnd() * 6, ph0: rnd() * 6, fl: rnd() < .5 ? 1 : -1, long: LONG.test(names[i] || ""), tint: i % 3 === 0, show: 1};
+    agents.push(m);
+    m.q = choose(m); // on démarre au milieu de l'activité
+    while (m.q[0] && (m.q[0].type === "go" || m.q[0].type === "jump")) { m.cur = m.q[0].to.slice(); m.q.shift(); }
+    if (m.q[0] && m.q[0].dur) m.q[0].el = rnd() * m.q[0].dur * .8;
+  }
+  sim(0, 0);
+  for (const m of [...agents, ball]) { grp(null, "none", .2); cur.fig = m; }
+
+  // ---------- préparation
+  const T_DRAW = 4.6, DUR = .8;
+  // traits d'architecte : les arêtes principales débordent légèrement des angles
+  const EXT = {l: .55, h: .4};
+  for (const it of I) it.lines = it.lines.flatMap(g => {
+    const e = EXT[g.k]; if (!e) return [g];
+    const out = [];
+    for (let i = 1; i < g.p.length; i++) {
+      const a = g.p[i - 1], b = g.p[i], d = b.map((v, j) => v - a[j]), L = Math.hypot(...d); if (L < 1e-6) continue;
+      const u = d.map(v => v / L), ee = Math.min(e, L * .25);
+      out.push({k: g.k, p: [a.map((v, j) => v - u[j] * ee), b.map((v, j) => v + u[j] * ee)]});
+    }
+    return out;
+  });
+  I.forEach((it, n) => {
+    it.t0 = it.ground ? 0 : n / I.length * (T_DRAW - 1.6);
+    it.lines.forEach((g, j) => { let L = 0; g.len = [0]; for (let i = 1; i < g.p.length; i++) { const a = g.p[i - 1], b = g.p[i]; L += Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); g.len.push(L); } g.L = L; g.t0 = it.t0 + j / Math.max(1, it.lines.length) * .7; });
+  });
 
   // ---------- rendu
   const cv = document.getElementById("chateau"), ctx = cv.getContext("2d"), stage = document.getElementById("stage");
@@ -1399,26 +1500,39 @@ const Chateau = (() => {
     ctx.globalAlpha = 1;
   }
   function drawFig(m, cam, scr, F, fp) {
-    if (m.splash >= 0) { ctx.strokeStyle = C.h; ctx.lineWidth = .8; for (const r0 of [.7, 1.4, 2.2]) { const r = r0 * (.35 + m.splash), pts = ring([2.5, 0, 31], r, 24).map(p => scr(cam(p))); ctx.globalAlpha = fp * Math.max(0, 1 - m.splash) * .8; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.stroke(); } }
+    if (m.splashT !== undefined && m.splashT < 1.6) { ctx.strokeStyle = C.h; ctx.lineWidth = .8; for (const r0 of [.7, 1.4, 2.2]) { const r = r0 * (.35 + m.splashT / 1.6), pts = ring(m.splashAt, r, 24).map(p => scr(cam(p))); ctx.globalAlpha = fp * Math.max(0, 1 - m.splashT / 1.6) * .8; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.stroke(); } }
     if (!m.show) return;
-    const c = cam(m.cur), a = scr(c), k = 1.45 * F / (CAM - c[2]), fl = m.fl || 1;
-    const X = x => a[0] + x * fl * k, Y = y => a[1] - y * k;
-    ctx.globalAlpha = fp;
-    if (m.ball) { ctx.fillStyle = C.bg; ctx.strokeStyle = C.l; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(a[0], a[1] - .25 * k, .25 * k, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); return; }
-    const P = m.pose, path = (ln) => { ctx.beginPath(); ctx.moveTo(X(ln[0]), Y(ln[1])); for (let i = 2; i < ln.length; i += 2) ctx.lineTo(X(ln[i]), Y(ln[i + 1])); };
-    ctx.lineCap = "round"; ctx.lineJoin = "round";
-    ctx.strokeStyle = C.h; ctx.lineWidth = Math.max(1, k * .075); for (const ln of P.g) { path(ln); ctx.stroke(); }
-    ctx.strokeStyle = m.col.s; ctx.lineWidth = Math.max(1.8, k * .17); path(P.t); ctx.stroke();
-    ctx.strokeStyle = C.h; ctx.lineWidth = Math.max(.9, k * .065); for (const ln of P.a) { path(ln); ctx.stroke(); }
-    if (P.x.length) { ctx.strokeStyle = C.l; ctx.lineWidth = Math.max(.6, k * .035); ctx.fillStyle = C.bg; for (const ln of P.x) { path(ln); if (ln.length > 4) ctx.fill(); ctx.stroke(); } }
-    const hr = .2 * k, hx = X(P.h[0]), hy = Y(P.h[1]);
-    ctx.fillStyle = C.bg; ctx.strokeStyle = C.h; ctx.lineWidth = Math.max(.9, k * .06); ctx.beginPath(); ctx.arc(hx, hy, hr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = C.h; ctx.beginPath(); ctx.arc(hx, hy - hr * .05, hr * 1.02, Math.PI * (fl > 0 ? 1.05 : 1.15), Math.PI * (fl > 0 ? 1.85 : 1.95)); ctx.closePath(); ctx.fill();
+    const c = cam(m.cur), a = scr(c), k = 1.75 * F / (CAM - c[2]);
+    if (m.ball) { ctx.globalAlpha = fp; ctx.fillStyle = C.bg; ctx.strokeStyle = C.l; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(a[0], a[1] - .25 * k, .25 * k, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); return; }
+    // orientation à l'écran : vers ce qu'on regarde, sinon dans le sens de la marche
+    const sx = p => scr(cam(p))[0];
+    if (m.look) { const d = sx(m.look) - a[0]; if (Math.abs(d) > 1) m.fl = Math.sign(d); }
+    else if (m.dir) { const d = sx([m.cur[0] + m.dir[0] * .5, m.cur[1], m.cur[2] + m.dir[1] * .5]) - a[0]; if (Math.abs(d) > .05) m.fl = Math.sign(d) * (m.swim ? -1 : 1); }
+    const fl = m.fl || 1, X = x => a[0] + x * fl * k, Y = y => a[1] - y * k, P = m.pose;
+    const path = ln => { ctx.beginPath(); ctx.moveTo(X(ln[0]), Y(ln[1])); for (let i = 2; i < ln.length; i += 2) ctx.lineTo(X(ln[i]), Y(ln[i + 1])); };
+    ctx.lineCap = ctx.lineJoin = "round";
+    if (m.shadow) { const g = scr(cam([m.cur[0], 0, m.cur[2]])); ctx.globalAlpha = fp * .45; ctx.strokeStyle = C.g; ctx.lineWidth = .6; ctx.beginPath(); ctx.ellipse(g[0], g[1], .5 * k, .11 * k, 0, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.globalAlpha = fp * .9; ctx.strokeStyle = C.l;
+    const lw = Math.max(.85, k * .05);
+    ctx.lineWidth = lw; for (const ln of P.g) { path(ln); ctx.stroke(); }
+    if (P.a[1]) { ctx.lineWidth = lw * .85; path(P.a[1]); ctx.stroke(); }
+    // buste : fuseau papier cerné d'encre (certains teintés du bleu du toit)
+    const [x1, y1, x2, y2] = P.t, ddx = x2 - x1, ddy = y2 - y1, L = Math.hypot(ddx, ddy) || 1, nx = -ddy / L, ny = ddx / L, sw = .17, hw = .12;
+    ctx.beginPath(); ctx.moveTo(X(x1 + nx * sw), Y(y1 + ny * sw)); ctx.quadraticCurveTo(X(x1 - ddx * .12), Y(y1 - ddy * .12), X(x1 - nx * sw), Y(y1 - ny * sw));
+    ctx.lineTo(X(x2 - nx * hw), Y(y2 - ny * hw)); ctx.lineTo(X(x2 + nx * hw), Y(y2 + ny * hw)); ctx.closePath();
+    ctx.fillStyle = m.tint ? mix(RGB.bg, RGB.h, dark ? .3 : .2) : C.bg; ctx.fill(); ctx.lineWidth = Math.max(.7, k * .035); ctx.stroke();
+    ctx.lineWidth = lw * .85; if (P.a[0]) { path(P.a[0]); ctx.stroke(); }
+    if (P.x.length) { ctx.lineWidth = Math.max(.6, k * .03); ctx.fillStyle = C.bg; for (const ln of P.x) { path(ln); if (ln.length > 4) ctx.fill(); ctx.stroke(); } }
+    const hr = .19 * k, hx = X(P.h[0]), hy = Y(P.h[1]);
+    if (m.long) { ctx.fillStyle = C.h; ctx.globalAlpha = fp * .75; ctx.beginPath(); ctx.moveTo(hx - fl * hr * .2, hy - hr); ctx.quadraticCurveTo(hx - fl * hr * 1.6, hy - hr * .2, hx - fl * hr * 1.1, hy + hr * 1.9); ctx.lineTo(hx - fl * hr * .3, hy + hr * 1.2); ctx.closePath(); ctx.fill(); ctx.globalAlpha = fp * .9; }
+    ctx.fillStyle = C.bg; ctx.strokeStyle = C.l; ctx.lineWidth = Math.max(.75, k * .04); ctx.beginPath(); ctx.arc(hx, hy, hr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = C.h; ctx.globalAlpha = fp * .8; ctx.beginPath(); ctx.arc(hx, hy - hr * .02, hr * 1.04, Math.PI * (fl > 0 ? 1.02 : 1.12), Math.PI * (fl > 0 ? 1.88 : 1.98)); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1;
   }
 
   const STILL = /still=([\d.]+),(-?[\d.]+)/.exec(location.search)?.slice(1).map(Number);
   let yaw = STILL ? STILL[1] : .55, pitch = .36, vel = 0, drag = null, t0 = performance.now(), running = false, last = 0, visible = true;
-  const CEN = [0, 8, 12], CAM = 180;
+  const CEN = [0, 8, 12], CAM = 180; let simmed = false;
   const ease = x => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3);
   function frame(now) {
     running = false;
@@ -1432,7 +1546,7 @@ const Chateau = (() => {
     const scr = c => { const s = F / (CAM - c[2]); return [ox + c[0] * s, oy - c[1] * s]; };
     const L = rot(...LW);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, Hh); ctx.lineCap = ctx.lineJoin = "round";
-    for (const it of I) if (it.fig) animFig(it.fig, tt);
+    if (STILL) { if (!simmed) { for (let q = 0; q < STILL[0]; q += 1 / 30) sim(1 / 30, q); simmed = true; } } else if (!reduce) sim(dt, el);
     const list = [];
     for (const it of I) {
       if (prog < it.t0) continue;
