@@ -90,8 +90,7 @@ section.page.on{display:block}
 .person{background:var(--card);border:1px solid var(--ink);border-radius:18px;padding:12px;display:grid;gap:10px;text-align:left;transition:transform .2s,box-shadow .2s}
 .person:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--ink)}
 .ph{aspect-ratio:4/5;border-radius:12px;border:1px dashed var(--grey);background:var(--bg);overflow:hidden;display:grid;place-items:center}
-.ph img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05);transition:filter .3s}
-.person:hover .ph img{filter:none}
+.ph img{width:100%;height:100%;object-fit:cover}
 .ph svg{width:62%;height:auto;stroke:var(--grey);fill:none;stroke-width:1.2}
 .person .nm{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .person .nm strong{font-weight:500;font-size:18px}
@@ -177,8 +176,11 @@ body.gated{overflow:hidden}
 .pf{aspect-ratio:4/5;border:1px solid var(--ink);border-radius:14px;background:var(--card);overflow:hidden;display:grid;place-items:center;transition:transform .25s,box-shadow .25s}
 .portrait:hover .pf,.portrait:focus-visible .pf{transform:translate(-3px,-3px) rotate(-1.2deg);box-shadow:6px 6px 0 var(--blue);border-color:var(--blue)}
 .pf img,.av img{width:100%;height:100%;object-fit:cover}
-.portrait .pf img{filter:grayscale(1);transition:filter .3s}
-.portrait:hover .pf img{filter:none}
+.garrow{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ink);border-radius:999px;background:var(--card);padding:6px 14px 6px 10px;font:inherit;font-size:14px;cursor:pointer;margin-right:14px}
+.garrow:hover{border-color:var(--blue);color:var(--blue)}
+.garrow svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6}
+.gate-top>div{display:flex;align-items:center}
+.gate-top .brand{cursor:pointer}
 .pf svg,.av svg{width:62%;height:auto;stroke:var(--grey);fill:none;stroke-width:1.2}
 .pn{font-family:'Instrument Serif',serif;font-size:25px;line-height:1}
 @keyframes pop{from{opacity:0;transform:translateY(14px)}}
@@ -437,7 +439,7 @@ body.gated{overflow:hidden}
 
 <div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gH">
   <div class="wrap gate-in">
-    <div class="gate-top"><span class="brand">Colo <i>covid</i></span><span class="mono mute">Près de Bergerac · 9 → 12.09.2027</span></div>
+    <div class="gate-top"><div><button class="garrow" type="button" id="gArrow" hidden aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7M8 12h13"/></svg>Retour</button><span class="brand" id="gBrand">Colo <i>covid</i></span></div><span class="mono mute">Près de Bergerac · 9 → 12.09.2027</span></div>
     <div id="gStep1">
       <h1 class="gate-h" id="gH">Qui es-<i>tu</i> ?</h1>
       <p class="mute" style="font-size:18px">Clique sur ta photo pour entrer.</p>
@@ -825,7 +827,7 @@ function showGate() {
 }
 function hideGate() { document.body.classList.remove("gated"); $("#gate").hidden = true; }
 function gateStep1() {
-  $("#gStep1").hidden = false; $("#gStep2").hidden = true; gName = "";
+  $("#gStep1").hidden = false; $("#gStep2").hidden = true; $("#gArrow").hidden = true; gName = "";
   $("#portraits").innerHTML = PEOPLE.map((p, i) => `<button class="portrait" type="button" data-gate="${i}" style="--d:${i * 30}ms"><span class="pf">${face(p)}</span><span class="pn">${esc(p.name)}</span></button>`).join("");
   $("#gate").scrollTop = 0;
 }
@@ -843,7 +845,7 @@ function setCode(v) {
 function gErr(t) { $("#gErr").textContent = t; $("#gErr").hidden = !t; if (t) { const c = $("#gCode"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); } }
 async function gateStep2(i) {
   const n = PEOPLE[i].name; gName = n; gFirst = "";
-  $("#gStep1").hidden = true; $("#gStep2").hidden = false; $("#gate").scrollTop = 0;
+  $("#gStep1").hidden = true; $("#gStep2").hidden = false; $("#gArrow").hidden = false; $("#gate").scrollTop = 0;
   $("#gFace").innerHTML = face(PEOPLE[i]); $("#gName").textContent = n; gErr(""); setMode("wait");
   $("#gPin").focus();
   let exists = true; try { exists = await hasPin(n); } catch {}
@@ -1047,7 +1049,7 @@ document.addEventListener("click", e => {
   else if (t.id === "meBtn") openMe();
   else if (t.id === "logoutBtn") { $("#dlgMe").close(); logout(); render(); showGate(); }
   else if (t.dataset.gate) gateStep2(+t.dataset.gate);
-  else if (t.id === "gBack") gateStep1();
+  else if (t.id === "gBack" || t.id === "gArrow") gateStep1();
   else if (t.dataset.mate) chooseMate(t.dataset.mate);
   else if (t.dataset.wheel !== undefined) openWheel();
   else if (t.id === "wGo") spin();
@@ -1081,6 +1083,8 @@ function route() {
   if (r === "accueil") Chateau.wake();
 }
 addEventListener("hashchange", route);
+$("#gBrand").addEventListener("click", () => gateStep1());
+document.querySelector("header .brand").addEventListener("click", e => { e.preventDefault(); if (location.hash && location.hash !== "#accueil") location.hash = "accueil"; else route(); });
 
 /* ---------- compte à rebours ---------- */
 {
