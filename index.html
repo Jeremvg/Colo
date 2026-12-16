@@ -915,13 +915,14 @@ function render() {
     </article>`;
   }).join("");
   $("#tFilm").textContent = lead ? lead.title : "À voter";
-  $("#tFilmTxt").textContent = CONFIG.filmChosen ? "Scénario retenu. Le casting est ouvert." : lead ? "En tête du vote. Le casting ouvre ensuite." : "Trois scénarios en lice, un vote par personne.";
-  renderCasting(lead);
+  $("#tFilmTxt").textContent = CONFIG.filmChosen ? "Scénario retenu. Le casting est ouvert." : lead ? "En tête du vote." : "Trois scénarios en lice, un vote par personne.";
+  renderCasting(CONFIG.filmChosen ? lead : null);
   $("#mode").textContent = S.shared ? "Votes et castings partagés avec toute la bande." : "Aperçu : les votes et vidéos restent sur cet appareil tant que la base partagée n'est pas branchée.";
 }
 function renderCasting(s) {
   const el = $("#casting");
-  if (!s) { el.innerHTML = `<div><span class="mono mute">Casting</span><h2 style="margin-top:8px">Le casting ouvre quand le scénario est choisi</h2><p class="mute" style="margin-top:10px;max-width:560px">Chaque rôle aura ses répliques. Tu te filmes en les lisant face caméra, tu envoies la prise, tout le monde peut la regarder.</p></div>`; return; }
+  el.style.display = s ? "" : "none";
+  if (!s) { el.innerHTML = ""; return; }
   const open = CONFIG.filmChosen === s.id;
   // garder les prises en cours d'envoi
   if (el.querySelector("[data-up-busy]")) return;
