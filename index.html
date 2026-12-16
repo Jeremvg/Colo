@@ -321,6 +321,27 @@ body.gated{overflow:hidden}
 .wres h3{font:400 52px/1 'Instrument Serif',serif;color:var(--blue);animation:pop .6s both}
 .wres p{animation:pop .6s .15s both}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* iPhone */
+@media(max-width:600px){
+  header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding-block:8px 0}
+  header .brand{grid-column:1;grid-row:1}
+  header .me{grid-column:2;grid-row:1;height:34px;font-size:13px;padding:0 12px}
+  header nav{grid-column:1/-1;grid-row:2;flex-wrap:nowrap;overflow-x:auto;gap:0 20px;margin-inline:-20px;padding-inline:20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  header nav::-webkit-scrollbar{display:none}
+  header nav a{white-space:nowrap;font-size:15px;padding:8px 0 10px}
+  .people{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .person{padding:8px;gap:8px;border-radius:14px}
+  .person .nm{flex-direction:column;align-items:flex-start;gap:2px}
+  .person .nm strong{font-size:15px;line-height:1.15}
+  .person .tag{font-size:11px}
+  .hero-top .lead p{font-size:16.5px}
+  .mem-head{flex-wrap:wrap}
+  .mem-r{justify-content:flex-start}
+  .vrow{padding:12px 12px 12px 14px}
+  .vrow h3{font-size:17px}
+  .btn,.vbtn{min-height:44px}
+  input,textarea,select{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -348,7 +369,7 @@ body.gated{overflow:hidden}
       <div class="lead">
         <span class="mono">Près de Bergerac, Dordogne · adresse à venir</span>
         <span class="mono" style="color:var(--blue)">Du jeudi 9 au dimanche 12 septembre 2027</span>
-        <p>Même château, mêmes têtes, un peu moins de cheveux. Trois nuits, une piscine, un court-métrage à tourner et aucune excuse valable pour partir avant dimanche.</p>
+        <p>Il y a dix ans, on s'était juré d'y revenir. Bonne nouvelle : le château n'a pas changé. Mauvaise nouvelle : nous, si. Trois nuits, une piscine, un film à tourner et zéro excuse pour partir avant dimanche.</p>
       </div>
     </div>
     <div class="stage" id="stage">
@@ -452,10 +473,10 @@ body.gated{overflow:hidden}
   <div class="wrap">
     <div class="head">
       <h2>Le film</h2>
-      <p>On tourne un court-métrage sur place. D'abord on choisit le scénario, puis chacun passe le casting en se filmant.</p>
+      <p>On tourne un court-métrage sur place. Vote pour ton scénario préféré : les rôles seront définis une fois le film choisi.</p>
     </div>
     <div class="adm-zone adm-inline" id="ai-le-film" hidden></div>
-    <div class="steps" id="filmSteps"><span>1 · Vote du scénario</span><span>2 · Casting filmé</span><span>3 · Tournage au château</span></div>
+    <div class="steps" id="filmSteps"><span>1 · Vote du scénario</span><span>2 · Attribution des rôles</span><span>3 · Tournage au château</span></div>
     <div class="scen" id="scen"></div>
     <div class="casting" id="casting"></div>
   </div>
@@ -978,7 +999,7 @@ async function upload(input) {
 /* ---------- dialogues ---------- */
 function openMe() {
   if (!me) return showGate();
-  $("#meTxt").innerHTML = `Tu es connecté sous le prénom <b>${esc(me)}</b>. ${roomLine(me) ? "Ta chambre : " + esc(roomLine(me)) + "." : ""}`;
+  $("#meTxt").innerHTML = `Tu es identifié(e) comme <b>${esc(me)}</b>. ${roomLine(me) ? "Ta chambre : " + esc(roomLine(me)) + "." : ""}`;
   $("#dlgMe").showModal();
 }
 function openPerson(i) {
@@ -1017,7 +1038,7 @@ function gateStep1() {
 }
 const GT = {
   wait: ["Un instant…", ""],
-  enter: ["Entre ton code", "Les 4 chiffres choisis lors de ta première visite. Oublié ? Jerem peut le réinitialiser."],
+  enter: ["Entre ton code", "Les 4 chiffres choisis lors de ta première visite. Oublié ? Jérémy peut le réinitialiser."],
   create: ["Choisis ton code", "Première visite : invente 4 chiffres et retiens-les. Ils protègent ton prénom, tes votes et ton binôme de chambre."],
   confirm: ["Confirme ton code", "Tape les mêmes 4 chiffres une seconde fois."]
 };
@@ -1861,7 +1882,7 @@ const Chateau = (() => {
   const rgb = s => (s.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
   const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
   function size() {
-    dpr = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; Hh = Math.round(Math.max(360, Math.min(720, W * (W < 600 ? .95 : .6))));
+    dpr = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; Hh = Math.round(Math.max(330, Math.min(720, W * (W < 600 ? .9 : .6))));
     cv.width = W * dpr; cv.height = Hh * dpr; cv.style.height = Hh + "px";
     const probe = document.createElement("i"); probe.style.cssText = "position:absolute;visibility:hidden"; document.body.append(probe);
     for (const [k, v] of [["l", "--ink"], ["h", "--blue"], ["g", "--grey"], ["bg", "--bg"]]) { probe.style.color = `var(${v})`; C[k] = getComputedStyle(probe).color; RGB[k] = rgb(C[k]); }
@@ -1942,7 +1963,7 @@ const Chateau = (() => {
     if (!drag && !STILL) { yaw += vel * dt; vel *= Math.pow(.05, dt); if (Math.abs(vel) < .07 && !reduce) vel += (.07 * Math.sign(vel || 1) - vel) * Math.min(1, dt * .8); }
     const prog = STILL ? STILL[0] : reduce ? 99 : el, tt = STILL ? STILL[0] : reduce ? 0 : el;
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-    const F = Math.min(W * (W < 600 ? 2.7 : 2), Hh * 3), ox = W / 2, oy = Hh * .56;
+    const F = W < 600 ? W * 3.05 : Math.min(W * 2, Hh * 3), ox = W / 2, oy = Hh * .56;
     const rot = (x, y, z) => { const X = x * cy - z * sy, Z = x * sy + z * cy; return [X, y * cp - Z * sp, y * sp + Z * cp]; };
     const cam = q => rot(q[0] - CEN[0], q[1] - CEN[1], q[2] - CEN[2]);
     const scr = c => { const s = F / (CAM - c[2]); return [ox + c[0] * s, oy - c[1] * s]; };
