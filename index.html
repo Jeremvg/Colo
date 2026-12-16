@@ -77,6 +77,14 @@ section.page.on{display:block}
 .cd-c{font:400 clamp(34px,6vw,70px)/1 'Instrument Serif',serif;color:var(--grey);font-style:normal;animation:blink 2s steps(1) infinite}
 @keyframes blink{50%{opacity:.25}}
 @media(prefers-reduced-motion:reduce){.cd-c{animation:none}}
+.adm-inline{margin:0 0 34px;border:1.5px solid var(--blue);border-radius:18px;padding:16px 18px 20px;background:var(--card);box-shadow:5px 5px 0 var(--blue)}
+.adm-inline .sec:first-child{margin-top:4px}
+.ai-head{cursor:pointer;list-style:none;padding:2px 0}.ai-head::-webkit-details-marker{display:none}
+.ai[open] .ai-head{margin-bottom:6px}
+.adm-inline{padding:14px 18px!important}
+.ai-head{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--blue);text-transform:uppercase;letter-spacing:.06em}
+.ai-head a{color:var(--blue)}
+.adm-main .code{font-weight:600;color:var(--blue)}.adm-main .code.none{color:var(--mute);font-weight:400}
 .adm-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:-6px}
 .adm-nav a{border:1px solid var(--ink);border-radius:999px;padding:6px 14px;font-size:13px;text-decoration:none}
 .adm-nav a:hover{color:var(--blue);border-color:var(--blue)}
@@ -109,6 +117,10 @@ section.page.on{display:block}
 .mtrack{display:flex;gap:22px;width:max-content;padding:8px 0 12px;will-change:transform;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .mtrack.drag{cursor:grabbing}
 .mtrack img{-webkit-user-drag:none;pointer-events:none}
+.mem-r{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+.memdrop{display:grid;place-items:center;min-height:180px;border:1.5px dashed var(--ink);border-radius:14px;cursor:pointer;overflow:hidden;background:var(--bg);text-align:center;font-size:15px}
+.memdrop img{max-width:100%;max-height:260px;display:block}
+.polo .by{font-family:'Geist Mono',monospace;font-size:11px;color:var(--mute);margin-top:-4px}
 .polo{flex:none;width:auto;background:var(--card);border:1px solid var(--ink);padding:10px 10px 12px;box-shadow:4px 4px 0 var(--ink);display:grid;gap:8px}
 .polo:nth-child(odd){transform:rotate(-1.6deg)}.polo:nth-child(even){transform:rotate(1.4deg)}
 .polo .pic{height:clamp(200px,26vw,280px);aspect-ratio:var(--ar,1);border:1px solid var(--ink);display:grid;place-items:center;overflow:hidden;background:var(--bg)}
@@ -359,9 +371,10 @@ body.gated{overflow:hidden}
     </div>
 
     <div class="mem" aria-label="Photos souvenirs">
-      <div class="mem-head"><h3>Les souvenirs</h3><span class="note">Monciaux, la première fois</span></div>
+      <div class="mem-head"><h3>Les souvenirs</h3><span class="mem-r"><span class="note" id="memNote">Monciaux, la première fois</span><button class="btn sm pri" type="button" id="memAdd">+ Ajouter une photo</button></span></div>
       <div class="mtrack" id="mtrack"></div>
     </div>
+    <div class="adm-zone adm-inline" id="ai-accueil" hidden style="margin-top:22px"></div>
 
     <div class="tiles">
       <a class="tile" href="#la-bande">
@@ -395,8 +408,8 @@ body.gated{overflow:hidden}
       <h2>La bande</h2>
       <p>Vingt-deux têtes, une fiche chacune. Clique sur quelqu'un pour voir sa chambre, ses votes et ses castings.</p>
     </div>
+    <div class="adm-zone adm-inline" id="ai-la-bande" hidden></div>
     <div class="people" id="people"></div>
-    <p class="note" style="margin-top:14px">Photos à venir.</p>
   </div>
 </section>
 
@@ -407,6 +420,7 @@ body.gated{overflow:hidden}
       <h2>Activités</h2>
       <p>Vote pour tout ce qui te tente, autant que tu veux. On cale le programme sur le classement.</p>
     </div>
+    <div class="adm-zone adm-inline" id="ai-activites" hidden></div>
     <div class="two">
       <div>
         <div class="vlist" id="acts"></div>
@@ -435,6 +449,7 @@ body.gated{overflow:hidden}
       <h2>Le film</h2>
       <p>On tourne un court-métrage sur place. D'abord on choisit le scénario, puis chacun passe le casting en se filmant.</p>
     </div>
+    <div class="adm-zone adm-inline" id="ai-le-film" hidden></div>
     <div class="steps" id="filmSteps"><span>1 · Vote du scénario</span><span>2 · Casting filmé</span><span>3 · Tournage au château</span></div>
     <div class="scen" id="scen"></div>
     <p class="note" style="margin-top:12px">Trois scénarios d'exemple, à remplacer par les vôtres.</p>
@@ -449,6 +464,7 @@ body.gated{overflow:hidden}
       <h2>Les chambres</h2>
       <p>Choisis avec qui tu veux dormir. Quand le choix est réciproque, le binôme est confirmé et vous lancez la roue. Un seul tirage par binôme, sans revanche.</p>
     </div>
+    <div class="adm-zone adm-inline" id="ai-chambres" hidden></div>
     <div class="rsteps" id="rSteps"><span>1 · Je choisis</span><span>2 · Choix réciproque</span><span>3 · Tirage de la chambre</span></div>
     <div class="duo" id="duo"></div>
     <div class="sec"><h3>Avec qui veux-tu dormir ?</h3><span class="note">Clique sur une photo. Tu peux changer d'avis tant que la roue n'a pas tourné.</span></div>
@@ -458,7 +474,6 @@ body.gated{overflow:hidden}
     <div class="carnet" id="carnet">
       <div class="carnet-h"><h2>Le carnet des chambres</h2><p class="mute">Toutes les chambres du château, à découvrir avant le tirage. La roue décide, le carnet garde la trace.</p></div>
       <div class="rooms" id="rooms"></div>
-      <p class="note" style="margin-top:22px">Photos à venir.</p>
     </div>
   </div>
 </section>
@@ -470,7 +485,7 @@ body.gated{overflow:hidden}
       <h2>Admin</h2>
       <p>Réservé à Jérémy. Chaque modification est vérifiée par la base avec ton code, puis visible par toute la bande.</p>
     </div>
-    <div id="adminBody"></div>
+    <div id="adminBody" class="adm-zone"></div>
   </div>
 </section>
 </main>
@@ -478,6 +493,16 @@ body.gated{overflow:hidden}
 <p class="mode wrap" id="mode"></p>
 <footer><div class="wrap mono mute"><span>Colo covid</span><span>Près de Bergerac · 9 → 12.09.2027</span></div></footer>
 
+<dialog id="dlgMem" aria-labelledby="dlgMemT">
+  <div class="dlg-top"><h3 id="dlgMemT">Ajouter un souvenir</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
+  <form id="memForm" class="prop" style="margin-top:12px">
+    <label class="memdrop" id="memDrop"><input type="file" accept="image/*" name="f" hidden required><span id="memPrev">Choisir une photo</span></label>
+    <label class="note" for="memCap">Légende</label>
+    <input type="text" id="memCap" name="c" maxlength="60" required placeholder="Ex. Le plongeon de minuit">
+    <div class="prog" hidden id="memProg"><span></span></div>
+    <button class="btn pri" type="submit">Ajouter à la bande</button>
+  </form>
+</dialog>
 <dialog id="dlgMe" aria-labelledby="dlgMeT">
   <div class="dlg-top"><h3 id="dlgMeT">Ton espace</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
   <p style="margin-top:10px" id="meTxt"></p>
@@ -683,7 +708,9 @@ const S = CONFIG.supabaseUrl && CONFIG.supabaseKey ? (() => {
       d.places ||= {}; const cap = num => d.places[num] ?? ROOMS.find(r => r.num === num)?.places ?? 1;
       let out;
       if (fn === "colo_has_pin") return !!d.pins[a.p_name];
-      if (fn === "colo_login") out = !d.pins[a.p_name] ? (d.pins[a.p_name] = a.p_hash, "created") : check() ? "ok" : "bad";
+      d.devs ||= {};
+      if (fn === "colo_login") { if (!d.pins[a.p_name] && a.p_device && Object.entries(d.devs).some(([n, v]) => v === a.p_device && n !== a.p_name && d.pins[n])) E("appareil");
+        out = !d.pins[a.p_name] ? (d.pins[a.p_name] = a.p_hash, a.p_device && (d.devs[a.p_name] = a.p_device), "created") : check() ? "ok" : "bad"; }
       else if (fn === "colo_choose") {
         if (!check()) return "code"; if (inDraw(a.p_name)) E("deja_tire");
         if (!a.p_partner) { delete d.choices[a.p_name]; out = "retire"; }
@@ -701,6 +728,7 @@ const S = CONFIG.supabaseUrl && CONFIG.supabaseKey ? (() => {
       } else if (fn === "colo_admin") {
         if (d.pins["Jérémy Vignola"] !== a.p_hash) E("pas_admin");
         const p = a.p || {}, act = a.p_action; d.content ||= {};
+        if (act === "pins") return Object.entries(d.pins).map(([name, hash]) => ({name, hash, device: !!d.devs?.[name]}));
         if (act === "set") d.content[p.key] = p.data;
         else if (act === "draw_set") {
           const ns = [p.a, p.b, p.c].filter(Boolean); if (ns.length < 2) E("deux_noms"); if (new Set(ns).size !== ns.length) E("doublon");
@@ -752,10 +780,20 @@ const busy = new Set();
 
 function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2600); }
 function need() { if (me) return true; showGate(); return false; }
-const ERR = {code: "Ton code n'est plus valable, reconnecte-toi.", trop_essais: "Trop d'essais ratés. Attends 10 minutes avant de réessayer.", deja_tire: "Ta chambre est déjà tirée : ton binôme est définitif.", partenaire_pris: "Cette personne a déjà sa chambre avec quelqu'un d'autre.", pas_de_binome: "Le binôme n'est pas encore réciproque.", plus_de_chambre: "Il n'y a plus de chambre libre.", soi_meme: "Choisis quelqu'un d'autre que toi."};
+const ERR = {appareil: "Cet appareil a déjà servi à créer le code de quelqu'un d'autre. Un seul code par appareil : utilise ton propre téléphone, ou demande à Jérémy si c'est une erreur.", code: "Ton code n'est plus valable, reconnecte-toi.", trop_essais: "Trop d'essais ratés. Attends 10 minutes avant de réessayer.", deja_tire: "Ta chambre est déjà tirée : ton binôme est définitif.", partenaire_pris: "Cette personne a déjà sa chambre avec quelqu'un d'autre.", pas_de_binome: "Le binôme n'est pas encore réciproque.", plus_de_chambre: "Il n'y a plus de chambre libre.", soi_meme: "Choisis quelqu'un d'autre que toi."};
 const errOf = e => ERR[e?.message] || "Connexion impossible, réessaie dans un instant.";
 // connexion : vérifiée par la base (fonction colo_login) ; ancien mécanisme si la base n'est pas encore à jour
+// identifiant de cet appareil : un appareil ne peut créer qu'un seul code (vérifié par la base)
+const DEV = (() => {
+  const ck = (document.cookie.match(/(?:^|; )colo-dev=([\w-]+)/) || [])[1];
+  let d = ls.get("colo-dev", "") || ck || "";
+  if (!d) d = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+  ls.set("colo-dev", d); document.cookie = `colo-dev=${d}; max-age=157680000; path=/; SameSite=Lax`;
+  return d;
+})();
 async function login(n, h) {
+  try { return await S.rpc("colo_login", {p_name: n, p_hash: h, p_device: DEV}); }
+  catch (e) { if (e.status !== 404) throw e; }
   try { return await S.rpc("colo_login", {p_name: n, p_hash: h}); }
   catch (e) { if (e.status !== 404) throw e; }
   D = await S.load(); const r = pinRow(n);
@@ -805,6 +843,8 @@ function render() {
   $("#tPeople").textContent = PEOPLE.length;
   $("#meName").textContent = me || "choisir";
   $("#navAdmin").hidden = !isAdmin();
+  window.renderMem?.();
+  renderAdmin(true);
   renderRooms();
 
   // activités
@@ -891,10 +931,18 @@ async function upload(input) {
 /* ---------- souvenirs ---------- */
 {
   const icons = ['<circle cx="24" cy="24" r="9"/><path d="M24 6v6M24 36v6M6 24h6M36 24h6M11 11l4 4M33 33l4 4M11 37l4-4M33 15l4-4"/>', '<path d="M6 32c6-4 12-4 18 0s12 4 18 0M6 40c6-4 12-4 18 0s12 4 18 0"/><path d="M30 8l-6 18"/>', '<circle cx="24" cy="24" r="16"/><path d="M24 8l5 9-5 7-5-7zM8 24h8M32 24h8"/>', '<path d="M14 8h20l-3 14a7 7 0 01-14 0zM24 29v11M17 40h14"/>', '<rect x="8" y="12" width="32" height="24" rx="3"/><circle cx="24" cy="24" r="7"/><path d="M16 12l3-5h10l3 5"/>'];
-  const card = (m, i) => `<figure class="polo" style="margin:0"><div class="pic" style="--ar:${m.ratio || "1"}">${m.photo ? `<img src="${esc(m.photo)}" alt="" loading="lazy">` : `<svg viewBox="0 0 48 48" aria-hidden="true">${icons[i % icons.length]}</svg>`}</div>${m.caption ? `<span>${esc(m.caption)}</span>` : ""}</figure>`;
-  const html = MEMORIES.map(card).join("");
-  const tr = $("#mtrack");
-  tr.innerHTML = html + html.replace(/<figure class="polo"/g, '<figure class="polo" aria-hidden="true"');
+  const card = (m, i) => `<figure class="polo" style="margin:0"><div class="pic" style="--ar:${m.ratio || "1"}">${m.photo ? `<img src="${esc(m.photo)}" alt="" loading="lazy">` : `<svg viewBox="0 0 48 48" aria-hidden="true">${icons[i % icons.length]}</svg>`}</div>${m.caption ? `<span>${esc(m.caption)}</span>` : ""}${m.by ? `<small class="by">ajoutée par ${esc(m.by)}</small>` : ""}</figure>`;
+  const tr = $("#mtrack"); let memKey = "";
+  // souvenirs de départ + ceux ajoutés par la bande (table ideas, kind "mem" : title = légende, descr = chemin|ratio)
+  window.renderMem = () => {
+    const added = D.ideas.filter(i => i.kind === "mem").sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))).map(i => { const [path, ratio] = String(i.descr || "").split("|"); return {photo: S.url(path), ratio: ratio || "1", caption: i.title, by: i.name}; }).filter(m => m.photo);
+    const all = [...added.reverse(), ...MEMORIES], key = all.map(m => m.photo + m.caption).join();
+    $("#memNote").textContent = added.length ? `${all.length} photos · ${added.length} ajoutée${added.length > 1 ? "s" : ""} par la bande` : "Monciaux, la première fois";
+    if (key === memKey) return; memKey = key;
+    const html = all.map(card).join("");
+    tr.innerHTML = html + html.replace(/<figure class="polo"/g, '<figure class="polo" aria-hidden="true"');
+  };
+  renderMem();
   // défilement automatique + glisser à la souris ou au doigt (boucle infinie)
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let pos = 0, vel = 0, drag = null, hover = false, last = 0;
@@ -1198,6 +1246,23 @@ async function spin() {
 const ADMIN = "Jérémy Vignola";
 const isAdmin = () => me === ADMIN && !!myHash;
 const AERR = {pas_admin: "Action refusée : reconnecte-toi avec ton code.", deux_noms: "Il faut au moins deux personnes.", doublon: "La même personne apparaît deux fois.", chambre_pleine: "Cette chambre est déjà pleine. Retire d'abord un binôme ou ajoute une place.", chambre_occupee: "Des personnes y sont logées.", chambre_inconnue: "Chambre inconnue."};
+let CODES = {}; // codes retrouvés pour l'admin (jamais stockés)
+async function revealCodes(btn) {
+  btn.disabled = true; btn.textContent = "Recherche des codes…";
+  try {
+    const rows = await S.rpc("colo_admin", {p_hash: myHash, p_action: "pins", p: {}});
+    const all = Array.from({length: 10000}, (_, i) => String(i).padStart(4, "0"));
+    for (const r of rows) {
+      for (let k = 0; k < 10000 && !CODES[r.name]; k += 500) {
+        const hs = await Promise.all(all.slice(k, k + 500).map(c => hash(r.name, c)));
+        const i = hs.indexOf(r.hash); if (i >= 0) CODES[r.name] = all[k + i];
+      }
+      if (!CODES[r.name]) CODES[r.name] = "?";
+    }
+    for (const p of PEOPLE) if (!rows.some(r => r.name === p.name)) CODES[p.name] = "";
+    renderAdmin();
+  } catch (e) { btn.disabled = false; btn.textContent = "Voir les codes"; toast(e.status === 404 || e.message === "action_inconnue" ? "Lance d'abord le script SQL de mise à jour." : "Impossible de récupérer les codes."); }
+}
 async function adm(action, p = {}, okMsg) {
   try { await S.rpc("colo_admin", {p_hash: myHash, p_action: action, p}); if (okMsg) toast(okMsg); await refresh(); renderAdmin(); return true; }
   catch (e) { toast(e.status === 404 ? "La base n'est pas encore à jour : lance le script SQL de mise à jour." : AERR[e.message] || ERR[e.message] || "L'action n'est pas passée."); return false; }
@@ -1216,24 +1281,37 @@ async function uploadPhoto(name, file) {
 const rolesText = s => s.roles.map(r => [r.name, r.desc, r.lines.join(" / ")].join(" | ")).join("\n");
 const parseRoles = t => t.split("\n").map(l => l.trim()).filter(Boolean).map(l => { const [name, desc = "", lines = ""] = l.split("|").map(x => x.trim()); return {id: "r-" + slug(name), name, desc, lines: lines.split("/").map(x => x.trim()).filter(Boolean)}; });
 const membersOf = d => [d.a, d.b, d.c].filter(Boolean);
-function renderAdmin() {
-  const el = $("#adminBody"); if (!el) return;
-  if (!isAdmin()) { el.innerHTML = `<p class="mute" style="font-size:18px">Cet espace est réservé à l'organisateur.</p>`; return; }
+// l'édition s'affiche dans la page Admin (tout) et directement sur chaque page (la partie qui la concerne)
+const AIOPEN = {};
+const curRoute = () => routes.includes(location.hash.slice(1)) ? location.hash.slice(1) : "accueil";
+function renderAdmin(soft) {
+  const r = curRoute(), zones = [...document.querySelectorAll(".adm-inline")];
+  if (soft) { const z = r === "admin" ? $("#adminBody") : $("#ai-" + r); if (z && (z.contains(document.activeElement) || z.dataset.dirty)) return; }
+  for (const z of zones) if (z.id !== "ai-" + r || !isAdmin()) { z.innerHTML = ""; z.hidden = true; delete z.dataset.dirty; }
+  const el0 = $("#adminBody"); if (r !== "admin") el0.innerHTML = "";
+  if (!isAdmin()) { if (r === "admin") el0.innerHTML = `<p class="mute" style="font-size:18px">Cet espace est réservé à l'organisateur.</p>`; return; }
+  const inl = $("#ai-" + r); if (r !== "admin" && !inl) return;
+  const el = r === "admin" ? el0 : document.createElement("div"); delete (inl || el0).dataset.dirty;
   const opts = (sel, extra = "") => extra + PEOPLE.map(p => `<option${p.name === sel ? " selected" : ""}>${esc(p.name)}</option>`).join("");
-  const props = D.ideas.filter(i => i.kind === "act");
+  const props = D.ideas.filter(i => i.kind === "act"), mems = D.ideas.filter(i => i.kind === "mem");
   const pend = R.choices.filter(c => !drawOf(c.name));
   el.innerHTML = `
-  <nav class="adm-nav mono"><a href="#adm-p">Participants</a><a href="#adm-a">Activités</a><a href="#adm-f">Film</a><a href="#adm-c">Chambres</a></nav>
+  <nav class="adm-nav mono"><a href="#adm-s">Souvenirs</a><a href="#adm-p">Participants</a><a href="#adm-a">Activités</a><a href="#adm-f">Film</a><a href="#adm-c">Chambres</a></nav>
 
-  <div class="sec" id="adm-p"><h3>Participants</h3><span class="note">${PEOPLE.length} personnes · triées par nom de famille</span></div>
+  <div class="adm-sec" data-sec="accueil"><div class="sec" id="adm-s"><h3>Souvenirs ajoutés</h3><span class="note">Photos envoyées par la bande depuis l'accueil</span></div>
+  <div class="adm-list">${mems.length ? mems.map(i => `<div class="adm-row"><img class="av" src="${esc(S.url(String(i.descr || "").split("|")[0]))}" alt="" style="object-fit:cover;border-radius:10px">
+      <div class="adm-main"><b>${esc(i.title)}</b><span class="mono mute">ajoutée par ${esc(i.name || "?")}</span></div>
+      <div class="adm-acts"><button class="btn sm danger" type="button" data-adelmem="${esc(i.id)}">Supprimer</button></div></div>`).join("") : `<p class="mute">Aucune photo ajoutée pour l'instant.</p>`}</div></div>
+  <div class="adm-sec" data-sec="la-bande"><div class="sec" id="adm-p"><h3>Participants</h3><span class="note">${PEOPLE.length} personnes · triées par nom de famille</span></div>
+  <div class="adm-add" style="margin:0 0 12px"><button class="btn" type="button" id="aCodes">${Object.keys(CODES).length ? "Codes affichés" : "Voir les codes"}</button><span class="note">Visibles par toi seul. Un appareil ne peut créer qu'un code : « Réinitialiser le code » libère aussi l'appareil.</span></div>
   <div class="adm-list">${PEOPLE.map(p => `<div class="adm-row">
-      ${av(p.name)}<div class="adm-main"><b>${esc(p.name)}</b><span class="mono mute">${esc(roomLine(p.name) || (choiceOf(p.name) ? "a choisi " + choiceOf(p.name) : "pas encore de binôme"))}</span></div>
+      ${av(p.name)}<div class="adm-main"><b>${esc(p.name)}</b><span class="mono mute">${p.name in CODES ? (CODES[p.name] ? `<b class="code">Code ${esc(CODES[p.name])}</b>` : `<b class="code none">Pas encore de code</b>`) + "<br>" : ""}${esc(roomLine(p.name) || (choiceOf(p.name) ? "a choisi " + choiceOf(p.name) : "pas encore de binôme"))}</span></div>
       <div class="adm-acts"><label class="btn sm">Photo<input type="file" accept="image/*" hidden data-aphoto="${esc(p.name)}"></label>
       <button class="btn sm" type="button" data-areset="${esc(p.name)}">Réinitialiser le code</button>
       ${p.name === ADMIN ? "" : `<button class="btn sm danger" type="button" data-adelp="${esc(p.name)}">Retirer</button>`}</div></div>`).join("")}</div>
   <form class="adm-add" id="aAddP"><input type="text" name="n" required maxlength="60" placeholder="Prénom Nom"><label class="btn">Photo (facultatif)<input type="file" name="f" accept="image/*" hidden></label><button class="btn pri" type="submit">Ajouter la personne</button></form>
 
-  <div class="sec" id="adm-a"><h3>Activités</h3><span class="note">Modifie, supprime ou ajoute, puis enregistre</span></div>
+  </div><div class="adm-sec" data-sec="activites"><div class="sec" id="adm-a"><h3>Activités</h3><span class="note">Modifie, supprime ou ajoute, puis enregistre</span></div>
   <div class="adm-list" id="aActs">${ACTIVITIES.map(a => `<div class="adm-row ed" data-id="${esc(a.id)}">
       <div class="adm-main"><input type="text" class="t" value="${esc(a.title)}" placeholder="Titre"><input type="text" class="d" value="${esc(a.desc || "")}" placeholder="Description"></div>
       <div class="adm-acts"><span class="mono mute">${votesFor("act", a.id).length} vote(s)</span><button class="btn sm danger" type="button" data-arow>Supprimer</button></div></div>`).join("")}</div>
@@ -1242,7 +1320,7 @@ function renderAdmin() {
       <div class="adm-main"><b>${esc(i.title)}</b><span class="mono mute">${esc(i.descr || "")} · ${esc(i.name || "")} · ${votesFor("act", i.id).length} vote(s)</span></div>
       <div class="adm-acts"><button class="btn sm" type="button" data-akeep="${esc(i.id)}">Garder dans la liste</button><button class="btn sm danger" type="button" data-adelidea="${esc(i.id)}">Supprimer</button></div></div>`).join("")}</div>` : ""}
 
-  <div class="sec" id="adm-f"><h3>Film</h3><span class="note">Choisir le scénario ouvre le casting</span></div>
+  </div><div class="adm-sec" data-sec="le-film"><div class="sec" id="adm-f"><h3>Film</h3><span class="note">Choisir le scénario ouvre le casting</span></div>
   <div class="adm-add"><select id="aFilm"><option value="">Aucun, le vote continue</option>${SCENARIOS.map(s => `<option value="${esc(s.id)}"${CONFIG.filmChosen === s.id ? " selected" : ""}>${esc(s.title)} · ${votesFor("film", s.id).length} vote(s)</option>`).join("")}</select><button class="btn pri" type="button" id="aFilmSave">Enregistrer le choix</button></div>
   <div class="adm-list" id="aScen">${SCENARIOS.map(s => `<div class="adm-card" data-id="${esc(s.id)}">
       <div class="adm-grid"><input type="text" class="t" value="${esc(s.title)}" placeholder="Titre"><input type="text" class="g" value="${esc(s.genre)}" placeholder="Genre"><input type="text" class="du" value="${esc(s.dur)}" placeholder="Durée"></div>
@@ -1256,7 +1334,7 @@ function renderAdmin() {
       <div class="adm-main"><b>${esc(t.name)}</b><span class="mono mute">${esc(s?.title || t.scenario)} · ${esc(r?.name || t.role)}</span></div>
       <div class="adm-acts"><a class="btn sm" href="${esc(S.url(t.path))}" target="_blank" rel="noopener">Voir</a><button class="btn sm danger" type="button" data-adeltake="${esc(t.id)}">Supprimer</button></div></div>`; }).join("") : `<p class="mute">Aucune vidéo pour l'instant.</p>`}</div>
 
-  <div class="sec" id="adm-c"><h3>Chambres</h3><span class="note">Corrige les binômes, forme un trinôme, ajuste les places</span></div>
+  </div><div class="adm-sec" data-sec="chambres"><div class="sec" id="adm-c"><h3>Chambres</h3><span class="note">Corrige les binômes, forme un trinôme, ajuste les places</span></div>
   <div class="adm-list">${ROOMS.map(r => { const ds = R.draws.filter(d => d.room === r.num); return `<div class="adm-row">
       <div class="adm-main"><b>${esc(roomNo(r.num))} · ${esc(r.name)}</b><span class="adm-chips">${ds.length ? ds.map(d => `<span class="chip">${esc(membersOf(d).join(" & "))}<button type="button" title="Retirer" data-adeldraw="${d.room}:${d.slot ?? 1}">×</button></span>`).join("") : `<span class="mono mute">personne</span>`}</span></div>
       <div class="adm-acts"><label class="mono mute">Binômes possibles <input type="number" min="1" max="6" value="${placesOf(r.num)}" class="adm-num" data-aplaces="${r.num}"></label></div></div>`; }).join("")}</div>
@@ -1264,13 +1342,19 @@ function renderAdmin() {
     <select name="a" required>${opts("", '<option value="">Personne 1</option>')}</select><select name="b" required>${opts("", '<option value="">Personne 2</option>')}</select><select name="c">${opts("", '<option value="">Personne 3 (facultatif)</option>')}</select>
     <button class="btn pri" type="submit">Loger dans cette chambre</button></form>
   <p class="note">Loger quelqu'un le retire de son ancienne chambre et efface ses choix en cours.</p>
-  ${pend.length ? `<h4 class="adm-h4">Choix en attente</h4><div class="adm-list">${pend.map(c => `<div class="adm-row"><div class="adm-main"><b>${esc(c.name)} → ${esc(c.partner)}</b><span class="mono mute">${mutual(c.name, c.partner) ? "réciproque, tirage à faire" : "pas encore réciproque"}</span></div><div class="adm-acts"><button class="btn sm danger" type="button" data-adelchoice="${esc(c.name)}">Effacer</button></div></div>`).join("")}</div>` : ""}`;
+  ${pend.length ? `<h4 class="adm-h4">Choix en attente</h4><div class="adm-list">${pend.map(c => `<div class="adm-row"><div class="adm-main"><b>${esc(c.name)} → ${esc(c.partner)}</b><span class="mono mute">${mutual(c.name, c.partner) ? "réciproque, tirage à faire" : "pas encore réciproque"}</span></div><div class="adm-acts"><button class="btn sm danger" type="button" data-adelchoice="${esc(c.name)}">Effacer</button></div></div>`).join("")}</div>` : ""}</div>`;
+  if (r !== "admin") {
+    const sec = el.querySelector(`.adm-sec[data-sec="${r}"]`); if (!sec) return;
+    inl.innerHTML = `<details class="ai"${AIOPEN[r] ? " open" : ""}><summary class="ai-head"><span class="mono">✎ Modifier cette page · visible par toi seul</span><a class="mono" href="#admin">Tout l'admin →</a></summary></details>`;
+    const dt = inl.firstElementChild; dt.append(sec); dt.addEventListener("toggle", () => AIOPEN[r] = dt.open); inl.hidden = false;
+  }
 }
 const actRow = () => `<div class="adm-row ed" data-id=""><div class="adm-main"><input type="text" class="t" placeholder="Titre"><input type="text" class="d" placeholder="Description"></div><div class="adm-acts"><button class="btn sm danger" type="button" data-arow>Supprimer</button></div></div>`;
 const scenCard = () => `<div class="adm-card" data-id=""><div class="adm-grid"><input type="text" class="t" placeholder="Titre"><input type="text" class="g" placeholder="Genre"><input type="text" class="du" placeholder="Durée"></div><textarea class="p" placeholder="Pitch"></textarea><textarea class="r" rows="4" placeholder="Un rôle par ligne : Nom | description | réplique 1 / réplique 2"></textarea><div class="adm-acts"><button class="btn sm danger" type="button" data-arow>Supprimer ce scénario</button></div></div>`;
 document.addEventListener("click", async e => {
-  const t = e.target.closest("button"); if (!t || !t.closest("#adminBody") || !isAdmin()) return;
+  const t = e.target.closest("button"); if (!t || !t.closest(".adm-zone") || !isAdmin()) return;
   const d = t.dataset;
+  if (t.id === "aCodes") { if (!Object.keys(CODES).length) revealCodes(t); return; }
   if ("arow" in d) t.closest(".adm-row,.adm-card").remove();
   else if (t.id === "aActNew") $("#aActs").insertAdjacentHTML("beforeend", actRow());
   else if (t.id === "aScenNew") $("#aScen").insertAdjacentHTML("beforeend", scenCard());
@@ -1289,14 +1373,15 @@ document.addEventListener("click", async e => {
     if (gone.length && !confirm(`Supprimer ${gone.map(s => s.title).join(", ")} ?`)) return;
     await adm("set", {key: "scenarios", data: list}, "Scénarios enregistrés");
   }
+  else if (d.adelmem) { if (confirm("Supprimer cette photo souvenir ?")) await adm("row_del", {table: "ideas", id: d.adelmem}, "Photo supprimée"); }
   else if (d.adeltake) { if (confirm("Supprimer cette vidéo de casting ?")) await adm("row_del", {table: "takes", id: d.adeltake}, "Vidéo supprimée"); }
-  else if (d.areset) { if (confirm(`Effacer le code de ${d.areset} ? À sa prochaine visite, ${d.areset} en choisira un nouveau.`)) await adm("pin_reset", {name: d.areset}, "Code effacé"); }
+  else if (d.areset) { if (confirm(`Effacer le code de ${d.areset} ? À sa prochaine visite, ${d.areset} en choisira un nouveau.`)) (delete CODES[d.areset], await adm("pin_reset", {name: d.areset}, "Code effacé")); }
   else if (d.adelp) { if (confirm(`Retirer ${d.adelp} du site ? Son binôme et sa chambre seront libérés.`) && await adm("person_del", {name: d.adelp})) await adm("set", {key: "people", data: curPeople().filter(p => p.name !== d.adelp)}, `${d.adelp} retiré(e)`); }
   else if (d.adeldraw) { const [room, slot] = d.adeldraw.split(":").map(Number); if (confirm("Libérer cette place ? Les personnes pourront refaire leur choix et relancer la roue.")) await adm("draw_del", {room, slot}, "Place libérée"); }
   else if (d.adelchoice) await adm("choice_del", {name: d.adelchoice}, "Choix effacé");
 });
 document.addEventListener("change", async e => {
-  const t = e.target; if (!t.closest?.("#adminBody") || !isAdmin()) return;
+  const t = e.target; if (!t.closest?.(".adm-zone") || !isAdmin()) return;
   if (t.dataset.aplaces) await adm("room_places", {room: +t.dataset.aplaces, places: +t.value}, "Places enregistrées");
   else if (t.dataset.aphoto && t.files[0]) {
     toast("Envoi de la photo…");
@@ -1304,8 +1389,9 @@ document.addEventListener("change", async e => {
     catch { toast("La photo n'est pas passée."); }
   }
 });
+document.addEventListener("input", e => { const z = e.target.closest?.(".adm-zone"); if (z) z.dataset.dirty = 1; });
 document.addEventListener("submit", async e => {
-  const f = e.target; if (!f.closest?.("#adminBody")) return; e.preventDefault(); if (!isAdmin()) return;
+  const f = e.target; if (!f.closest?.(".adm-zone")) return; e.preventDefault(); if (!isAdmin()) return;
   if (f.id === "aAddP") {
     const name = f.n.value.trim().replace(/\s+/g, " "); if (!name) return;
     if (PEOPLE.some(p => p.name.toLowerCase() === name.toLowerCase())) return toast("Cette personne est déjà dans la liste.");
@@ -1337,6 +1423,28 @@ for (const d of document.querySelectorAll("dialog")) {
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-closehref]")) e.target.closest("dialog")?.close(); });
 document.addEventListener("change", e => { if (e.target.dataset.up) upload(e.target); });
+/* ---------- ajouter un souvenir (ouvert à toute la bande) ---------- */
+$("#memAdd").addEventListener("click", () => { if (!need()) return; $("#memForm").reset(); $("#memPrev").textContent = "Choisir une photo"; $("#memProg").hidden = true; $("#dlgMem").showModal(); });
+$("#memForm").f.addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const u = URL.createObjectURL(f); $("#memPrev").innerHTML = `<img src="${u}" alt="">`;
+});
+$("#memForm").addEventListener("submit", async e => {
+  e.preventDefault(); if (!need()) return;
+  const form = e.target, f = form.f.files[0], cap = form.c.value.trim();
+  if (!f) return toast("Choisis d'abord une photo"); if (!cap) return;
+  if (form.dataset.busy) return; form.dataset.busy = 1;
+  const bar = $("#memProg"); bar.hidden = false; bar.firstElementChild.style.width = "8%";
+  try {
+    const small = await shrink(f, 1400);
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = URL.createObjectURL(small); });
+    const ratio = `${img.width}/${img.height}`, ts = Date.now().toString(36), path = `souvenirs/${slug(me)}-${ts}.jpg`;
+    await S.upload(path, small, p => bar.firstElementChild.style.width = Math.round(10 + p * 85) + "%");
+    await S.put("ideas", {id: `mem-${slug(me)}-${ts}`, kind: "mem", title: cap, descr: `${path}|${ratio}`, name: me});
+    $("#dlgMem").close(); toast("Merci ! Ta photo défile sur l'accueil."); await refresh();
+  } catch { toast("La photo n'est pas passée, réessaie avec une connexion stable."); }
+  delete form.dataset.busy; bar.hidden = true;
+});
 $("#propAct").addEventListener("submit", async e => {
   e.preventDefault();
   if (!need()) return;
@@ -1355,7 +1463,7 @@ function route() {
   for (const a of document.querySelectorAll("nav a")) a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + r), a.getAttribute("href") === "#" + r && a.setAttribute("aria-current", "page");
   window.scrollTo(0, 0);
   if (r === "accueil") Chateau.wake();
-  if (r === "admin") renderAdmin();
+  renderAdmin();
 }
 addEventListener("hashchange", route);
 $("#gBrand").addEventListener("click", () => gateStep1());
