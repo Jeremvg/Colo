@@ -659,57 +659,42 @@ addEventListener("hashchange", route);
    piscine sur terrasse dallée, cèdre et palmier, allée de gravier.
    ================================================================= */
 const Chateau = (() => {
-  // Chaque élément = une face pleine (poly) + ses traits. Rendu par ordre de profondeur (peintre).
+  // Scène épurée : faces blanches, traits fins, seul le toit en bleu ardoise.
+  // Chaque élément = face pleine (poly) + sous-faces (vitres) + traits ; rendu par profondeur.
   const I = []; let cur = null;
-  const grp = (poly, fill = "none", bias = 0, ground = false) => (cur = {poly, fill, bias, ground, lines: []}, I.push(cur), cur);
+  const grp = (poly, fill = "none", bias = 0, ground = false) => (cur = {poly, fill, bias, ground, lines: [], sub: []}, I.push(cur), cur);
   const add = (k, ...p) => cur.lines.push({k, p});
   const loop = (k, ...p) => add(k, ...p, p[0]);
-  const R = 0.5;
+  const R = 0.45;
   const face = (o, du, n) => (u, y, d = 0) => [o[0] + du[0] * u + n[0] * d, y, o[2] + du[2] * u + n[2] * d];
-  function win(f, u, y0, w, h, o = {}) {
-    const P = (a, b) => f(a, b, 0.05);
-    if (o.arch) {
-      const pts = [P(u - w / 2, y0), P(u - w / 2, y0 + h)];
-      for (let i = 1; i < 12; i++) { const a = Math.PI - i / 12 * Math.PI; pts.push(P(u + Math.cos(a) * w / 2, y0 + h + Math.sin(a) * w / 2 * .6)); }
-      pts.push(P(u + w / 2, y0 + h), P(u + w / 2, y0)); add("t", ...pts, P(u - w / 2, y0));
-    } else loop("t", P(u - w / 2, y0), P(u + w / 2, y0), P(u + w / 2, y0 + h), P(u - w / 2, y0 + h));
-    if (!o.slit) {
-      if (!o.arch) loop("g", P(u - w / 2 - .22, y0 - .22), P(u + w / 2 + .22, y0 - .22), P(u + w / 2 + .22, y0 + h + .22), P(u - w / 2 - .22, y0 + h + .22));
-      else add("g", P(u - w / 2 - .22, y0), P(u - w / 2 - .22, y0 + h), P(u, y0 + h + w * .38), P(u + w / 2 + .22, y0 + h), P(u + w / 2 + .22, y0));
-      add("h", P(u, y0), P(u, y0 + h));
-      for (let k = 1; k < 3; k++) add("h", P(u - w / 2, y0 + h * k / 3), P(u + w / 2, y0 + h * k / 3));
-      add("t", P(u - w / 2 - .2, y0 - .25), P(u + w / 2 + .2, y0 - .25));
-    }
-    if (o.shut) for (const s of [-1, 1]) { const a = u + s * (w / 2 + .1), b = u + s * (w / 2 + w * .5); loop("g", P(a, y0), P(b, y0), P(b, y0 + h), P(a, y0 + h)); }
+  function win(f, u, y0, w, h, arch) {
+    const P = (a, b) => f(a, b, .04), pts = [P(u - w / 2, y0), P(u + w / 2, y0), P(u + w / 2, y0 + h)];
+    if (arch) for (let i = 1; i < 8; i++) { const a = i / 8 * Math.PI; pts.push(P(u + Math.cos(a) * w / 2, y0 + h + Math.sin(a) * w * .32)); }
+    pts.push(P(u - w / 2, y0 + h));
+    cur.sub.push({poly: pts, fill: "glass"}); loop("t", ...pts);
   }
-  function wall(f, a, b, y0, y1, bias = 0) {
-    grp([f(a, y0), f(b, y0), f(b, y1), f(a, y1)], "wall", bias);
-    loop("l", f(a, y0), f(b, y0), f(b, y1), f(a, y1));
-  }
-  function quoins(f, u, dir, y0, y1) { let i = 0; for (let y = y0 + .25; y < y1 - .5; y += .62, i++) { const w = i % 2 ? .55 : 1.05; add("g", f(u, y, .05), f(u + dir * w, y, .05), f(u + dir * w, y + .5, .05), f(u, y + .5, .05)); } }
-  function solidBox(x0, x1, y0, y1, z0, z1, bias, k = "l") {
+  function wall(f, a, b, y0, y1, bias = 0) { const q = [f(a, y0), f(b, y0), f(b, y1), f(a, y1)]; grp(q, "wall", bias); loop("l", ...q); return q; }
+  function box(x0, x1, y0, y1, z0, z1, fill = "wall", bias = 0, k = "t") {
     const sides = [face([0, 0, z1], [1, 0, 0], [0, 0, 1]), face([0, 0, z0], [-1, 0, 0], [0, 0, -1]), face([x1, 0, 0], [0, 0, -1], [1, 0, 0]), face([x0, 0, 0], [0, 0, 1], [-1, 0, 0])];
     const span = [[x0, x1], [-x1, -x0], [-z1, -z0], [z0, z1]];
-    sides.forEach((f, i) => { const [a, b] = span[i]; grp([f(a, y0), f(b, y0), f(b, y1), f(a, y1)], "brick", bias); loop(k, f(a, y0), f(b, y0), f(b, y1), f(a, y1)); for (let y = y0 + .6; y < y1; y += .6) add("g", f(a, y, .03), f(b, y, .03)); });
-    grp([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], "wall", bias + .2); loop(k, [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]);
+    sides.forEach((f, i) => { const [a, b] = span[i]; const q = [f(a, y0), f(b, y0), f(b, y1), f(a, y1)]; grp(q, fill, bias); loop(k, ...q); });
+    const t = [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]]; grp(t, fill, bias + .15); loop(k, ...t);
   }
-  const circ = (c, r, n, k, start = 0, end = Math.PI * 2) => { const p = []; for (let i = 0; i <= n; i++) { const a = start + (end - start) * i / n; p.push([c[0] + Math.cos(a) * r, c[1], c[2] + Math.sin(a) * r]); } add(k, ...p); };
+  const ring = (c, r, n) => Array.from({length: n}, (_, i) => { const a = i / n * Math.PI * 2; return [c[0] + Math.cos(a) * r, c[1], c[2] + Math.sin(a) * r]; });
 
-  // ---------- sol : boussole, terrasse, piscine, allée (dessinés en premier)
-  grp(null, "none", 0, true);
-  circ([0, 0, 6], 50, 120, "g");
-  for (let a = 0; a < 360; a += 10) { const r = a % 90 ? 1.2 : 3, t = a * Math.PI / 180; add("g", [Math.cos(t) * 50, 0, 6 + Math.sin(t) * 50], [Math.cos(t) * (50 + r), 0, 6 + Math.sin(t) * (50 + r)]); }
-  for (const o of [-1.5, 1.5]) { const p = []; for (let i = 0; i <= 30; i++) { const t = i / 30, x = (1 - t) ** 2 * 16 + 2 * (1 - t) * t * 28 + t * t * 34, z = (1 - t) ** 2 * o + 2 * (1 - t) * t * (o * 1.5) + t * t * (-34 + o); p.push([x + o * .5, 0, z]); } add("g", ...p); }
-  // piscine dans la longueur, perpendiculaire à la façade sud
-  const px0 = -1, px1 = 6, pz0 = 25, pz1 = 41, tx0 = -5.5, tx1 = 10.5, tz0 = 22, tz1 = 45;
-  grp([[tx0, 0, tz0], [tx1, 0, tz0], [tx1, 0, tz1], [tx0, 0, tz1]], "stone", 0, true);
-  loop("t", [tx0, 0, tz0], [tx1, 0, tz0], [tx1, 0, tz1], [tx0, 0, tz1]);
-  for (let x = tx0 + 2; x < tx1; x += 2) { if (x > px0 - 1 && x < px1 + 1) { add("g", [x, 0, tz0], [x, 0, pz0 - .9]); add("g", [x, 0, pz1 + .9], [x, 0, tz1]); } else add("g", [x, 0, tz0], [x, 0, tz1]); }
-  grp([[px0, 0, pz0], [px1, 0, pz0], [px1, 0, pz1], [px0, 0, pz1]], "water", 0, true);
-  loop("l", [px0, 0, pz0], [px1, 0, pz0], [px1, 0, pz1], [px0, 0, pz1]);
-  loop("t", [px0 - .9, 0, pz0 - .9], [px1 + .9, 0, pz0 - .9], [px1 + .9, 0, pz1 + .9], [px0 - .9, 0, pz1 + .9]);
-  { const st = []; for (let i = 0; i <= 16; i++) { const a = i / 16 * Math.PI; st.push([(px0 + px1) / 2 - Math.cos(a) * 2.6, 0, pz0 + Math.sin(a) * 2]); } add("t", ...st); }
-  for (let i = 0; i < 4; i++) { const x = px0 + 1.2 + i * 1.5, w = []; for (let z = pz0 + 3 + i * .7; z < pz1 - 1.5; z += .5) w.push([x + Math.sin(z * 1.3 + i) * .18, 0, z]); add("h", ...w); }
+  // ---------- sol
+  grp(ring([0, 0, 4], 43, 120), "lawn", 0, true);
+  { const L = [], Rr = []; for (let i = 0; i <= 30; i++) { const t = i / 30, x = (1 - t) ** 2 * 15 + 2 * (1 - t) * t * 28 + t * t * 36, z = (1 - t) ** 2 * 0 + 2 * (1 - t) * t * 2 + t * t * -36; L.push([x - 1.1, 0, z - .6]); Rr.push([x + 1.1, 0, z + .6]); } grp([...L, ...Rr.reverse()], "gravel", 0, true); add("g", ...L); add("g", ...Rr); }
+  const shadowItem = grp(null, "none", 0, true); // rempli plus bas
+  // terrain de foot
+  grp(null, "none", 0, true); loop("g", [-10, 0, -35], [14, 0, -35], [14, 0, -16], [-10, 0, -16]); add("g", [2, 0, -35], [2, 0, -16]); add("g", ...ring([2, 0, -25.5], 3, 32), [5, 0, -25.5]);
+  // terrasse et piscine, loin du château
+  const px0 = -1, px1 = 6, pz0 = 26, pz1 = 42, tx0 = -5.5, tx1 = 10.5, tz0 = 23, tz1 = 46;
+  grp([[tx0, 0, tz0], [tx1, 0, tz0], [tx1, 0, tz1], [tx0, 0, tz1]], "stone", 0, true); loop("g", [tx0, 0, tz0], [tx1, 0, tz0], [tx1, 0, tz1], [tx0, 0, tz1]);
+  grp([[px0 - .8, 0, pz0 - .8], [px1 + .8, 0, pz0 - .8], [px1 + .8, 0, pz1 + .8], [px0 - .8, 0, pz1 + .8]], "coping", 0, true); loop("t", [px0 - .8, 0, pz0 - .8], [px1 + .8, 0, pz0 - .8], [px1 + .8, 0, pz1 + .8], [px0 - .8, 0, pz1 + .8]);
+  grp([[px0, 0, pz0], [px1, 0, pz0], [px1, 0, pz1], [px0, 0, pz1]], "water", 0, true); loop("t", [px0, 0, pz0], [px1, 0, pz0], [px1, 0, pz1], [px0, 0, pz1]);
+  { const st = []; for (let i = 0; i <= 14; i++) { const a = i / 14 * Math.PI; st.push([(px0 + px1) / 2 - Math.cos(a) * 2.4, 0, pz0 + Math.sin(a) * 1.8]); } add("h", ...st); }
+  for (let i = 0; i < 3; i++) { const x = px0 + 1.6 + i * 1.9, w = []; for (let z = pz0 + 4 + i; z < pz1 - 2; z += .5) w.push([x + Math.sin(z * 1.1 + i) * .15, 0, z]); add("h", ...w); }
 
   // ---------- corps de logis
   const X0 = -14, X1 = 14, Z0 = -9, Z1 = 9, H = 10;
@@ -718,172 +703,174 @@ const Chateau = (() => {
   const fE = face([X1, 0, 0], [0, 0, -1], [1, 0, 0]), fW = face([X0, 0, 0], [0, 0, 1], [-1, 0, 0]);
   for (const [f, a, b, side] of [[fS, X0, X1, "S"], [fN, -X1, -X0, "N"], [fE, -Z1, -Z0, "E"], [fW, Z0, Z1, "W"]]) {
     wall(f, a, b, 0, H);
-    add("t", f(a, 5, .05), f(b, 5, .05)); add("g", f(a, .7, .05), f(b, .7, .05));
-    add("t", f(a, H - .5, .05), f(b, H - .5, .05));
-    if (side !== "W") { quoins(f, a, 1, 0, H); quoins(f, b, -1, 0, H); }
-    if (side === "S" || side === "N") {
-      longU.forEach((x, i) => { const u = side === "S" ? x : -x; if (side === "S" && i === 2) win(f, u, 0, 2, 3.6, {arch: true, shut: true}); else win(f, u, .4, 1.8, 3.7, {arch: true, shut: true}); win(f, u, 6, 1.8, 3, {shut: true}); });
-      for (const x of [-10.4, 5.4]) { const u = side === "S" ? x : -x; add("g", f(u - .6, 0, .05), f(u - .6, H, .05)); add("g", f(u + .6, 0, .05), f(u + .6, H, .05)); }
-    }
-    if (side === "E") for (const u of [-5, 0, 5]) { win(f, u, .4, 1.8, 3.7, {arch: true, shut: true}); win(f, u, 6, 1.8, 3, {shut: true}); }
-    if (side === "W") for (const u of [-3.1, 0, 3.1]) { win(f, u, .4, 1.5, 3.7, {arch: true, shut: true}); win(f, u, 6, 1.5, 3, {shut: true}); }
+    add("g", f(a, H - .45, .04), f(b, H - .45, .04));
+    const bays = side === "S" || side === "N" ? longU.map(x => side === "S" ? x : -x) : side === "E" ? [-5, 0, 5] : [-3.1, 0, 3.1];
+    bays.forEach((u, i) => { const door = side === "S" && i === 2; win(f, u, door ? 0 : .45, door ? 2 : 1.6, door ? 4 : 3.5, true); win(f, u, 6.1, 1.6, 2.7); });
   }
-  // perron devant la porte
-  grp([[1.4, .35, Z1], [4.2, .35, Z1], [4.2, .35, Z1 + 1.4], [1.4, .35, Z1 + 1.4]], "stone", 0);
-  loop("t", [1.4, .35, Z1], [4.2, .35, Z1], [4.2, .35, Z1 + 1.4], [1.4, .35, Z1 + 1.4]); add("t", [1.4, 0, Z1 + 1.4], [1.4, .35, Z1 + 1.4]); add("t", [4.2, 0, Z1 + 1.4], [4.2, .35, Z1 + 1.4]);
-
-  // ---------- toit à croupes
+  // toit à croupes
   const E = [[X0 - R, H, Z0 - R], [X1 + R, H, Z0 - R], [X1 + R, H, Z1 + R], [X0 - R, H, Z1 + R]];
-  const RY = 20.5, RX = 7, r1 = [-RX, RY, 0], r2 = [RX, RY, 0];
-  const runX = X1 + R - RX, runZ = Z1 + R;
+  const RY = 20.5, RX = 7, r1 = [-RX, RY, 0], r2 = [RX, RY, 0], runX = X1 + R - RX, runZ = Z1 + R;
   const slopeZ = y => runZ - (y - H) * runZ / (RY - H), slopeX = y => (X1 + R) - (y - H) * runX / (RY - H);
-  for (const s of [1, -1]) {
-    const q = s > 0 ? [E[3], E[2], r2, r1] : [E[0], E[1], r2, r1];
-    grp(q, "roof", 1.5); loop("l", ...q);
-    for (let x = X0 - R + 1.2; x < X1 + R; x += 1.2) { const t = Math.min(1, (X1 + R - Math.abs(x)) / runX); add("h", [x, H, s * runZ], [x, H + (RY - H) * t, s * runZ * (1 - t)]); }
-    if (s > 0) loop("t", [3.2, 13.2, slopeZ(13.2)], [4.6, 13.2, slopeZ(13.2)], [4.6, 14.4, slopeZ(14.4)], [3.2, 14.4, slopeZ(14.4)]);
-  }
-  for (const s of [1, -1]) {
-    const q = s > 0 ? [E[1], E[2], r2] : [E[0], E[3], r1];
-    grp(q, "roof", 1.5); loop("l", ...q);
-    for (let z = -runZ + 1.2; z < runZ; z += 1.2) { const t = (runZ - Math.abs(z)) / runZ; add("h", [s * (X1 + R), H, z], [s * (X1 + R - runX * t), H + (RY - H) * t, z]); }
-  }
-  // lucarnes
+  for (const q of [[E[3], E[2], r2, r1], [E[0], E[1], r2, r1], [E[1], E[2], r2], [E[0], E[3], r1]]) { grp(q, "roof", 1.5); loop("l", ...q); }
   function dormer(map, slope, u) {
-    const w = 1.3, d0 = slope(H + .2) - .15, yb = H + .2, yt = H + 2.6, yp = H + 3.7;
-    for (const s of [-1, 1]) { grp([map(u + s * w, yb, d0), map(u + s * w, yt, d0), map(u + s * w, yt, slope(yt))], "wall", 2.8); loop("t", map(u + s * w, yb, d0), map(u + s * w, yt, d0), map(u + s * w, yt, slope(yt))); }
+    const w = 1.2, d0 = slope(H + .2) - .15, yb = H + .2, yt = H + 2.5, yp = H + 3.5;
+    for (const s of [-1, 1]) { const q = [map(u + s * w, yb, d0), map(u + s * w, yt, d0), map(u + s * w, yt, slope(yt))]; grp(q, "wall", 2.8); loop("t", ...q); }
     for (const s of [-1, 1]) { const q = [map(u + s * w, yt, d0), map(u, yp, d0), map(u, yp, slope(yp)), map(u + s * w, yt, slope(yt))]; grp(q, "roof", 3.1); loop("t", ...q); }
     const fr = [map(u - w, yb, d0), map(u + w, yb, d0), map(u + w, yt, d0), map(u, yp, d0), map(u - w, yt, d0)];
-    grp(fr, "wall", 3.4); loop("l", ...fr);
-    loop("t", map(u - .7, yb + .3, d0 + .05), map(u + .7, yb + .3, d0 + .05), map(u + .7, yt - .1, d0 + .05), map(u - .7, yt - .1, d0 + .05));
-    add("h", map(u, yb + .3, d0 + .05), map(u, yt - .1, d0 + .05));
+    grp(fr, "wall", 3.4); loop("t", ...fr);
+    const g = [map(u - .6, yb + .35, d0 + .04), map(u + .6, yb + .35, d0 + .04), map(u + .6, yt - .15, d0 + .04), map(u - .6, yt - .15, d0 + .04)]; cur.sub.push({poly: g, fill: "glass"}); loop("t", ...g);
   }
   for (const s of [1, -1]) for (const u of [-2.4, 8]) dormer((u, y, d) => [u, y, s * d], slopeZ, u);
   dormer((u, y, d) => [-d, y, u], slopeX, 0);
-  // cheminées de brique
-  solidBox(-7.2, -5.8, RY - .6, RY + 2.6, -.6, .6, 3);
-  solidBox(5.8, 7.2, RY - .6, RY + 2.6, -.6, .6, 3);
-  solidBox(1, 2.4, 13.6, 17.8, 4.2, 5.4, 3);
-  solidBox(-11, -9.6, 12.2, 15.8, -5.6, -4.4, 3);
+  box(-7.2, -5.9, RY - .6, RY + 2.4, -.55, .55, "wall", 3);
+  box(5.9, 7.2, RY - .6, RY + 2.4, -.55, .55, "wall", 3);
+  box(1, 2.2, 14.6, 18, 3.4, 4.4, "wall", 3);
 
-  // ---------- deux tours carrées à flèche, pignon ouest
+  // ---------- deux tours carrées à flèche évasée
+  const shadowPts = [];
+  for (const q of E) shadowPts.push(q); shadowPts.push(r1, r2, [X0, 0, Z0], [X1, 0, Z0], [X1, 0, Z1], [X0, 0, Z1]);
   function tower(cx, cz) {
-    const a = 3, top = 15.2, b = a + .5, yc = top + 1.3, c = b - .1, ap = 13, kick = 1.2, ck = c - .55;
+    const a = 3, top = 15.2, b = a + .45, yc = top + 1, c = b - .05, ap = 13, kick = 1.1, ck = c - .5;
     const sides = {S: face([cx, 0, cz + a], [1, 0, 0], [0, 0, 1]), N: face([cx, 0, cz - a], [-1, 0, 0], [0, 0, -1]), E: face([cx + a, 0, cz], [0, 0, -1], [1, 0, 0]), W: face([cx - a, 0, cz], [0, 0, 1], [-1, 0, 0])};
     const out = cz > 0 ? ["S", "W"] : ["N", "W"];
     for (const k in sides) {
       const f = sides[k];
       wall(f, -a, a, 0, top, .4);
-      add("t", f(-a, 5, .05), f(a, 5, .05)); add("t", f(-a, 10, .05), f(a, 10, .05)); add("t", f(-a, 13.4, .05), f(a, 13.4, .05));
-      quoins(f, -a, 1, 0, top); quoins(f, a, -1, 0, top);
-      if (out.includes(k)) { win(f, 0, .8, 1.4, 3, {arch: true}); win(f, 0, 6.2, 1.4, 2.6); win(f, 0, 10.9, .5, 1.9, {slit: true}); }
-      // corniche à mâchicoulis
-      const sl = [f(-a, top), f(a, top), f(b, top + .4, b - a), f(-b, top + .4, b - a)];
-      grp(sl, "wall", .7); loop("t", ...sl);
-      for (let u = -a + .6; u < a; u += .9) add("t", f(u, top), f(u * b / a, top + .4, b - a));
-      const band = [f(-b, top + .4, b - a), f(b, top + .4, b - a), f(b, yc, b - a), f(-b, yc, b - a)];
-      grp(band, "wall", .9); loop("l", ...band);
-      // flèche
-      // flèche à coyau : base évasée puis pyramide élancée
-      const kq = [f(-c, yc, c - a), f(c, yc, c - a), f(ck, yc + kick, ck - a), f(-ck, yc + kick, ck - a)];
-      grp(kq, "roof", 1.1); loop("l", ...kq);
-      const tri = [f(-ck, yc + kick, ck - a), f(ck, yc + kick, ck - a), f(0, yc + ap, -a)];
-      grp(tri, "roof", 1.2); loop("l", ...tri);
-      for (let t = .125; t < .95; t += .125) { add("h", f(-c + 2 * c * t, yc, c - a), f(-ck + 2 * ck * t, yc + kick, ck - a)); add("h", f(-ck + 2 * ck * t, yc + kick, ck - a), tri[2]); }
+      if (out.includes(k)) { win(f, 0, .6, 1.3, 3.2, true); win(f, 0, 6.2, 1.3, 2.6); win(f, 0, 11, .5, 1.8); }
+      const band = [f(-b, top, b - a), f(b, top, b - a), f(b, yc, b - a), f(-b, yc, b - a)]; grp(band, "wall", .9); loop("t", ...band);
+      const kq = [f(-c, yc, c - a), f(c, yc, c - a), f(ck, yc + kick, ck - a), f(-ck, yc + kick, ck - a)]; grp(kq, "roof", 1.1); loop("l", ...kq);
+      const tri = [f(-ck, yc + kick, ck - a), f(ck, yc + kick, ck - a), f(0, yc + ap, -a)]; grp(tri, "roof", 1.2); loop("l", ...tri);
     }
-    grp(null, "none", 8);
-    add("l", [cx, yc + ap, cz], [cx, yc + ap + 2.4, cz]);
-    const ball = []; for (let i = 0; i <= 12; i++) { const t = i / 12 * Math.PI * 2; ball.push([cx + Math.cos(t) * .35, yc + ap + 1 + Math.sin(t) * .35, cz]); } add("t", ...ball);
+    grp(null, "none", 8); add("t", [cx, yc + ap, cz], [cx, yc + ap + 2.2, cz]);
+    shadowPts.push([cx - a, 0, cz - a], [cx + a, 0, cz - a], [cx + a, 0, cz + a], [cx - a, 0, cz + a], [cx - b, yc, cz - b], [cx + b, yc, cz - b], [cx + b, yc, cz + b], [cx - b, yc, cz + b], [cx, yc + ap, cz]);
   }
   tower(-14.4, 9.4); tower(-14.4, -9.4);
 
-  // ---------- jardin : parasols, cèdre, palmier, arbres
-  for (const [x, z] of [[-3.8, 27], [8.8, 29], [8.8, 38], [-3.8, 40]]) {
-    grp(null, "none", -.5); add("t", [x, 0, z], [x, 2.4, z]);
-    const o = []; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; o.push([x + Math.cos(a) * 1.8, 2.4, z + Math.sin(a) * 1.8]); }
-    for (let i = 0; i < 8; i++) { const q = [o[i], o[(i + 1) % 8], [x, 3.1, z]]; grp(q, "canvas", 0); add("t", o[i], o[(i + 1) % 8]); add("h", o[i], [x, 3.1, z]); }
-  }
-  function cedar(x, z, h) {
-    grp(null, "none", 0); add("t", [x, 0, z], [x, h, z]);
-    for (const pl of [0, 1]) { const pts = [], n = 7; for (let i = 0; i <= n; i++) { const y = 2 + i / n * (h - 2), r = (1 - i / n) * 4.5 + .3; pts.push(pl ? [x, y, z - r] : [x - r, y, z]); if (i < n) pts.push(pl ? [x, y + (h - 2) / n * .5, z - r * .35] : [x - r * .35, y + (h - 2) / n * .5, z]); } const m = pts.map(p => pl ? [x, p[1], 2 * z - p[2]] : [2 * x - p[0], p[1], z]).reverse(); add("g", ...pts, [x, h + .6, z], ...m); }
-  }
-  function palm(x, z) {
-    grp(null, "none", 0);
-    const tr = []; for (let i = 0; i <= 10; i++) tr.push([x + Math.sin(i / 10 * 1.2) * .9, i * .75, z]); add("t", ...tr);
-    const top = tr[10];
-    for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, f = []; for (let i = 0; i <= 8; i++) { const t = i / 8; f.push([top[0] + Math.cos(a) * t * 3.4, top[1] + Math.sin(t * Math.PI * .75) * 1.4 - t * t * 1.2, top[2] + Math.sin(a) * t * 3.4]); } add("h", ...f); }
-  }
-  function tree(x, z, r) { grp(null, "none", 0); cur.tree = {c: [x, 4 + r, z], r}; add("t", [x, 0, z], [x, 4 + r * .6, z]); }
-  cedar(-24, 17, 21); palm(-9, 12.5);
-  tree(26, -16, 4); tree(-27, -14, 4.6); tree(30, 10, 3.6); tree(-22, -30, 4.2); tree(24, -30, 3.8); tree(-30, 4, 3.4); tree(24, 27, 3);
-
-  // ---------- mobilier : longue table et fauteuils, table de cartes, transats
-  function box2(x0, x1, y0, y1, z0, z1, fill, bias = 0, k = "t") {
-    const sides = [face([0, 0, z1], [1, 0, 0], [0, 0, 1]), face([0, 0, z0], [-1, 0, 0], [0, 0, -1]), face([x1, 0, 0], [0, 0, -1], [1, 0, 0]), face([x0, 0, 0], [0, 0, 1], [-1, 0, 0])];
-    const span = [[x0, x1], [-x1, -x0], [-z1, -z0], [z0, z1]];
-    sides.forEach((f, i) => { const [a, b] = span[i]; const q = [f(a, y0), f(b, y0), f(b, y1), f(a, y1)]; grp(q, fill, bias); loop(k, ...q); });
-    const t = [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]]; grp(t, fill, bias + .15); loop(k, ...t);
-  }
+  // ---------- mobilier blanc
   function legs(x0, x1, z0, z1, y) { grp(null, "none", -.3); for (const [x, z] of [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]) add("t", [x, 0, z], [x, y, z]); }
-  function armchair(x, z, back) { // back = -1 dossier au nord, 1 au sud
-    const w = .65, zb = z + back * .65;
-    box2(x - w, x + w, .35, .75, z - .65, z + .65, "wood");
-    box2(x - w, x + w, .75, 1.85, Math.min(zb, zb - back * .22), Math.max(zb, zb - back * .22), "wood", .1);
-    for (const sx of [-1, 1]) box2(x + sx * w - (sx > 0 ? .18 : 0), x + sx * w + (sx < 0 ? .18 : 0), .75, 1.2, z - .65, z + .65, "wood", .05);
+  function chair(x, z, back) { box(x - .55, x + .55, .4, .7, z - .55, z + .55, "wall"); const zb = z + back * .55; box(x - .55, x + .55, .7, 1.7, Math.min(zb, zb - back * .18), Math.max(zb, zb - back * .18), "wall", .1); }
+  legs(-5.5, 9.5, 15.4, 16.6, .95); box(-6, 10, .95, 1.08, 15.1, 16.9, "cloth");
+  for (const x of [-4.5, -2.25, 0, 2.25, 4.5, 6.75, 9]) { chair(x, 13.9, -1); chair(x, 18.1, 1); }
+  legs(-26.8, -25.2, -4.8, -3.2, .9); box(-27.1, -24.9, .9, 1, -5.1, -2.9, "cloth");
+  for (const [x, z] of [[-26, -6.2], [-26, -1.8], [-28.2, -4], [-23.8, -4]]) box(x - .4, x + .4, .35, .75, z - .4, z + .4, "wall");
+  for (const [x, z] of [[-4.2, 32], [9.2, 33]]) { box(x - .45, x + .45, .2, .42, z - 1.1, z + 1.1, "wall"); const q = [[x - .45, .42, z - 1.1], [x + .45, .42, z - 1.1], [x + .45, 1.15, z - 1.65], [x - .45, 1.15, z - 1.65]]; grp(q, "wall", .1); loop("t", ...q); }
+  for (const [x, z] of [[-3.8, 27.5], [8.8, 29], [8.8, 38], [-3.8, 40]]) {
+    grp(null, "none", -.5); add("t", [x, 0, z], [x, 2.5, z]);
+    const o = ring([x, 2.45, z], 1.8, 10);
+    for (let i = 0; i < 10; i++) { const q = [o[i], o[(i + 1) % 10], [x, 3.05, z]]; grp(q, "canvas", 0); add("t", o[i], o[(i + 1) % 10]); add("g", o[i], [x, 3.05, z]); }
   }
-  legs(-5.5, 9.5, 15.4, 16.6, .95); box2(-6, 10, .95, 1.12, 15.2, 16.8, "wood", 0);
-  const seatsN = [-4.5, -2.25, 0, 2.25, 4.5, 6.75, 9], seatsS = seatsN;
-  for (const x of seatsN) armchair(x, 13.9, -1);
-  for (const x of seatsS) armchair(x, 18.1, 1);
-  legs(-26.8, -25.2, -4.8, -3.2, .9); box2(-27.1, -24.9, .9, 1.02, -5.1, -2.9, "wood");
-  for (const [x, z] of [[-26, -6.2], [-26, -1.8], [-28.2, -4], [-23.8, -4]]) box2(x - .45, x + .45, .35, .8, z - .45, z + .45, "wood");
-  for (const [x, z] of [[-4.2, 32], [9.2, 33]]) { box2(x - .45, x + .45, .2, .45, z - 1.1, z + 1.1, "canvas"); const q = [[x - .45, .45, z - 1.1], [x + .45, .45, z - 1.1], [x + .45, 1.2, z - 1.7], [x - .45, 1.2, z - 1.7]]; grp(q, "canvas", .1); loop("t", ...q); }
-  // terrain de foot et cages
-  grp(null, "none", 0, true);
-  loop("g", [-10, 0, -34], [14, 0, -34], [14, 0, -16], [-10, 0, -16]); add("g", [2, 0, -34], [2, 0, -16]); circ([2, 0, -25], 3, 32, "g");
-  for (const gx of [-10, 14]) { grp(null, "none", 0); const d = gx < 0 ? -1.2 : 1.2; add("t", [gx, 0, -27], [gx, 2.2, -27], [gx, 2.2, -23], [gx, 0, -23]); add("g", [gx, 2.2, -27], [gx + d, 0, -27]); add("g", [gx, 2.2, -23], [gx + d, 0, -23]); add("g", [gx + d, 0, -27], [gx + d, 0, -23]); for (let z = -26.5; z < -23; z += .8) add("g", [gx, 2.2, z], [gx + d, 0, z]); }
-  // éclaboussure sous le plongeur
-  // pétanque
-  grp(null, "none", 0, true); for (const [x, z] of [[24.5, 3], [25.2, 3.6], [24.1, 4.1], [25, 2.4]]) circ([x, 0, z], .15, 8, "t");
+  for (const gx of [-10, 14]) { grp(null, "none", 0); const d = gx < 0 ? -1.1 : 1.1; add("t", [gx, 0, -27.5], [gx, 2.1, -27.5], [gx, 2.1, -23.5], [gx, 0, -23.5]); add("g", [gx, 2.1, -27.5], [gx + d, 0, -27.5]); add("g", [gx, 2.1, -23.5], [gx + d, 0, -23.5]); add("g", [gx + d, 0, -27.5], [gx + d, 0, -23.5]); }
 
-  // ---------- la bande : une vingtaine de silhouettes en action (billboards)
-  // A/B : deux poses entre lesquelles on oscille ; sp : vitesse ; path : déplacement ; flip : sens
+  // ---------- arbres (dessinés à l'écran, plantés en 3D)
+  const trees = [["round", 26, -16, 4.2], ["round", -27, -14, 4.8], ["round", 31, 10, 3.8], ["round", -22, -31, 4.4], ["round", 24, -31, 3.9], ["round", -31, 4, 3.6], ["round", 25, 28, 3.4], ["round", -14, 30, 3.6],
+    ["cone", -24, 17, 2.6], ["cone", -29, 22, 2.1], ["cone", 20, 22, 1.9], ["palm", -9, 12.5, 1]];
+  for (const [kind, x, z, r] of trees) { grp(null, "none", 0); cur.tree = {kind, c: [x, 0, z], r}; }
+
+  // ---------- ombre portée des bâtiments (lumière fixe dans le monde)
+  const LW = (() => { const v = [-.5, .78, .42], n = Math.hypot(...v); return v.map(x => x / n); })();
+  { const pts = shadowPts.map(p => [p[0] - LW[0] / LW[1] * p[1], p[2] - LW[2] / LW[1] * p[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); const lo = [], up = [];
+    for (const p of pts) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (const p of [...pts].reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+    shadowItem.poly = [...lo.slice(0, -1), ...up.slice(0, -1)].map(([x, z]) => [x, 0, z]); shadowItem.fill = "shadow"; }
+
+  // ---------- la bande (silhouettes illustrées, animées)
+  const SHIRT = ["#2F4BFF", "#F26B5B", "#F2B53A", "#3FB58F", "#7FB0F0", "#E98AAE", "#8E6CE8", "#F08A3C"];
+  const SKIN = ["#F3D3BA", "#E6B793", "#C98E66", "#8D5A3B"], HAIR = ["#2B2118", "#5A3A22", "#C99A55", "#1A1A1A", "#8A4B2A"], PANTS = ["#2B3352", "#6E86B8", "#3A3A3A", "#C9B48E"];
   const people = [
-    {p: [-4, 0, -27], A: "kickPrep", B: "kick", sp: 3},
-    {p: [2, 0, -24], A: "run", B: "run2", sp: 10, path: [6, 3, .55, 0]},
-    {p: [5, 0, -27], A: "run", B: "run2", sp: 9, path: [5, 3.5, .45, 2]},
-    {p: [8, 0, -23], A: "run", B: "run2", sp: 11, path: [3.5, 4, .7, 4]},
-    {p: [13.2, 0, -25], A: "goal", B: "goal2", sp: 4, path: [0, 1.4, 1.1, 0]},
-    {p: [3, 0, -25], ball: 1, path: [7, 3, .55, 1]},
+    {p: [-4, 0, -27], A: "kickPrep", B: "kick", sp: 2.4, mode: "burst"},
+    {p: [2, 0, -24], A: "run", B: "run2", sp: 9, path: [6, 3.5, .23, 0]},
+    {p: [5, 0, -27], A: "run", B: "run2", sp: 8.5, path: [5, 3.5, .19, 2]},
+    {p: [8, 0, -23], A: "run", B: "run2", sp: 9.5, path: [3.5, 4, .27, 4]},
+    {p: [13, 0, -25.5], A: "goal", B: "goal2", sp: .9, path: [0, 1.4, .45, 0], mode: "slow"},
+    {p: [3, 0, -25.5], ball: 1, path: [7, 3.2, .23, 1]},
     {jump: 1},
-    {p: [2.5, 0, 33], A: "swim", B: "swim2", sp: 4, path: [0, 5, .3, 0]},
-    {p: [-2.7, 0, 29.5], A: "stand", B: "cheer", sp: 5},
-    {p: [-4.2, .45, 32.3], A: "lie", B: "lie2", sp: .9},
-    {p: [9.2, .45, 33.3], A: "lie", B: "lie2", sp: .6, flip: 1, ph: 2},
-    {p: [-4.5, 0, 13.9], A: "sit", B: "sit2", sp: 1.3},
-    {p: [0, 0, 13.9], A: "sit", B: "sit2", sp: 1.7, flip: 1, ph: 1},
-    {p: [4.5, 0, 13.9], A: "sit", B: "sit2", sp: 1.1, ph: 2},
-    {p: [-2.25, 0, 18.1], A: "sit", B: "sit2", sp: 1.5, flip: 1, ph: 3},
-    {p: [2.25, 0, 18.1], A: "sit", B: "sit2", sp: 1.9, ph: 4},
-    {p: [6.75, 0, 18.1], A: "sit", B: "sit2", sp: 1.2, flip: 1, ph: 5},
-    {p: [1.5, 0, 11.6], A: "serve", B: "serve2", sp: 8, path: [8.5, 0, .22, 0]},
-    {p: [-26, 0, -6.2], A: "cards", B: "cards2", sp: 2.1},
-    {p: [-26, 0, -1.8], A: "cards", B: "cards2", sp: 2.6, flip: 1, ph: 1},
-    {p: [-28.2, 0, -4], A: "cards", B: "cards2", sp: 1.8, ph: 2},
-    {p: [-23.8, 0, -4], A: "cards", B: "cards2", sp: 2.3, flip: 1, ph: 3},
-    {p: [21, 0, 5.5], A: "throw", B: "throw2", sp: 1.8},
-    {p: [22.8, 0, 7.2], A: "stand", B: "stand2", sp: 1.2, flip: 1},
-    {p: [-20.5, 0, 14], A: "guitar", B: "guitar2", sp: 11},
-    {p: [27, 0, 16], A: "read", B: "read2", sp: .7}
+    {p: [2.5, 0, 34], A: "swim", B: "swim2", sp: 3, path: [0, 6, .12, 0], swim: 1},
+    {p: [-2.6, 0, 30], A: "stand", B: "cheer", sp: .5, mode: "gesture"},
+    {p: [-4.2, .42, 32.3], A: "lie", B: "lie2", sp: .25, mode: "gesture"},
+    {p: [9.2, .42, 33.3], A: "read", B: "read2", sp: .2, flip: 1, mode: "gesture", ph: 2},
+    {p: [-4.5, 0, 13.9], A: "sit", B: "sit2", sp: .31, mode: "gesture"},
+    {p: [0, 0, 13.9], A: "sit", B: "sit2", sp: .27, flip: 1, ph: 1.3, mode: "gesture"},
+    {p: [4.5, 0, 13.9], A: "sit", B: "sit2", sp: .35, ph: 2.6, mode: "gesture"},
+    {p: [-2.25, 0, 18.1], A: "sit", B: "sit2", sp: .29, flip: 1, ph: 3.9, mode: "gesture"},
+    {p: [2.25, 0, 18.1], A: "sit", B: "sit2", sp: .33, ph: 5.2, mode: "gesture"},
+    {p: [6.75, 0, 18.1], A: "sit", B: "sit2", sp: .25, flip: 1, ph: .7, mode: "gesture"},
+    {p: [1.5, 0, 11.6], A: "serve", B: "serve2", sp: 6, path: [8.5, 0, .09, 0], walk: 1},
+    {p: [-26, 0, -6.2], A: "cards", B: "cards2", sp: .45, mode: "gesture"},
+    {p: [-26, 0, -1.8], A: "cards", B: "cards2", sp: .38, flip: 1, ph: 1.7, mode: "gesture"},
+    {p: [-28.2, 0, -4], A: "cards", B: "cards2", sp: .52, ph: 3.1, mode: "gesture"},
+    {p: [-23.8, 0, -4], A: "cards", B: "cards2", sp: .41, flip: 1, ph: 4.4, mode: "gesture"},
+    {p: [21, 0, 5.5], A: "throw", B: "throw2", sp: .5, mode: "gesture"},
+    {p: [22.8, 0, 7.2], A: "stand", B: "stand2", sp: .3, flip: 1, mode: "gesture"},
+    {p: [-20.8, 0, 14.5], A: "guitar", B: "guitar2", sp: 9, mode: "strum"},
+    {p: [27, 0, 16], A: "lie", B: "lie2", sp: .2, ph: 4, mode: "gesture"}
   ];
-  for (const m of people) { grp(null, "none", .2); cur.fig = m; m.flip = m.flip ? -1 : 1; m.ph = m.ph || 0; if (m.jump) m.p = [-1.5, 0, 31]; }
+  people.forEach((m, i) => { grp(null, "none", .2); cur.fig = m; m.flip = m.flip ? -1 : 1; m.ph = m.ph || 0; m.col = {s: SHIRT[i % SHIRT.length], k: SKIN[(i * 3) % 4], h: HAIR[(i * 7) % 5], p: PANTS[(i * 5) % 4]}; if (m.jump) m.p = [-4.5, 0, 31]; });
 
-  // ---------- préparation : longueurs et temps d'apparition
+  // ---------- préparation
   const T_DRAW = 4.6, DUR = .8;
   I.forEach((it, n) => {
-    it.t0 = n / I.length * (T_DRAW - 1.6);
+    it.t0 = it.ground ? 0 : n / I.length * (T_DRAW - 1.6);
     it.lines.forEach((g, j) => { let L = 0; g.len = [0]; for (let i = 1; i < g.p.length; i++) { const a = g.p[i - 1], b = g.p[i]; L += Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); g.len.push(L); } g.L = L; g.t0 = it.t0 + j / Math.max(1, it.lines.length) * .7; });
   });
+
+  // ---------- poses (deux à deux, même structure)
+  const POSE = {
+    stand: {h: [0, 1.95], t: [0, 1.68, 0, 1], g: [[0, 1, -.14, .5, -.18, 0], [0, 1, .14, .5, .18, 0]], a: [[0, 1.6, -.28, 1.3, -.3, 1.02], [0, 1.6, .28, 1.3, .3, 1.02]], x: []},
+    stand2: {h: [0, 1.95], t: [0, 1.68, 0, 1], g: [[0, 1, -.14, .5, -.18, 0], [0, 1, .14, .5, .18, 0]], a: [[0, 1.6, -.3, 1.3, -.08, 1.15], [0, 1.6, .35, 1.85, .45, 2.15]], x: []},
+    cheer: {h: [0, 1.97], t: [0, 1.68, 0, 1], g: [[0, 1, -.14, .5, -.18, 0], [0, 1, .14, .5, .18, 0]], a: [[0, 1.6, -.25, 1.9, -.4, 2.22], [0, 1.6, .25, 1.9, .4, 2.22]], x: []},
+    walk: {h: [0, 1.95], t: [0, 1.68, 0, 1], g: [[0, 1, -.2, .5, -.32, 0], [0, 1, .2, .52, .28, .02]], a: [[0, 1.6, .2, 1.3, .28, 1.05], [0, 1.6, -.2, 1.3, -.28, 1.05]], x: []},
+    walk2: {h: [0, 1.97], t: [0, 1.68, 0, 1], g: [[0, 1, .2, .52, .28, .02], [0, 1, -.2, .5, -.32, 0]], a: [[0, 1.6, -.2, 1.3, -.28, 1.05], [0, 1.6, .2, 1.3, .28, 1.05]], x: []},
+    run: {h: [.08, 1.92], t: [.04, 1.66, 0, .98], g: [[0, .98, .35, .62, .3, .12], [0, .98, -.25, .55, -.55, .35]], a: [[.04, 1.58, .35, 1.4, .5, 1.6], [.04, 1.58, -.25, 1.3, -.35, 1.05]], x: []},
+    run2: {h: [.08, 1.95], t: [.04, 1.66, 0, .98], g: [[0, .98, -.25, .55, -.55, .35], [0, .98, .35, .62, .3, .12]], a: [[.04, 1.58, -.25, 1.3, -.35, 1.05], [.04, 1.58, .35, 1.4, .5, 1.6]], x: []},
+    kickPrep: {h: [0, 1.95], t: [0, 1.68, -.05, 1], g: [[-.05, 1, -.1, .5, -.12, 0], [-.05, 1, -.35, .6, -.7, .75]], a: [[0, 1.6, .4, 1.6, .6, 1.7], [0, 1.6, -.4, 1.45, -.6, 1.4]], x: []},
+    kick: {h: [.04, 1.95], t: [0, 1.68, -.05, 1], g: [[-.05, 1, -.1, .5, -.12, 0], [-.05, 1, .45, .65, .85, .75]], a: [[0, 1.6, -.4, 1.55, -.6, 1.6], [0, 1.6, .35, 1.35, .5, 1.2]], x: []},
+    goal: {h: [0, 1.95], t: [0, 1.68, 0, 1], g: [[0, 1, -.3, .5, -.4, 0], [0, 1, .3, .5, .4, 0]], a: [[0, 1.6, -.45, 1.8, -.7, 2], [0, 1.6, .45, 1.8, .7, 2]], x: []},
+    goal2: {h: [0, 1.7], t: [0, 1.45, 0, .85], g: [[0, .85, -.45, .5, -.4, 0], [0, .85, .45, .5, .4, 0]], a: [[0, 1.38, -.5, 1.3, -.8, 1.35], [0, 1.38, .5, 1.3, .8, 1.35]], x: []},
+    jump: {h: [0, 1.75], t: [0, 1.5, 0, 1], g: [[0, 1, -.3, .8, -.12, .5], [0, 1, .3, .8, .12, .5]], a: [[0, 1.45, -.32, 1.05, -.15, .75], [0, 1.45, .32, 1.05, .15, .75]], x: []},
+    swim: {h: [0, .12], t: [0, .05, .6, 0], g: [[.6, 0, 1, .02, 1.3, 0], [.6, 0, 1, -.05, 1.3, -.06]], a: [[0, .05, -.35, .38, -.72, .05], [0, .05, .3, 0, .5, -.05]], x: []},
+    swim2: {h: [0, .14], t: [0, .05, .6, 0], g: [[.6, 0, 1, -.05, 1.3, -.06], [.6, 0, 1, .02, 1.3, 0]], a: [[0, .05, .3, 0, .5, -.05], [0, .05, -.35, .38, -.72, .05]], x: []},
+    lie: {h: [-1, .3], t: [-.75, .22, .05, .16], g: [[.05, .16, .45, .45, .85, .14], [.05, .16, .5, .14, .95, .12]], a: [[-.6, .24, -.8, .55, -1.05, .45], [-.6, .2, -.3, .1, -.1, .1]], x: []},
+    lie2: {h: [-1, .3], t: [-.75, .22, .05, .16], g: [[.05, .16, .5, .14, .95, .12], [.05, .16, .45, .45, .85, .14]], a: [[-.6, .24, -.5, .6, -.4, .95], [-.6, .2, -.3, .1, -.1, .1]], x: []},
+    read: {h: [-1, .3], t: [-.75, .22, .05, .16], g: [[.05, .16, .45, .45, .85, .14], [.05, .16, .5, .14, .95, .12]], a: [[-.6, .24, -.62, .58], [-.6, .2, -.45, .56]], x: [[-.78, .64, -.4, .74]]},
+    read2: {h: [-1, .3], t: [-.75, .22, .05, .16], g: [[.05, .16, .3, .3, .85, .14], [.05, .16, .5, .14, .95, .12]], a: [[-.6, .24, -.58, .62], [-.6, .2, -.42, .6]], x: [[-.74, .68, -.36, .76]]},
+    sit: {h: [0, 1.82], t: [0, 1.55, 0, .82], g: [[0, .82, .45, .82, .45, 0], [0, .82, .4, .8, .38, 0]], a: [[0, 1.48, .32, 1.15, .55, 1.15], [0, 1.48, .25, 1.1, .45, 1.05]], x: [[.5, 1.15, .62, 1.15, .6, 1.32, .52, 1.32, .5, 1.15]]},
+    sit2: {h: [.03, 1.83], t: [0, 1.55, 0, .82], g: [[0, .82, .45, .82, .45, 0], [0, .82, .4, .8, .38, 0]], a: [[0, 1.48, .3, 1.75, .38, 2.05], [0, 1.48, .25, 1.1, .45, 1.05]], x: [[.33, 2.05, .45, 2.05, .43, 2.24, .35, 2.24, .33, 2.05]]},
+    cards: {h: [0, 1.82], t: [0, 1.55, 0, .82], g: [[0, .82, .45, .82, .45, 0], [0, .82, .4, .8, .38, 0]], a: [[0, 1.48, .3, 1.25, .35, 1.45], [0, 1.48, .25, 1.25, .32, 1.42]], x: [[.3, 1.45, .46, 1.45, .46, 1.66, .3, 1.66, .3, 1.45]]},
+    cards2: {h: [.05, 1.8], t: [0, 1.55, 0, .82], g: [[0, .82, .45, .82, .45, 0], [0, .82, .4, .8, .38, 0]], a: [[0, 1.48, .45, 1.1, .65, 1.05], [0, 1.48, .25, 1.25, .32, 1.42]], x: [[.6, 1.05, .8, 1.05, .8, 1.09, .6, 1.09, .6, 1.05]]},
+    serve: {h: [0, 1.95], t: [0, 1.68, 0, 1], g: [[0, 1, -.2, .5, -.32, 0], [0, 1, .2, .52, .28, .02]], a: [[0, 1.6, .15, 1.3, .2, 1.05], [0, 1.6, .35, 1.8, .42, 2]], x: [[.05, 2, .8, 2], [.55, 2, .55, 2.25, .62, 2.25, .62, 2]]},
+    serve2: {h: [0, 1.97], t: [0, 1.68, 0, 1], g: [[0, 1, .2, .52, .28, .02], [0, 1, -.2, .5, -.32, 0]], a: [[0, 1.6, -.2, 1.3, -.28, 1.05], [0, 1.6, .35, 1.8, .42, 2]], x: [[.05, 2, .8, 2], [.55, 2, .55, 2.25, .62, 2.25, .62, 2]]},
+    throw: {h: [.38, 1.65], t: [.3, 1.42, 0, .92], g: [[0, .92, -.25, .45, -.3, 0], [0, .92, .3, .5, .35, 0]], a: [[.28, 1.35, .05, .9, -.2, .65], [.28, 1.35, -.05, 1.15, -.2, 1]], x: []},
+    throw2: {h: [.38, 1.65], t: [.3, 1.42, 0, .92], g: [[0, .92, -.25, .45, -.3, 0], [0, .92, .3, .5, .35, 0]], a: [[.28, 1.35, .55, .9, .85, .7], [.28, 1.35, -.05, 1.15, -.2, 1]], x: []},
+    guitar: {h: [0, 1.45], t: [0, 1.2, 0, .5], g: [[0, .5, .55, .2, .1, .05], [0, .5, -.4, .25, .2, .05]], a: [[0, 1.1, .35, .75, .3, .6], [0, 1.1, .5, .95, .85, 1]], x: [[0, .45, .35, .42, .55, .6, .42, .78, .12, .72, 0, .45], [.45, .66, 1, 1]]},
+    guitar2: {h: [0, 1.46], t: [0, 1.2, 0, .5], g: [[0, .5, .55, .2, .1, .05], [0, .5, -.4, .25, .2, .05]], a: [[0, 1.1, .38, .7, .36, .48], [0, 1.1, .5, .95, .85, 1]], x: [[0, .45, .35, .42, .55, .6, .42, .78, .12, .72, 0, .45], [.45, .66, 1, 1]]}
+  };
+  const lerp = (a, b, t) => Array.isArray(a) ? a.map((v, i) => lerp(v, b[i], t)) : typeof a === "object" ? Object.fromEntries(Object.keys(a).map(k => [k, lerp(a[k], b[k], t)])) : a + (b - a) * t;
+  const sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+  const wander = (m, t) => { const [ax, az, w, ph] = m.path || [0, 0, 0, 0]; return [m.p[0] + ax * (.65 * Math.sin(w * t + ph) + .35 * Math.sin(.41 * w * t + 1.7 * ph + 1)), m.p[1], m.p[2] + az * (.6 * Math.sin(1.27 * w * t + ph * .7) + .4 * Math.sin(.29 * w * t + ph + 2))]; };
+  function animFig(m, t) {
+    m.show = 1; m.splash = -1;
+    if (m.jump) { // attente, élan, bombe, nage jusqu'au bord, retour à pied : boucle de 14 s
+      const u = (t + 3) % 14;
+      if (u < 3) { m.cur = [-4.5, 0, 31]; m.pose = lerp(POSE.stand, POSE.stand2, sm(Math.sin(u * 1.2))); m.fl = 1; }
+      else if (u < 4.1) { const v = (u - 3) / 1.1; m.cur = [-4.5 + 3 * v, 0, 31]; m.pose = lerp(POSE.run, POSE.run2, (Math.sin(u * 14) + 1) / 2); m.fl = 1; }
+      else if (u < 5) { const v = (u - 4.1) / .9; m.cur = [-1.5 + 4 * v, 3.6 * 4 * v * (1 - v), 31]; m.pose = POSE.jump; }
+      else if (u < 6.2) { m.cur = [2.5, 0, 31]; m.show = 0; m.splash = (u - 5) / 1.6; }
+      else if (u < 9.5) { const v = (u - 6.2) / 3.3; m.cur = [2.5 - 3.2 * v, 0, 31 - .5 * v]; m.pose = lerp(POSE.swim, POSE.swim2, (Math.sin(u * 4) + 1) / 2); m.fl = -1; if (u < 7.4) m.splash = (u - 5) / 1.6; }
+      else { const v = (u - 9.5) / 4.5; m.cur = [-1.9 - 2.6 * v, 0, 30.5 + .5 * v]; m.pose = lerp(POSE.walk, POSE.walk2, (Math.sin(u * 6) + 1) / 2); m.fl = -1; }
+      return;
+    }
+    m.cur = wander(m, t);
+    if (m.ball) { m.cur[1] = Math.abs(Math.sin(t * 3.2)) * .8 * (.6 + .4 * Math.sin(t * .37)); return; }
+    let f;
+    if (m.mode === "gesture") f = sm(Math.sin(t * m.sp + m.ph) * 1.6 - .5) * (.85 + .15 * Math.sin(t * 2.3 + m.ph));
+    else if (m.mode === "strum") f = (Math.sin(t * m.sp) + 1) / 2 * sm(Math.sin(t * .4 + m.ph) * 2 + .6);
+    else if (m.mode === "burst") f = sm(Math.sin(t * m.sp) * 1.5 + .2 * Math.sin(t * .31));
+    else if (m.mode === "slow") f = sm((Math.sin(t * m.sp + m.ph) + 1) / 2);
+    else f = (Math.sin(t * m.sp + m.ph) + 1) / 2;
+    m.pose = lerp(POSE[m.A], POSE[m.B], f);
+    if (m.path) { const n = wander(m, t + .05); const dx = n[0] - m.cur[0], dz = n[2] - m.cur[2]; m.fl = Math.abs(dx) > .002 ? Math.sign(dx) : m.flip; } else m.fl = m.flip;
+  }
 
   // ---------- rendu
   const cv = document.getElementById("chateau"), ctx = cv.getContext("2d"), stage = document.getElementById("stage");
@@ -891,87 +878,74 @@ const Chateau = (() => {
   const rgb = s => (s.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
   const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
   function size() {
-    dpr = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; Hh = Math.round(Math.max(360, Math.min(700, W * (W < 600 ? .95 : .58))));
+    dpr = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; Hh = Math.round(Math.max(360, Math.min(720, W * (W < 600 ? .95 : .6))));
     cv.width = W * dpr; cv.height = Hh * dpr; cv.style.height = Hh + "px";
     const probe = document.createElement("i"); probe.style.cssText = "position:absolute;visibility:hidden"; document.body.append(probe);
     for (const [k, v] of [["l", "--ink"], ["h", "--blue"], ["g", "--grey"], ["bg", "--bg"]]) { probe.style.color = `var(${v})`; C[k] = getComputedStyle(probe).color; RGB[k] = rgb(C[k]); }
     C.t = C.l; probe.remove();
     dark = RGB.bg.reduce((s, v) => s + v, 0) < 380;
   }
-  const WID = {l: 1.2, t: .8, h: .55, g: .7};
-  const POSE = {
-    stand: {h: [0, 1.93], l: [[0, 1.66, 0, .95], [0, .95, -.2, 0], [0, .95, .2, 0], [-.36, 1.05, 0, 1.52, .36, 1.05]]},
-    stand2: {h: [0, 1.93], l: [[0, 1.66, 0, .95], [0, .95, -.2, 0], [0, .95, .2, 0], [-.3, 1.2, 0, 1.52, .45, 1.95]]},
-    run: {h: [.02, 1.92], l: [[.04, 1.66, .12, .95], [.12, .95, -.2, .55, -.48, .25], [.12, .95, .48, .62, .42, .1], [.04, 1.5, -.3, 1.25, -.25, 1], [.04, 1.5, .35, 1.38, .5, 1.62]]},
-    run2: {h: [.02, 1.95], l: [[.04, 1.66, .12, .95], [.12, .95, .48, .62, .42, .1], [.12, .95, -.2, .55, -.48, .25], [.04, 1.5, .35, 1.38, .5, 1.62], [.04, 1.5, -.3, 1.25, -.25, 1]]},
-    kickPrep: {h: [0, 1.93], l: [[0, 1.66, -.05, .95], [-.05, .95, -.15, .5, -.1, 0], [-.05, .95, -.4, .55, -.75, .8], [.4, 1.6, 0, 1.5, -.4, 1.25]]},
-    kick: {h: [.02, 1.93], l: [[0, 1.66, -.05, .95], [-.05, .95, -.15, .5, -.1, 0], [-.05, .95, .4, .6, .82, .72], [-.5, 1.55, 0, 1.5, .35, 1.2]]},
-    goal: {h: [0, 1.93], l: [[0, 1.66, 0, .95], [0, .95, -.42, 0], [0, .95, .42, 0], [-.72, 1.95, 0, 1.52, .72, 1.95]]},
-    goal2: {h: [0, 1.75], l: [[0, 1.5, 0, .85], [0, .85, -.5, .45, -.45, 0], [0, .85, .5, .45, .45, 0], [-.8, 1.45, 0, 1.38, .8, 1.45]]},
-    cheer: {h: [0, 1.93], l: [[0, 1.66, 0, .95], [0, .95, -.2, 0], [0, .95, .2, 0], [-.45, 2.15, 0, 1.52, .45, 2.15]]},
-    jump: {h: [0, 1.86], l: [[0, 1.6, 0, 1], [0, 1, -.35, .75, -.1, .45], [0, 1, .35, .75, .1, .45], [0, 1.45, -.32, 1, -.15, .7], [0, 1.45, .32, 1, .15, .7]]},
-    swim: {h: [0, .14], l: [[-.75, .02, -.45, .38, -.18, .1], [.25, 0, .95, 0], [.35, -.12, .8, -.12]]},
-    swim2: {h: [0, .14], l: [[.75, .02, .45, .38, .18, .1], [.25, 0, .95, 0], [.35, -.12, .8, -.12]]},
-    lie: {h: [-.95, .26], l: [[-.72, .18, .05, .12], [.05, .12, .45, .46, .88, .12], [.05, .12, .95, .1], [-.55, .2, -.75, .5, -.95, .42]]},
-    lie2: {h: [-.95, .26], l: [[-.72, .18, .05, .12], [.05, .12, .45, .46, .88, .12], [.05, .12, .95, .1], [-.55, .2, -.45, .6, -.35, .95]]},
-    read: {h: [-.95, .26], l: [[-.72, .18, .05, .12], [.05, .12, .45, .46, .88, .12], [.05, .12, .95, .1], [-.6, .2, -.55, .55], [-.75, .55, -.45, .75]]},
-    read2: {h: [-.95, .26], l: [[-.72, .18, .05, .12], [.05, .12, .3, .3, .88, .12], [.05, .12, .95, .1], [-.6, .2, -.5, .6], [-.72, .6, -.38, .72]]},
-    sit: {h: [0, 1.8], l: [[0, 1.53, 0, .8], [0, .8, .45, .8, .45, 0], [0, 1.38, .38, 1.08, .6, 1.12]]},
-    sit2: {h: [.03, 1.8], l: [[0, 1.53, 0, .8], [0, .8, .45, .8, .45, 0], [0, 1.38, .3, 1.75, .35, 2.05]]},
-    cards: {h: [0, 1.8], l: [[0, 1.53, 0, .8], [0, .8, .45, .8, .45, 0], [0, 1.38, .3, 1.2, .32, 1.42], [.28, 1.42, .44, 1.42, .44, 1.62, .28, 1.62, .28, 1.42]]},
-    cards2: {h: [.05, 1.78], l: [[0, 1.53, 0, .8], [0, .8, .45, .8, .45, 0], [0, 1.38, .45, 1.05, .62, 1.02], [.55, 1.02, .75, 1.02, .75, 1.06, .55, 1.06, .55, 1.02]]},
-    serve: {h: [0, 1.93], l: [[0, 1.66, 0, .95], [0, .95, -.3, 0], [0, .95, .3, 0], [0, 1.52, -.35, 1.05], [0, 1.52, .36, 1.8, .42, 2.02], [.08, 2.02, .78, 2.02], [.6, 2.02, .6, 2.3]]},
-    serve2: {h: [0, 1.95], l: [[0, 1.66, 0, .95], [0, .95, .3, 0], [0, .95, -.3, 0], [0, 1.52, -.25, 1.1], [0, 1.52, .36, 1.8, .42, 2.02], [.08, 2.02, .78, 2.02], [.6, 2.02, .6, 2.3]]},
-    throw: {h: [.4, 1.62], l: [[.28, 1.38, 0, .88], [0, .88, -.25, 0], [0, .88, .25, .45, .35, 0], [.25, 1.3, .05, .85, -.2, .6], [.25, 1.3, -.1, 1.1]]},
-    throw2: {h: [.4, 1.62], l: [[.28, 1.38, 0, .88], [0, .88, -.25, 0], [0, .88, .25, .45, .35, 0], [.25, 1.3, .55, .85, .8, .6], [.25, 1.3, -.1, 1.1]]},
-    guitar: {h: [0, 1.42], l: [[0, 1.15, 0, .45], [0, .45, .55, .15, -.15, .05], [.05, .38, .4, .42, .55, .62, .42, .78, .12, .72, .05, .38], [.45, .66, 1, 1.02], [0, 1.02, .32, .62], [0, 1.05, .62, .86, .86, .96]]},
-    guitar2: {h: [0, 1.44], l: [[0, 1.15, 0, .45], [0, .45, .55, .15, -.15, .05], [.05, .38, .4, .42, .55, .62, .42, .78, .12, .72, .05, .38], [.45, .66, 1, 1.02], [0, 1.02, .38, .46], [0, 1.05, .62, .86, .86, .96]]}
-  };
-  const lerpPose = (A, B, t) => ({h: [A.h[0] + (B.h[0] - A.h[0]) * t, A.h[1] + (B.h[1] - A.h[1]) * t], l: A.l.map((ln, i) => ln.map((v, j) => v + (B.l[i][j] - v) * t))});
+  const WID = {l: .9, t: .6, h: .6, g: .6}, ALPHA = {l: .78, t: .5, h: .45, g: .35};
+  const PAL = {wall: [[255, 255, 255], [226, 231, 243]], cloth: [[255, 255, 255], [232, 236, 245]], canvas: [[255, 255, 255], [230, 234, 244]], roof: [[204, 213, 246], [146, 162, 224]], glass: [[222, 231, 250], [190, 205, 240]],
+    stone: [[252, 252, 251], [252, 252, 251]], coping: [[255, 255, 255], [255, 255, 255]], water: [[198, 220, 250], [198, 220, 250]], lawn: [[244, 248, 239], [244, 248, 239]], gravel: [[246, 244, 239], [246, 244, 239]]};
+  function fillColor(fill, b) {
+    if (fill === "shadow") return dark ? "rgba(0,0,0,.25)" : "rgba(40,55,110,.07)";
+    const p = PAL[fill] || PAL.wall;
+    if (dark) { const base = fill === "roof" || fill === "water" || fill === "glass" ? RGB.h : RGB.l, amt = {roof: .35, water: .22, glass: .25, lawn: .04, gravel: .05, stone: .07, coping: .08}[fill] ?? .1; return mix(RGB.bg, base, amt * (.55 + .45 * b)); }
+    return mix(p[0], p[1], Math.pow(1 - b, 1.3));
+  }
+  function drawTree(tr, cam, scr, F, fp) {
+    const [x, , z] = tr.c, base = cam([x, 0, z]), s = F / (CAM - base[2]), b = scr(base);
+    ctx.globalAlpha = fp;
+    ctx.fillStyle = dark ? "rgba(0,0,0,.2)" : "rgba(40,55,110,.045)"; ctx.beginPath(); ctx.ellipse(b[0] + tr.r * .4 * s, b[1] + 1, tr.r * .85 * s, tr.r * .28 * s, 0, 0, Math.PI * 2); ctx.fill();
+    const lite = dark ? "#3E5A44" : "#D9E8CF", shade = dark ? "#2F4636" : "#BFD6B1", line = dark ? "#5C7A62" : "#A8C29A", trunk = dark ? "#8A7A6A" : "#B59C83";
+    if (tr.kind === "round") {
+      const r = tr.r * s, cy = b[1] - (4 + tr.r * .9) * s;
+      ctx.strokeStyle = trunk; ctx.lineWidth = Math.max(1, .28 * s); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(b[0], cy + r * .3); ctx.moveTo(b[0], cy + r * .7); ctx.lineTo(b[0] - r * .3, cy + r * .2); ctx.stroke();
+      const blobs = [[-.42, .12, .72], [.4, .18, .7], [0, -.3, .8], [.05, .25, .68]];
+      ctx.fillStyle = lite; ctx.strokeStyle = line; ctx.lineWidth = 1.4; ctx.beginPath(); for (const [dx, dy, rr] of blobs) { ctx.moveTo(b[0] + dx * r + rr * r, cy + dy * r); ctx.arc(b[0] + dx * r, cy + dy * r, rr * r, 0, Math.PI * 2); } ctx.stroke(); ctx.fill();
+      ctx.save(); ctx.clip(); ctx.fillStyle = shade; ctx.beginPath(); ctx.arc(b[0] + r * .75, cy + r * .55, r * 1.05, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    } else if (tr.kind === "cone") {
+      const w = tr.r * s, h = tr.r * 7 * s, y0 = b[1] - .8 * s;
+      ctx.strokeStyle = trunk; ctx.lineWidth = Math.max(1, .25 * s); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(b[0], y0); ctx.stroke();
+      ctx.fillStyle = lite; ctx.strokeStyle = line; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(b[0], y0 - h);
+      ctx.bezierCurveTo(b[0] + w * .9, y0 - h * .55, b[0] + w * 1.1, y0 - h * .15, b[0] + w * .6, y0); ctx.lineTo(b[0] - w * .6, y0); ctx.bezierCurveTo(b[0] - w * 1.1, y0 - h * .15, b[0] - w * .9, y0 - h * .55, b[0], y0 - h); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = shade; ctx.beginPath(); ctx.moveTo(b[0], y0 - h); ctx.bezierCurveTo(b[0] + w * .9, y0 - h * .55, b[0] + w * 1.1, y0 - h * .15, b[0] + w * .6, y0); ctx.lineTo(b[0] + w * .1, y0); ctx.bezierCurveTo(b[0] + w * .35, y0 - h * .4, b[0] + w * .2, y0 - h * .8, b[0], y0 - h); ctx.fill();
+    } else {
+      const hgt = 7.5 * s, top = [b[0] + .9 * s, b[1] - hgt];
+      ctx.strokeStyle = trunk; ctx.lineWidth = Math.max(1, .3 * s); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.quadraticCurveTo(b[0] + .1 * s, b[1] - hgt * .6, top[0], top[1]); ctx.stroke();
+      ctx.fillStyle = lite; ctx.strokeStyle = line; ctx.lineWidth = .7;
+      for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + .3, ex = top[0] + Math.cos(a) * 3.4 * s, ey = top[1] + Math.sin(a) * 1.1 * s + 1.1 * s; ctx.beginPath(); ctx.moveTo(top[0], top[1]); ctx.quadraticCurveTo((top[0] + ex) / 2 + Math.sin(a) * .5 * s, (top[1] + ey) / 2 - 1.1 * s, ex, ey); ctx.quadraticCurveTo((top[0] + ex) / 2, (top[1] + ey) / 2 - .2 * s, top[0], top[1]); ctx.fill(); ctx.stroke(); }
+    }
+  }
+  function drawFig(m, cam, scr, F, fp) {
+    if (m.splash >= 0) { ctx.strokeStyle = C.h; ctx.lineWidth = .8; for (const r0 of [.7, 1.4, 2.2]) { const r = r0 * (.35 + m.splash), pts = ring([2.5, 0, 31], r, 24).map(p => scr(cam(p))); ctx.globalAlpha = fp * Math.max(0, 1 - m.splash) * .8; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.stroke(); } }
+    if (!m.show) return;
+    const c = cam(m.cur), a = scr(c), k = 1.45 * F / (CAM - c[2]), fl = m.fl || 1;
+    const X = x => a[0] + x * fl * k, Y = y => a[1] - y * k;
+    ctx.globalAlpha = fp;
+    if (m.ball) { const g = scr(cam([m.cur[0], 0, m.cur[2]])); ctx.fillStyle = "rgba(40,55,110,.12)"; ctx.beginPath(); ctx.ellipse(g[0], g[1], .3 * k, .1 * k, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#fff"; ctx.strokeStyle = C.l; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(a[0], a[1] - .25 * k, .25 * k, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); return; }
+    const P = m.pose, path = (ln) => { ctx.beginPath(); ctx.moveTo(X(ln[0]), Y(ln[1])); for (let i = 2; i < ln.length; i += 2) ctx.lineTo(X(ln[i]), Y(ln[i + 1])); };
+    if (!m.swim && !m.jump || m.cur[1] === 0 && P !== POSE.jump && !(m.jump && P.t[1] < .2)) { if (a[1] > 0 && P.t[1] > .5) { ctx.fillStyle = "rgba(40,55,110,.08)"; ctx.beginPath(); ctx.ellipse(a[0], a[1], .45 * k, .12 * k, 0, 0, Math.PI * 2); ctx.fill(); } }
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.strokeStyle = m.col.p; ctx.lineWidth = Math.max(1.4, k * .14); for (const ln of P.g) { path(ln); ctx.stroke(); }
+    ctx.strokeStyle = m.col.s; ctx.lineWidth = Math.max(2, k * .24); path(P.t); ctx.stroke();
+    ctx.lineWidth = Math.max(1.1, k * .1); for (const ln of P.a) { path(ln); ctx.stroke(); }
+    if (P.x.length) { ctx.strokeStyle = C.l; ctx.lineWidth = Math.max(.7, k * .04); ctx.fillStyle = "#fff"; for (const ln of P.x) { path(ln); if (ln.length > 4) ctx.fill(); ctx.stroke(); } }
+    const hr = .21 * k, hx = X(P.h[0]), hy = Y(P.h[1]);
+    ctx.fillStyle = m.col.k; ctx.beginPath(); ctx.arc(hx, hy, hr, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = m.col.h; ctx.beginPath(); ctx.arc(hx, hy - hr * .08, hr * 1.04, Math.PI * (fl > 0 ? 1.05 : 1.15), Math.PI * (fl > 0 ? 1.85 : 1.95)); ctx.closePath(); ctx.fill();
+  }
 
-
-  const LW = (() => { const v = [-.5, .78, .42], n = Math.hypot(...v); return v.map(x => x / n); })();
   const STILL = /still=([\d.]+),(-?[\d.]+)/.exec(location.search)?.slice(1).map(Number);
   let yaw = STILL ? STILL[1] : .55, pitch = .36, vel = 0, drag = null, t0 = performance.now(), running = false, last = 0, visible = true;
   const CEN = [0, 8, 12], CAM = 180;
   const ease = x => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3);
-  const CREAM = [255, 255, 255], SAND = [214, 220, 238], STONE = [248, 248, 247], BRICK = [238, 208, 192], BRICK2 = [208, 164, 142], WOOD = [244, 242, 238], WOOD2 = [206, 204, 210];
-  function fillColor(fill, b) {
-    const k = dark ? .05 + .16 * b : .03 + .17 * (1 - b);
-    if (dark) {
-      if (fill === "wall" || fill === "wood") return mix(RGB.bg, RGB.l, k);
-      if (fill === "stone") return mix(RGB.bg, RGB.l, .06);
-      if (fill === "brick") return mix(RGB.bg, BRICK2, .25 + .2 * b);
-    } else {
-      if (fill === "wall") return mix(CREAM, SAND, Math.pow(1 - b, 1.4) * .8);
-      if (fill === "stone") return mix(STONE, CREAM, .2);
-      if (fill === "brick") return mix(BRICK, BRICK2, (1 - b) * .8);
-      if (fill === "wood") return mix(WOOD, WOOD2, (1 - b) * .8);
-    }
-    if (fill === "roof" || fill === "canvas") return mix(RGB.bg, RGB.h, (fill === "roof" ? .1 : .05) + (dark ? .14 * b : .16 * (1 - b)));
-    if (fill === "water") return mix(RGB.bg, RGB.h, .2);
-    return C.bg;
-  }
-  function animFig(m, t) {
-    if (m.jump) { // élan, plongeon, éclaboussure, retour
-      const u = (t % 4) / 4;
-      if (u < .3) { const v = u / .3; m.cur = [-4.5 + 3 * v, 0, 31]; m.pose = lerpPose(POSE.run, POSE.run2, (Math.sin(t * 12) + 1) / 2); m.show = 1; }
-      else if (u < .55) { const v = (u - .3) / .25; m.cur = [-1.5 + 4 * v, 4.4 * v * (1 - v) * 4 * .85, 31]; m.pose = POSE.jump; m.show = 1; }
-      else { m.cur = [2.5, 0, 31]; m.show = 0; }
-      m.splash = u >= .53 && u < .95 ? (u - .53) / .42 : -1; m.fl = 1; return;
-    }
-    const [ax, az, w, ph] = m.path || [0, 0, 0, 0];
-    m.cur = [m.p[0] + ax * Math.sin(w * t + ph), m.p[1], m.p[2] + az * Math.sin(w * 1.3 * t + ph * .7)];
-    if (m.ball) { m.cur[1] = Math.abs(Math.sin(t * 4)) * .9; return; }
-    const dx = ax * Math.cos(w * t + ph), dz = az * Math.cos(w * 1.3 * t + ph * .7);
-    m.fl = m.path && Math.abs(dx) + Math.abs(dz) > .01 ? (Math.abs(dx) > Math.abs(dz) * .5 ? Math.sign(dx) : m.flip) : m.flip;
-    m.pose = lerpPose(POSE[m.A], POSE[m.B], (Math.sin(t * m.sp + m.ph) + 1) / 2); m.show = 1;
-  }
   function frame(now) {
     running = false;
     const el = (now - t0) / 1000, dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
-    if (!drag && !STILL) { yaw += vel * dt; vel *= Math.pow(.05, dt); if (Math.abs(vel) < .12 && !reduce) vel += (.12 * Math.sign(vel || 1) - vel) * Math.min(1, dt * .8); }
-    const prog = STILL ? STILL[0] : reduce ? 99 : el;
+    if (!drag && !STILL) { yaw += vel * dt; vel *= Math.pow(.05, dt); if (Math.abs(vel) < .07 && !reduce) vel += (.07 * Math.sign(vel || 1) - vel) * Math.min(1, dt * .8); }
+    const prog = STILL ? STILL[0] : reduce ? 99 : el, tt = STILL ? STILL[0] : reduce ? 0 : el;
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     const F = Math.min(W * (W < 600 ? 2.7 : 2), Hh * 3), ox = W / 2, oy = Hh * .56;
     const rot = (x, y, z) => { const X = x * cy - z * sy, Z = x * sy + z * cy; return [X, y * cp - Z * sp, y * sp + Z * cp]; };
@@ -979,31 +953,31 @@ const Chateau = (() => {
     const scr = c => { const s = F / (CAM - c[2]); return [ox + c[0] * s, oy - c[1] * s]; };
     const L = rot(...LW);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, Hh); ctx.lineCap = ctx.lineJoin = "round";
-    const tt = STILL ? STILL[0] : reduce ? 0 : el;
     for (const it of I) if (it.fig) animFig(it.fig, tt);
     const list = [];
     for (const it of I) {
       if (prog < it.t0) continue;
       let dz = 0;
-      if (!it.ground) {
-        const pts = it.poly || (it.tree ? [it.tree.c] : it.fig ? [it.fig.cur] : it.lines.map(l => l.p[0]));
-        for (const p of pts) dz += cam(p)[2]; dz = dz / pts.length + it.bias;
-      }
+      if (!it.ground) { const pts = it.poly || (it.tree ? [it.tree.c] : it.fig ? [it.fig.cur] : it.lines.map(l => l.p[0])); for (const p of pts) dz += cam(p)[2]; dz = dz / pts.length + it.bias; }
       list.push([it.ground ? -1e9 + list.length : dz, it]);
     }
     list.sort((a, b) => a[0] - b[0]);
+    const fillPoly = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach((c, i) => { const s = scr(c); i ? ctx.lineTo(s[0], s[1]) : ctx.moveTo(s[0], s[1]); }); ctx.closePath(); ctx.fill(); };
     for (const [, it] of list) {
-      const fp = ease((prog - it.t0 - .35) / 1);
+      const fp = it.ground ? ease(prog / 1.2) : ease((prog - it.t0 - .35) / 1);
       if (it.poly && fp > 0) {
         const cs = it.poly.map(cam);
-        const u = cs[1].map((v, i) => v - cs[0][i]), v = cs[2].map((x, i) => x - cs[0][i]);
-        let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-        const nl = Math.hypot(...n) || 1; n = n.map(x => x / nl);
-        const toCam = [-cs[0][0], -cs[0][1], CAM - cs[0][2]];
-        if (n[0] * toCam[0] + n[1] * toCam[1] + n[2] * toCam[2] < 0) n = n.map(x => -x);
-        const b = Math.max(0, n[0] * L[0] + n[1] * L[1] + n[2] * L[2]);
-        ctx.globalAlpha = fp; ctx.fillStyle = fillColor(it.fill, b); ctx.beginPath();
-        cs.forEach((c, i) => { const s = scr(c); i ? ctx.lineTo(s[0], s[1]) : ctx.moveTo(s[0], s[1]); }); ctx.closePath(); ctx.fill();
+        let b = 1;
+        if (!it.ground) {
+          const u = cs[1].map((v, i) => v - cs[0][i]), v = cs[2].map((x, i) => x - cs[0][i]);
+          let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+          const nl = Math.hypot(...n) || 1; n = n.map(x => x / nl);
+          const toCam = [-cs[0][0], -cs[0][1], CAM - cs[0][2]];
+          if (n[0] * toCam[0] + n[1] * toCam[1] + n[2] * toCam[2] < 0) n = n.map(x => -x);
+          b = Math.max(0, n[0] * L[0] + n[1] * L[1] + n[2] * L[2]);
+        }
+        ctx.globalAlpha = fp; fillPoly(cs, fillColor(it.fill, b));
+        for (const sb of it.sub) fillPoly(sb.poly.map(cam), fillColor(sb.fill, b));
       }
       const B = {};
       for (const g of it.lines) {
@@ -1016,26 +990,9 @@ const Chateau = (() => {
           const c = scr(cam(q)); path.push(prev[0], prev[1], c[0], c[1]); prev = c;
         }
       }
-      for (const k in B) { const a = B[k]; ctx.beginPath(); for (let i = 0; i < a.length; i += 4) { ctx.moveTo(a[i], a[i + 1]); ctx.lineTo(a[i + 2], a[i + 3]); } ctx.globalAlpha = k === "g" ? .85 : 1; ctx.strokeStyle = C[k]; ctx.lineWidth = WID[k]; ctx.stroke(); }
-      if (it.tree && fp > 0) {
-        const c = cam(it.tree.c), s = scr(c), r = it.tree.r * .85 * F / (CAM - c[2]);
-        ctx.globalAlpha = fp * .82; ctx.fillStyle = dark ? mix(RGB.bg, [120, 150, 110], .22) : 'rgb(232,238,220)'; ctx.beginPath(); ctx.arc(s[0], s[1], r, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = C.g; ctx.lineWidth = .8; ctx.stroke();
-        ctx.beginPath(); ctx.arc(s[0] - r * .15, s[1] - r * .1, r * .62, Math.PI * .9, Math.PI * 1.6); ctx.moveTo(s[0] + r * .55, s[1] + r * .1); ctx.arc(s[0] + r * .2, s[1] + r * .2, r * .35, 0, Math.PI * .7); ctx.lineWidth = .6; ctx.stroke();
-      }
-      if (it.fig && fp > 0) {
-        const m = it.fig, c = cam(m.cur), a = scr(c), k = 1.6 * F / (CAM - c[2]), fl = m.fl || 1;
-        const X = x => a[0] + x * fl * k, Y = y => a[1] - y * k;
-        ctx.globalAlpha = fp; ctx.strokeStyle = C.h; ctx.lineWidth = Math.max(.9, Math.min(2, k * .085));
-        if (m.splash >= 0) { for (const r0 of [.8, 1.6, 2.4]) { const r = r0 * (.4 + m.splash), pts = []; for (let i = 0; i <= 24; i++) { const an = i / 24 * Math.PI * 2; pts.push(scr(cam([2.5 + Math.cos(an) * r, 0, 31 + Math.sin(an) * r]))); } ctx.globalAlpha = fp * (1 - m.splash); ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); } ctx.globalAlpha = fp; }
-        if (m.ball) { ctx.beginPath(); ctx.arc(a[0], a[1] - .3 * k, .3 * k, 0, Math.PI * 2); ctx.fillStyle = C.bg; ctx.fill(); ctx.stroke(); continue; }
-        if (!m.show) continue;
-        const P = m.pose;
-        ctx.beginPath();
-        for (const ln of P.l) { ctx.moveTo(X(ln[0]), Y(ln[1])); for (let i = 2; i < ln.length; i += 2) ctx.lineTo(X(ln[i]), Y(ln[i + 1])); }
-        ctx.stroke();
-        ctx.beginPath(); ctx.arc(X(P.h[0]), Y(P.h[1]), .25 * k, 0, Math.PI * 2); ctx.fillStyle = C.h; ctx.fill();
-      }
+      for (const k in B) { const a = B[k]; ctx.beginPath(); for (let i = 0; i < a.length; i += 4) { ctx.moveTo(a[i], a[i + 1]); ctx.lineTo(a[i + 2], a[i + 3]); } ctx.globalAlpha = ALPHA[k]; ctx.strokeStyle = C[k]; ctx.lineWidth = WID[k]; ctx.stroke(); }
+      if (it.tree && fp > 0) drawTree(it.tree, cam, scr, F, fp);
+      if (it.fig && fp > 0) drawFig(it.fig, cam, scr, F, fp);
     }
     ctx.globalAlpha = 1;
     if (STILL) return;
@@ -1054,7 +1011,7 @@ const Chateau = (() => {
   const ro = new ResizeObserver(() => { size(); req(); }); ro.observe(stage);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { size(); req(); });
   new MutationObserver(() => { size(); req(); }).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
-  vel = reduce ? 0 : .12;
+  vel = reduce ? 0 : .07;
   return {wake() { size(); req(); }};
 })();
 
