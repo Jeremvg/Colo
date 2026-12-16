@@ -106,12 +106,12 @@ section.page.on{display:block}
 .cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:22px}
 .mem{margin-top:64px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:26px 0 30px;overflow:hidden;position:relative}
 .mem-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:20px}
-.mtrack{display:flex;gap:22px;width:max-content;padding:8px 0 12px;animation:defile 70s linear infinite}
+.mtrack{display:flex;gap:22px;width:max-content;padding:8px 0 12px;animation:defile 130s linear infinite}
 .mem:hover .mtrack{animation-play-state:paused}
 @keyframes defile{to{transform:translateX(calc(-50% - 11px))}}
-.polo{flex:none;width:220px;background:var(--card);border:1px solid var(--ink);padding:10px 10px 12px;box-shadow:4px 4px 0 var(--ink);display:grid;gap:8px}
+.polo{flex:none;width:auto;background:var(--card);border:1px solid var(--ink);padding:10px 10px 12px;box-shadow:4px 4px 0 var(--ink);display:grid;gap:8px}
 .polo:nth-child(odd){transform:rotate(-1.6deg)}.polo:nth-child(even){transform:rotate(1.4deg)}
-.polo .pic{aspect-ratio:1;border:1px dashed var(--grey);display:grid;place-items:center;overflow:hidden;background:var(--bg)}
+.polo .pic{height:clamp(200px,26vw,280px);aspect-ratio:var(--ar,1);border:1px solid var(--ink);display:grid;place-items:center;overflow:hidden;background:var(--bg)}
 .polo .pic img{width:100%;height:100%;object-fit:cover}
 .polo .pic svg{width:46%;stroke:var(--blue);fill:none;stroke-width:1.3}
 .polo span{font-family:'Instrument Serif',serif;font-size:20px;line-height:1.1}
@@ -359,7 +359,7 @@ body.gated{overflow:hidden}
     </div>
 
     <div class="mem" aria-label="Photos souvenirs">
-      <div class="mem-head"><h3>Les souvenirs</h3><span class="note">Photos d'exemple, en attendant les vraies</span></div>
+      <div class="mem-head"><h3>Les souvenirs</h3><span class="note">Monciaux, la première fois</span></div>
       <div class="mtrack" id="mtrack"></div>
     </div>
 
@@ -528,9 +528,11 @@ const CONFIG = {
   start: [2027, 9, 9],
   arrival: "2027-09-09T20:00:00+02:00"   // arrivée au château (heure de Paris)
 };
-const MEMORIES = Array.from({length: 10}, (_, i) => ({
-  photo: "",            // ex. "souvenirs/piscine.jpg"
-  caption: ["La première soirée", "Le plongeon", "Le match retour", "La grande tablée", "Le réveil difficile", "La partie de cartes", "Le coucher de soleil", "La photo de groupe", "Le barbecue", "Le dernier matin"][i]
+// Souvenirs qui défilent en bas de l'accueil (dossier souvenirs/). Légendes à venir : remplir caption.
+const MEMORIES = Array.from({length: 16}, (_, i) => ({
+  photo: `souvenirs/${String(i + 1).padStart(2, "0")}.jpg`,
+  ratio: i < 2 ? "4/3" : "3/4",
+  caption: ""
 }));
 // Portraits (dossier photos/).
 const PHOTOS = {
@@ -888,7 +890,7 @@ async function upload(input) {
 /* ---------- souvenirs ---------- */
 {
   const icons = ['<circle cx="24" cy="24" r="9"/><path d="M24 6v6M24 36v6M6 24h6M36 24h6M11 11l4 4M33 33l4 4M11 37l4-4M33 15l4-4"/>', '<path d="M6 32c6-4 12-4 18 0s12 4 18 0M6 40c6-4 12-4 18 0s12 4 18 0"/><path d="M30 8l-6 18"/>', '<circle cx="24" cy="24" r="16"/><path d="M24 8l5 9-5 7-5-7zM8 24h8M32 24h8"/>', '<path d="M14 8h20l-3 14a7 7 0 01-14 0zM24 29v11M17 40h14"/>', '<rect x="8" y="12" width="32" height="24" rx="3"/><circle cx="24" cy="24" r="7"/><path d="M16 12l3-5h10l3 5"/>'];
-  const card = (m, i) => `<figure class="polo" style="margin:0"><div class="pic">${m.photo ? `<img src="${esc(m.photo)}" alt="" loading="lazy">` : `<svg viewBox="0 0 48 48" aria-hidden="true">${icons[i % icons.length]}</svg>`}</div><span>${esc(m.caption)}</span></figure>`;
+  const card = (m, i) => `<figure class="polo" style="margin:0"><div class="pic" style="--ar:${m.ratio || "1"}">${m.photo ? `<img src="${esc(m.photo)}" alt="" loading="lazy">` : `<svg viewBox="0 0 48 48" aria-hidden="true">${icons[i % icons.length]}</svg>`}</div>${m.caption ? `<span>${esc(m.caption)}</span>` : ""}</figure>`;
   const html = MEMORIES.map(card).join("");
   $("#mtrack").innerHTML = html + html.replace(/<figure class="polo"/g, '<figure class="polo" aria-hidden="true"');
 }
