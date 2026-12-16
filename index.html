@@ -296,7 +296,7 @@ body.gated{overflow:hidden}
     </div>
     <div class="chips mono">
       <span class="chip" id="countdown">J-…</span>
-      <span class="chip" id="nbPeople">20 invités</span>
+      <span class="chip" id="nbPeople">22 invités</span>
       <span class="chip">3 nuits</span>
       <span class="chip">1 film à tourner</span>
     </div>
@@ -340,7 +340,7 @@ body.gated{overflow:hidden}
   <div class="wrap">
     <div class="head">
       <h2>La bande</h2>
-      <p>Vingt têtes, une fiche chacune. Clique sur quelqu'un pour voir sa chambre, ses votes et ses castings.</p>
+      <p>Vingt-deux têtes, une fiche chacune. Clique sur quelqu'un pour voir sa chambre, ses votes et ses castings.</p>
     </div>
     <div class="people" id="people"></div>
     <p class="note" style="margin-top:14px">Prénoms et photos d'exemple, en attendant ceux de Jerem.</p>
@@ -467,7 +467,7 @@ const MEMORIES = Array.from({length: 10}, (_, i) => ({
   photo: "",            // ex. "souvenirs/piscine.jpg"
   caption: ["La première soirée", "Le plongeon", "Le match retour", "La grande tablée", "Le réveil difficile", "La partie de cartes", "Le coucher de soleil", "La photo de groupe", "Le barbecue", "Le dernier matin"][i]
 }));
-const PEOPLE = Array.from({length: 20}, (_, i) => ({
+const PEOPLE = Array.from({length: 22}, (_, i) => ({
   name: "Prénom " + String(i + 1).padStart(2, "0"),
   photo: "",            // ex. "photos/prenom.jpg"
   room: "",
@@ -518,8 +518,10 @@ const ROOMS = [
   {num: 4, name: "La chambre soleil", desc: "Grand lit aux coussins jaunes, lustre en laiton, murs taupe et salle de bain juste à côté.", beds: "1 lit king size", places: 1, photo: "chambres/4.jpg"},
   {num: 5, name: "La chambre corail", desc: "Murs en pierre blonde, deux hautes fenêtres sur le parc, coussins corail et salle de bain attenante.", beds: "1 lit king size", places: 1, photo: "chambres/5.jpg"},
   {num: 6, name: "Le dortoir des combles", desc: "Sous les toits, plafond mansardé et rideaux bleu-gris : la grande chambre partagée pour deux binômes, ambiance colo garantie.", beds: "3 lits simples, 1 matelas au sol", places: 2, photo: "chambres/6.jpg"},
+  {num: 8, label: "TBD", name: "To be discussed", desc: "Canapé du grand salon, matelas gonflable, transat au bord de la piscine ou belle étoile : on en discute sur place. Deux binômes, zéro garantie, souvenirs assurés.", beds: "Couchage à négocier", places: 2, photo: ""},
   {num: 7, name: "Le dortoir rose", desc: "L'autre chambre sous les toits : voilages roses, coussins vichy et ventilateur au plafond. Deux binômes, même ambiance colo.", beds: "3 lits simples, 1 matelas au sol", places: 2, photo: "chambres/7.jpg"}
 ];
+ROOMS.sort((a, b) => a.num - b.num);
 /* ===== fin du contenu ===== */
 
 {
@@ -661,7 +663,7 @@ const silhouette = `<svg viewBox="0 0 100 120" aria-hidden="true"><circle cx="50
 function personCard(p, i) {
   return `<button class="person" type="button" data-p="${i}">
     <div class="ph">${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy">` : silhouette}</div>
-    <div class="nm"><strong>${esc(p.name)}</strong><span class="mono tag">${drawOf(p.name) ? "Ch. " + drawOf(p.name).room : p.room ? esc(p.room) : "Chambre ?"}</span></div>
+    <div class="nm"><strong>${esc(p.name)}</strong><span class="mono tag">${drawOf(p.name) ? (roomOf(drawOf(p.name).room).label || "Ch. " + drawOf(p.name).room) : p.room ? esc(p.room) : "Chambre ?"}</span></div>
   </button>`;
 }
 function render() {
@@ -849,18 +851,20 @@ async function submitCode(code) {
 const drawOf = n => R.draws.find(d => d.a === n || d.b === n);
 const choiceOf = n => R.choices.find(c => c.name === n)?.partner || "";
 const mutual = (a, b) => !!a && !!b && choiceOf(a) === b && choiceOf(b) === a;
+const roomNo = num => roomOf(num).label || "N° " + num;
 const roomOf = num => ROOMS.find(r => r.num === num) || {num, name: "Chambre " + num, desc: "", beds: "", photo: ""};
 const other = (d, n) => d.a === n ? d.b : d.a;
 const placesOf = num => R.rooms?.find(r => r.num === num)?.places ?? roomOf(num).places ?? 1;
 const freeRooms = (extra) => ROOMS.map(r => r.num).filter(n => n === extra || R.draws.filter(d => d.room === n).length < placesOf(n));
 const totalPlaces = () => ROOMS.reduce((t, r) => t + placesOf(r.num), 0);
 function roomLine(n) {
-  const d = drawOf(n); if (d) return `N° ${d.room}, ${roomOf(d.room).name}, avec ${other(d, n)}`;
+  const d = drawOf(n); if (d) return `${roomNo(d.room)}, ${roomOf(d.room).name}, avec ${other(d, n)}`;
   const c = choiceOf(n); if (mutual(n, c)) return `Binôme avec ${c}, tirage à faire`;
   return "";
 }
 const av = (n, cls = "") => n ? `<span class="av ${cls}">${face(personOf(n))}</span>` : `<span class="av empty">?</span>`;
 const bedSvg = `<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M10 64V22M110 64V40M10 50h100M10 40h100"/><rect x="18" y="30" width="22" height="10" rx="4"/><rect x="44" y="30" width="22" height="10" rx="4"/><path d="M70 40c10-8 26-8 40 0M10 64h8M102 64h8"/><path d="M84 12h18v12H84zM93 24v16" stroke-dasharray="2 3"/></svg>`;
+const tbdSvg = `<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M14 62V44c0-5 4-8 9-8h74c5 0 9 3 9 8v18M14 62h92M20 62v6M100 62v6"/><path d="M24 36v-8c0-4 3-6 7-6h58c4 0 7 2 7 6v8"/><path d="M30 46h60" stroke-dasharray="2 3"/><path d="M94 6a8 8 0 1 0 8 11 6 6 0 0 1-8-11z"/><path d="M20 10l1.5 3 3 .5-2.2 2 .6 3-2.9-1.5-2.9 1.5.6-3-2.2-2 3-.5zM70 8v4M68 10h4"/><text x="60" y="56" text-anchor="middle" font-family="Instrument Serif, serif" font-size="13" stroke="none" fill="currentColor">?</text></svg>`;
 function renderRooms() {
   const free = freeRooms().length;
   $("#tRooms").textContent = `${R.draws.length}/${totalPlaces()}`;
@@ -869,8 +873,8 @@ function renderRooms() {
   $("#rooms").innerHTML = ROOMS.map(r => {
     const ds = R.draws.filter(x => x.room === r.num), mine = ds.some(d => d.a === me || d.b === me), left = placesOf(r.num) - ds.length;
     return `<article class="room${mine ? " mine" : ""}" id="room-${r.num}">
-      <div class="rpic"><div>${r.photo ? `<img src="${esc(r.photo)}" alt="Chambre ${r.num}" loading="lazy">` : bedSvg}</div><small>${esc(r.beds || "")}</small></div>
-      <div class="rnum"><span class="mono mute">Chambre</span><b>N° ${r.num}</b></div>
+      <div class="rpic"><div>${r.photo ? `<img src="${esc(r.photo)}" alt="Chambre ${r.num}" loading="lazy">` : r.label ? tbdSvg : bedSvg}</div><small>${esc(r.beds || "")}</small></div>
+      <div class="rnum"><span class="mono mute">Chambre</span><b>${esc(roomNo(r.num))}</b></div>
       <h3>${esc(r.name)}</h3>
       ${r.desc ? `<p class="mute">${esc(r.desc)}</p>` : ""}
       ${ds.map(d => `<span class="stamp">${d.a === me || d.b === me ? "Ta chambre · " : ""}${esc(d.a)} &amp; ${esc(d.b)}</span>`).join("")}
@@ -880,7 +884,7 @@ function renderRooms() {
   // binômes
   const pairs = R.draws.map(d => [d.a, d.b, d.room]);
   for (const c of R.choices) if (c.name < c.partner && mutual(c.name, c.partner) && !drawOf(c.name)) pairs.push([c.name, c.partner, 0]);
-  $("#pairs").innerHTML = pairs.length ? pairs.map(([a, b, n]) => `<span>${esc(a)} &amp; ${esc(b)} · ${n ? `<b>N° ${n}</b>` : "tirage à faire"}</span>`).join("") : `<p class="mute">Aucun binôme confirmé pour l'instant.</p>`;
+  $("#pairs").innerHTML = pairs.length ? pairs.map(([a, b, n]) => `<span>${esc(a)} &amp; ${esc(b)} · ${n ? `<b>${esc(roomNo(n))}</b>` : "tirage à faire"}</span>`).join("") : `<p class="mute">Aucun binôme confirmé pour l'instant.</p>`;
   $("#pairsNote").textContent = `${pairs.length} binôme${pairs.length > 1 ? "s" : ""} confirmé${pairs.length > 1 ? "s" : ""} · ${R.draws.length} chambre${R.draws.length > 1 ? "s" : ""} tirée${R.draws.length > 1 ? "s" : ""}`;
   const steps = $("#rSteps").children, duo = $("#duo");
   if (!R.ready) {
@@ -896,7 +900,7 @@ function renderRooms() {
   if (dr) {
     const p = other(dr, me), r = roomOf(dr.room);
     h = `<div class="pairv">${av(me)}<span class="lnk ok"><b>&amp;</b></span>${av(p)}</div>
-      <div><span class="mono mute">Tirage définitif</span><h3 class="serif" style="color:var(--blue)">Chambre n° ${dr.room}</h3>
+      <div><span class="mono mute">Tirage définitif</span><h3 class="serif" style="color:var(--blue)">${roomOf(dr.room).label ? "Chambre " + esc(roomOf(dr.room).label) : "Chambre n° " + dr.room}</h3>
       <p><b style="font-weight:500">${esc(r.name)}</b>, avec ${esc(p)}. La roue a parlé, le résultat est enregistré pour vous deux.</p>
       <div class="acts2"><button class="btn pri" type="button" data-room="${dr.room}">Voir la chambre dans le carnet</button></div></div>`;
   } else if (mu) {
@@ -919,7 +923,7 @@ function renderRooms() {
   $("#mates").innerHTML = PEOPLE.filter(p => p.name !== me).map(p => {
     const n = p.name, d = drawOf(n), pc = choiceOf(n), paired = !d && mutual(n, pc);
     let bd = "Libre", cls = "", dis = !!dr || !!d || paired;
-    if (d) bd = `Chambre n° ${d.room}`; else if (paired) bd = `En binôme`; else if (n === mine) bd = "Ton choix"; else if (pc === me) { bd = "T'a choisi"; cls = "fan"; }
+    if (d) bd = roomOf(d.room).label ? "Chambre " + roomOf(d.room).label : `Chambre n° ${d.room}`; else if (paired) bd = `En binôme`; else if (n === mine) bd = "Ton choix"; else if (pc === me) { bd = "T'a choisi"; cls = "fan"; }
     return `<button class="mate ${cls}" type="button" data-mate="${esc(n)}" aria-pressed="${n === mine}" ${dis ? "disabled" : ""}>${av(n)}<span class="nm"><span>${esc(n)}</span><span class="bd">${bd}</span></span></button>`;
   }).join("");
 }
@@ -968,7 +972,7 @@ function drawWheel() {
     c.globalAlpha = i % 2 ? .05 : .15; c.fillStyle = blue; c.fill();
     c.globalAlpha = .55; c.strokeStyle = ink; c.lineWidth = .8; c.stroke();
     c.save(); c.rotate(i * st); c.globalAlpha = 1; c.fillStyle = ink; c.textAlign = "center"; c.textBaseline = "middle";
-    c.font = `${Math.round(Math.min(40, r * .55, r * st * .5))}px 'Instrument Serif', Georgia, serif`; c.fillText(String(num), 0, -r * .74);
+    c.font = `${Math.round(Math.min(40, r * .55, r * st * .5) * (roomOf(num).label ? .62 : 1))}px 'Instrument Serif', Georgia, serif`; c.fillText(roomOf(num).label || String(num), 0, -r * .74);
     c.globalAlpha = .35; c.beginPath(); c.arc(0, -r * .93, 1.6, 0, Math.PI * 2); c.fill(); c.restore();
   });
   c.restore(); c.globalAlpha = 1;
@@ -1006,7 +1010,7 @@ async function spin() {
   });
   wheel.spinning = false; const r = roomOf(room);
   $("#wGo").hidden = true; $("#wSub").textContent = "Le résultat est enregistré pour vous deux.";
-  $("#wRes").innerHTML = `<span class="mono mute">Votre chambre</span><h3>N° ${room}</h3><p class="serif" style="font-size:24px">${esc(r.name)}</p><button class="btn pri" type="button" data-room="${room}" style="margin-top:10px">Découvrir la chambre</button>`;
+  $("#wRes").innerHTML = `<span class="mono mute">Votre chambre</span><h3>${esc(roomNo(room))}</h3><p class="serif" style="font-size:24px">${esc(r.name)}</p><button class="btn pri" type="button" data-room="${room}" style="margin-top:10px">Découvrir la chambre</button>`;
   render();
 }
 
