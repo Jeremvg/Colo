@@ -180,6 +180,7 @@ textarea{min-height:80px;resize:vertical}
 .sc.lead{box-shadow:6px 6px 0 var(--blue);border-color:var(--blue)}
 .sc .meta{display:flex;justify-content:space-between;gap:10px;color:var(--mute)}
 .sc h3{font-size:28px}
+.sc .short{font-family:'Instrument Serif',serif;font-style:italic;font-size:21px;line-height:1.2;color:var(--blue)}
 .sc .roles{display:flex;flex-wrap:wrap;gap:6px}
 .sc .roles span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
 .sc .foot{margin-top:auto;display:grid;gap:10px}
@@ -607,6 +608,7 @@ const ACTIVITIES = [
 ];
 const SCENARIOS = [
   {id:"capsule", title:"La capsule", genre:"Policier en huis clos", dur:"8 min",
+   short:"Une capsule vidée, un salon verrouillé, et un coupable parmi nous.",
    pitch:"À la première colo, la bande a enterré une capsule temporelle dans le parc. Des années plus tard, on la déterre : elle est vide. Quelqu'un, dans ce château, l'a vidée volontairement, et il avait ses raisons. L'enquêteur et son fidèle second réunissent tout le monde au grand salon, portes closes : personne ne quittera la pièce tant que le coupable n'est pas démasqué. Le huis clos est le cœur du film. À chaque interrogatoire, la caméra s'échappe en flash-back pour montrer la version de chacun, à la manière d'À couteaux tirés.",
    roles:[
     {id:"enqueteur", name:"L'enquêteur", desc:"Se prend très au sérieux, carnet à la main.", lines:["Personne ne sort de ce château tant que je n'ai pas compris qui a ouvert cette boîte.","Des années que quelqu'un ici ment à tout le monde."]},
@@ -616,6 +618,7 @@ const SCENARIOS = [
     {id:"narrateur", name:"Le narrateur", desc:"Voix off, ton documentaire animalier.", lines:["Septembre 2027. Le groupe revient sur son territoire d'origine.","Chez cette espèce, l'alibi est une notion très souple."]}
    ]},
   {id:"tour", title:"La tour nord", genre:"Thriller comique", dur:"8 min",
+   short:"Une chambre interdite, un ami disparu, une journée pour le retrouver.",
    pitch:"Il reste une chambre libre : celle en haut de la tour nord. Le propriétaire avait pourtant prévenu, personne ne doit y dormir. Évidemment, après une soirée bien arrosée, quelqu'un y monte. Au réveil, son lit est vide, son téléphone posé sur l'oreiller et la porte fermée de l'intérieur. Commence alors une course contre la montre à travers le domaine : caves, combles, parc et piscine, chaque indice ramène à la tour. Avant la tombée de la nuit, il faut retrouver l'ami ou l'amie disparu(e), et comprendre pourquoi cette chambre est restée vide depuis la première colo.",
    roles:[
     {id:"proprio", name:"Le propriétaire", desc:"Calme, poli, beaucoup trop bien informé.", lines:["Toutes les chambres sont à vous. Sauf celle de la tour. Ce n'est pas une suggestion.","La dernière personne qui y a dormi ? Elle va très bien. Elle ne parle plus, c'est tout."]},
@@ -624,6 +627,7 @@ const SCENARIOS = [
     {id:"medium", name:"La médium", desc:"A apporté de l'encens et un pendule.", lines:["Le pendule indique la cave. Ou la piscine. Il hésite.","L'énergie de cette tour est très, très mécontente."]}
    ]},
   {id:"making", title:"Les petits mouchoirs de Bergerac", genre:"Comédie dramatique", dur:"10 min",
+   short:"Dix ans après, même château, même bande, et plus personne ne se supporte. Jusqu'au dimanche.",
    pitch:"Dix ans après les meilleures vacances de leur vie, la même bande reloue le même château. Même piscine, mêmes chambres, mêmes têtes, et la promesse que rien n'a changé. Sauf que tout a changé. Dès le premier dîner, une vieille histoire ressort, puis un message lu par erreur, une place à table, une dette jamais remboursée. Les apéros tournent au règlement de comptes, les alliances se font et se défont au bord de la piscine, et le week-end parfait vire à la guerre ouverte. Puis vient le dimanche : on range, on charge les voitures, on se prend dans les bras, et tout le monde fait comme s'il ne s'était rien passé. À dans dix ans.",
    roles:[
     {id:"orga", name:"L'organisateur", desc:"A tout prévu, sauf que les autres viendraient.", lines:["C'était censé être le plus beau week-end de notre vie. Censé.","Tout le monde a payé sa part ? Parce que le tableur dit le contraire."]},
@@ -879,6 +883,7 @@ function render() {
     return `<article class="sc${isLead ? " lead" : ""}">
       <div class="meta mono"><span>${esc(s.genre)}</span><span>${esc(s.dur)}</span></div>
       <h3 class="serif">${esc(s.title)}</h3>
+      ${s.short ? `<p class="short">${esc(s.short)}</p>` : ""}
       <p>${esc(s.pitch)}</p>
       <div class="roles">${s.roles.map(r => `<span>${esc(r.name)}</span>`).join("")}</div>
       <div class="foot">
@@ -1329,7 +1334,7 @@ function renderAdmin(soft) {
   <div class="adm-add"><select id="aFilm"><option value="">Aucun, le vote continue</option>${SCENARIOS.map(s => `<option value="${esc(s.id)}"${CONFIG.filmChosen === s.id ? " selected" : ""}>${esc(s.title)} · ${votesFor("film", s.id).length} vote(s)</option>`).join("")}</select><button class="btn pri" type="button" id="aFilmSave">Enregistrer le choix</button></div>
   <div class="adm-list" id="aScen">${SCENARIOS.map(s => `<div class="adm-card" data-id="${esc(s.id)}">
       <div class="adm-grid"><input type="text" class="t" value="${esc(s.title)}" placeholder="Titre"><input type="text" class="g" value="${esc(s.genre)}" placeholder="Genre"><input type="text" class="du" value="${esc(s.dur)}" placeholder="Durée"></div>
-      <textarea class="p" placeholder="Pitch">${esc(s.pitch)}</textarea>
+      <input type="text" class="sh" value="${esc(s.short || "")}" placeholder="Résumé court (une phrase)"><textarea class="p" placeholder="Scénario détaillé">${esc(s.pitch)}</textarea>
       <textarea class="r" rows="4" placeholder="Un rôle par ligne : Nom | description | réplique 1 / réplique 2">${esc(rolesText(s))}</textarea>
       <div class="adm-acts"><button class="btn sm danger" type="button" data-arow>Supprimer ce scénario</button></div></div>`).join("")}</div>
   <p class="note">Rôles : un par ligne, au format « Nom | description | réplique 1 / réplique 2 ».</p>
@@ -1355,7 +1360,7 @@ function renderAdmin(soft) {
   }
 }
 const actRow = () => `<div class="adm-row ed" data-id=""><div class="adm-main"><input type="text" class="t" placeholder="Titre"><input type="text" class="d" placeholder="Description"></div><div class="adm-acts"><button class="btn sm danger" type="button" data-arow>Supprimer</button></div></div>`;
-const scenCard = () => `<div class="adm-card" data-id=""><div class="adm-grid"><input type="text" class="t" placeholder="Titre"><input type="text" class="g" placeholder="Genre"><input type="text" class="du" placeholder="Durée"></div><textarea class="p" placeholder="Pitch"></textarea><textarea class="r" rows="4" placeholder="Un rôle par ligne : Nom | description | réplique 1 / réplique 2"></textarea><div class="adm-acts"><button class="btn sm danger" type="button" data-arow>Supprimer ce scénario</button></div></div>`;
+const scenCard = () => `<div class="adm-card" data-id=""><div class="adm-grid"><input type="text" class="t" placeholder="Titre"><input type="text" class="g" placeholder="Genre"><input type="text" class="du" placeholder="Durée"></div><input type="text" class="sh" placeholder="Résumé court (une phrase)"><textarea class="p" placeholder="Scénario détaillé"></textarea><textarea class="r" rows="4" placeholder="Un rôle par ligne : Nom | description | réplique 1 / réplique 2"></textarea><div class="adm-acts"><button class="btn sm danger" type="button" data-arow>Supprimer ce scénario</button></div></div>`;
 document.addEventListener("click", async e => {
   const t = e.target.closest("button"); if (!t || !t.closest(".adm-zone") || !isAdmin()) return;
   const d = t.dataset;
@@ -1373,7 +1378,7 @@ document.addEventListener("click", async e => {
   else if (d.adelidea) { if (confirm("Supprimer cette proposition et ses votes ?") && await adm("row_del", {table: "ideas", id: d.adelidea})) await adm("votes_clear", {kind: "act", item: d.adelidea}, "Proposition supprimée"); }
   else if (t.id === "aFilmSave") await adm("set", {key: "config", data: {...(C.config || {}), filmChosen: $("#aFilm").value || null}}, "Choix du film enregistré");
   else if (t.id === "aScenSave") {
-    const list = [...$("#aScen").children].map(c => ({id: c.dataset.id || "s-" + slug(c.querySelector(".t").value) + "-" + Date.now().toString(36), title: c.querySelector(".t").value.trim(), genre: c.querySelector(".g").value.trim(), dur: c.querySelector(".du").value.trim(), pitch: c.querySelector(".p").value.trim(), roles: parseRoles(c.querySelector(".r").value)})).filter(s => s.title);
+    const list = [...$("#aScen").children].map(c => ({id: c.dataset.id || "s-" + slug(c.querySelector(".t").value) + "-" + Date.now().toString(36), title: c.querySelector(".t").value.trim(), genre: c.querySelector(".g").value.trim(), dur: c.querySelector(".du").value.trim(), short: (c.querySelector(".sh")?.value || "").trim(), pitch: c.querySelector(".p").value.trim(), roles: parseRoles(c.querySelector(".r").value)})).filter(s => s.title);
     const gone = SCENARIOS.filter(s => !list.some(x => x.id === s.id));
     if (gone.length && !confirm(`Supprimer ${gone.map(s => s.title).join(", ")} ?`)) return;
     await adm("set", {key: "scenarios", data: list}, "Scénarios enregistrés");
