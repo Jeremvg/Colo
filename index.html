@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F5F4EF,#111318);--card:light-dark(#fff,#191C23);--ink:light-dark(#1A1C22,#ECEAE3);--mute:light-dark(#5A5D68,#9EA1AC);--line:light-dark(#D6D5CF,#2C303A);--grid:light-dark(rgba(26,28,34,.05),rgba(236,234,227,.045));--blue:light-dark(#2F4BFF,#7B8FFF);--on-blue:#fff;--grey:light-dark(#9A9CA6,#5E626E)}
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#111318);--card:light-dark(#fff,#191C23);--ink:light-dark(#1A1C22,#ECEAE3);--mute:light-dark(#5A5D68,#9EA1AC);--line:light-dark(#D6D5CF,#2C303A);--grid:light-dark(rgba(26,28,34,.05),rgba(236,234,227,.045));--blue:light-dark(#2F4BFF,#7B8FFF);--on-blue:#fff;--grey:light-dark(#9A9CA6,#5E626E)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:90px}
@@ -64,9 +64,18 @@ section.page.on{display:block}
 @media(max-width:600px){.fig.r{display:none}header{position:static}}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px}
 .cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:22px}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));border-top:1px solid var(--ink);border-left:1px solid var(--ink);margin-top:64px}
-.facts div{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:18px;display:grid;gap:4px;background:var(--card)}
-.facts b{font-size:30px;font-weight:500;letter-spacing:-.03em}
+.mem{margin-top:64px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:26px 0 30px;overflow:hidden;position:relative}
+.mem-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:20px}
+.mtrack{display:flex;gap:22px;width:max-content;padding:8px 0 12px;animation:defile 70s linear infinite}
+.mem:hover .mtrack{animation-play-state:paused}
+@keyframes defile{to{transform:translateX(calc(-50% - 11px))}}
+.polo{flex:none;width:220px;background:var(--card);border:1px solid var(--ink);padding:10px 10px 12px;box-shadow:4px 4px 0 var(--ink);display:grid;gap:8px}
+.polo:nth-child(odd){transform:rotate(-1.6deg)}.polo:nth-child(even){transform:rotate(1.4deg)}
+.polo .pic{aspect-ratio:1;border:1px dashed var(--grey);display:grid;place-items:center;overflow:hidden;background:var(--bg)}
+.polo .pic img{width:100%;height:100%;object-fit:cover}
+.polo .pic svg{width:46%;stroke:var(--blue);fill:none;stroke-width:1.3}
+.polo span{font-family:'Instrument Serif',serif;font-size:20px;line-height:1.1}
+@media(prefers-reduced-motion:reduce){.mtrack{animation:none}.mem{overflow-x:auto}}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px;margin-top:20px}
 .tile{display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--ink);border-radius:20px;padding:22px;text-decoration:none;transition:transform .2s,box-shadow .2s}
 .tile:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--ink)}
@@ -179,9 +188,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
     <div class="hero-top">
       <h1>Colo <i>covid</i></h1>
       <div class="lead">
-        <span class="mono">Domaine de Monciaux · 24110 Bourrou, Dordogne</span>
-        <span class="mono" style="color:var(--blue)">Du lundi 4 au dimanche 10 octobre 2027</span>
-        <p>Même château, mêmes têtes, un peu moins de cheveux. Six nuits, une piscine, un court-métrage à tourner et aucune excuse valable pour partir avant dimanche.</p>
+        <span class="mono">Près de Bergerac, Dordogne · adresse à venir</span>
+        <span class="mono" style="color:var(--blue)">Du jeudi 9 au dimanche 12 septembre 2027</span>
+        <p>Même château, mêmes têtes, un peu moins de cheveux. Trois nuits, une piscine, un court-métrage à tourner et aucune excuse valable pour partir avant dimanche.</p>
       </div>
     </div>
     <div class="stage" id="stage">
@@ -190,7 +199,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
     <div class="chips mono">
       <span class="chip" id="countdown">J-…</span>
       <span class="chip" id="nbPeople">20 invités</span>
-      <span class="chip">6 nuits</span>
+      <span class="chip">3 nuits</span>
       <span class="chip">1 film à tourner</span>
     </div>
     <div class="cta">
@@ -198,12 +207,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
       <a class="btn" href="#le-film">Choisir le film</a>
     </div>
 
-    <div class="facts">
-      <div><span class="mono mute">Lieu</span><b>Bourrou</b><span class="mute">Dordogne, Périgord</span></div>
-      <div><span class="mono mute">Bâti</span><b>XVIIIᵉ</b><span class="mute">deux tours à flèche</span></div>
-      <div><span class="mono mute">Parc</span><b>10 ha</b><span class="mute">tennis, 4 cottages</span></div>
-      <div><span class="mono mute">Eau</span><b>2</b><span class="mute">piscines</span></div>
-      <div><span class="mono mute">Séjour</span><b>6 nuits</b><span class="mute">du lundi 4 au dimanche 10 octobre</span></div>
+    <div class="mem" aria-label="Photos souvenirs">
+      <div class="mem-head"><h3>Les souvenirs</h3><span class="note">Photos d'exemple, en attendant les vraies</span></div>
+      <div class="mtrack" id="mtrack"></div>
     </div>
 
     <div class="tiles">
@@ -282,7 +288,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 </main>
 
 <p class="mode wrap" id="mode"></p>
-<footer><div class="wrap mono mute"><span>Colo covid</span><span>Domaine de Monciaux, Bourrou</span></div></footer>
+<footer><div class="wrap mono mute"><span>Colo covid</span><span>Près de Bergerac · 9 → 12.09.2027</span></div></footer>
 
 <dialog id="dlgMe" aria-labelledby="dlgMeT">
   <div class="dlg-top"><h3 id="dlgMeT">Qui es-tu ?</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
@@ -314,8 +320,12 @@ const CONFIG = {
   supabaseUrl: "https://lbkdiryikjswitihavof.supabase.co",      // ex. https://abcd.supabase.co
   supabaseKey: "sb_publishable_LWRSM8fpXhoXfePewhY7kw_RXkH1qOm", // clé publique
   filmChosen: null,     // id du scénario retenu (ex. "capsule") pour ouvrir le casting
-  start: [2027, 10, 4]
+  start: [2027, 9, 9]
 };
+const MEMORIES = Array.from({length: 10}, (_, i) => ({
+  photo: "",            // ex. "souvenirs/piscine.jpg"
+  caption: ["La première soirée", "Le plongeon", "Le match retour", "La grande tablée", "Le réveil difficile", "La partie de cartes", "Le coucher de soleil", "La photo de groupe", "Le barbecue", "Le dernier matin"][i]
+}));
 const PEOPLE = Array.from({length: 20}, (_, i) => ({
   name: "Prénom " + String(i + 1).padStart(2, "0"),
   photo: "",            // ex. "photos/prenom.jpg"
@@ -328,7 +338,7 @@ const ACTIVITIES = [
   {id:"tennis", title:"Tournoi de tennis", desc:"Double mixte sur le court du domaine, tableau tiré au sort la veille."},
   {id:"olympiades", title:"Olympiades de la piscine", desc:"Relais, bombe la plus haute, matelas géant. Équipes par chambre."},
   {id:"gala", title:"Dîner de gala au château", desc:"Tenue de soirée, grande table dehors si la météo suit, discours des dix ans."},
-  {id:"sarlat", title:"Marché de Sarlat", desc:"Samedi matin, foie gras, noix et cèpes. Une heure de route."},
+  {id:"sarlat", title:"Marché de Sarlat", desc:"Samedi matin, foie gras, noix et cèpes. Environ une heure et quart de route."},
   {id:"lascaux", title:"Lascaux IV", desc:"La réplique de la grotte à Montignac, visite guidée d'environ deux heures."},
   {id:"revival", title:"Soirée revival", desc:"Playlist, tenues et photos de la première colo, projetées sur la façade."},
   {id:"bergerac", title:"Dégustation à Bergerac", desc:"Visite d'un domaine viticole, avec un conducteur désigné."}
@@ -542,6 +552,14 @@ async function upload(input) {
   box.removeAttribute("data-up-busy"); input.value = ""; await refresh();
 }
 
+/* ---------- souvenirs ---------- */
+{
+  const icons = ['<circle cx="24" cy="24" r="9"/><path d="M24 6v6M24 36v6M6 24h6M36 24h6M11 11l4 4M33 33l4 4M11 37l4-4M33 15l4-4"/>', '<path d="M6 32c6-4 12-4 18 0s12 4 18 0M6 40c6-4 12-4 18 0s12 4 18 0"/><path d="M30 8l-6 18"/>', '<circle cx="24" cy="24" r="16"/><path d="M24 8l5 9-5 7-5-7zM8 24h8M32 24h8"/>', '<path d="M14 8h20l-3 14a7 7 0 01-14 0zM24 29v11M17 40h14"/>', '<rect x="8" y="12" width="32" height="24" rx="3"/><circle cx="24" cy="24" r="7"/><path d="M16 12l3-5h10l3 5"/>'];
+  const card = (m, i) => `<figure class="polo" style="margin:0"><div class="pic">${m.photo ? `<img src="${esc(m.photo)}" alt="" loading="lazy">` : `<svg viewBox="0 0 48 48" aria-hidden="true">${icons[i % icons.length]}</svg>`}</div><span>${esc(m.caption)}</span></figure>`;
+  const html = MEMORIES.map(card).join("");
+  $("#mtrack").innerHTML = html + html.replace(/<figure class="polo"/g, '<figure class="polo" aria-hidden="true"');
+}
+
 /* ---------- dialogues ---------- */
 function openMe() {
   $("#stepName").hidden = false; $("#stepPin").hidden = true; $("#dlgMeT").textContent = "Qui es-tu ?";
@@ -656,6 +674,8 @@ const Chateau = (() => {
       pts.push(P(u + w / 2, y0 + h), P(u + w / 2, y0)); add("t", ...pts, P(u - w / 2, y0));
     } else loop("t", P(u - w / 2, y0), P(u + w / 2, y0), P(u + w / 2, y0 + h), P(u - w / 2, y0 + h));
     if (!o.slit) {
+      if (!o.arch) loop("g", P(u - w / 2 - .22, y0 - .22), P(u + w / 2 + .22, y0 - .22), P(u + w / 2 + .22, y0 + h + .22), P(u - w / 2 - .22, y0 + h + .22));
+      else add("g", P(u - w / 2 - .22, y0), P(u - w / 2 - .22, y0 + h), P(u, y0 + h + w * .38), P(u + w / 2 + .22, y0 + h), P(u + w / 2 + .22, y0));
       add("h", P(u, y0), P(u, y0 + h));
       for (let k = 1; k < 3; k++) add("h", P(u - w / 2, y0 + h * k / 3), P(u + w / 2, y0 + h * k / 3));
       add("t", P(u - w / 2 - .2, y0 - .25), P(u + w / 2 + .2, y0 - .25));
@@ -666,7 +686,7 @@ const Chateau = (() => {
     grp([f(a, y0), f(b, y0), f(b, y1), f(a, y1)], "wall", bias);
     loop("l", f(a, y0), f(b, y0), f(b, y1), f(a, y1));
   }
-  function quoins(f, u, dir, y0, y1) { let i = 0; for (let y = y0 + .5; y < y1 - .2; y += 1, i++) add("g", f(u, y, .05), f(u + dir * (i % 2 ? .6 : 1.1), y, .05)); }
+  function quoins(f, u, dir, y0, y1) { let i = 0; for (let y = y0 + .25; y < y1 - .5; y += .62, i++) { const w = i % 2 ? .55 : 1.05; add("g", f(u, y, .05), f(u + dir * w, y, .05), f(u + dir * w, y + .5, .05), f(u, y + .5, .05)); } }
   function solidBox(x0, x1, y0, y1, z0, z1, bias, k = "l") {
     const sides = [face([0, 0, z1], [1, 0, 0], [0, 0, 1]), face([0, 0, z0], [-1, 0, 0], [0, 0, -1]), face([x1, 0, 0], [0, 0, -1], [1, 0, 0]), face([x0, 0, 0], [0, 0, 1], [-1, 0, 0])];
     const span = [[x0, x1], [-x1, -x0], [-z1, -z0], [z0, z1]];
@@ -702,11 +722,11 @@ const Chateau = (() => {
     add("t", f(a, H - .5, .05), f(b, H - .5, .05));
     if (side !== "W") { quoins(f, a, 1, 0, H); quoins(f, b, -1, 0, H); }
     if (side === "S" || side === "N") {
-      longU.forEach((x, i) => { const u = side === "S" ? x : -x; if (side === "S" && i === 2) win(f, u, 0, 2, 3.6, {arch: true, shut: true}); else win(f, u, 1, 1.8, 3.1, {arch: true, shut: true}); win(f, u, 6, 1.8, 3, {shut: true}); });
+      longU.forEach((x, i) => { const u = side === "S" ? x : -x; if (side === "S" && i === 2) win(f, u, 0, 2, 3.6, {arch: true, shut: true}); else win(f, u, .4, 1.8, 3.7, {arch: true, shut: true}); win(f, u, 6, 1.8, 3, {shut: true}); });
       for (const x of [-10.4, 5.4]) { const u = side === "S" ? x : -x; add("g", f(u - .6, 0, .05), f(u - .6, H, .05)); add("g", f(u + .6, 0, .05), f(u + .6, H, .05)); }
     }
-    if (side === "E") for (const u of [-5, 0, 5]) { win(f, u, 1, 1.8, 3.1, {arch: true, shut: true}); win(f, u, 6, 1.8, 3, {shut: true}); }
-    if (side === "W") for (const u of [-2.6, 2.6]) { win(f, u, 1, 1.6, 3.1, {arch: true}); win(f, u, 6, 1.6, 3); }
+    if (side === "E") for (const u of [-5, 0, 5]) { win(f, u, .4, 1.8, 3.7, {arch: true, shut: true}); win(f, u, 6, 1.8, 3, {shut: true}); }
+    if (side === "W") for (const u of [-3.1, 0, 3.1]) { win(f, u, .4, 1.5, 3.7, {arch: true, shut: true}); win(f, u, 6, 1.5, 3, {shut: true}); }
   }
   // perron devant la porte
   grp([[1.4, .35, Z1], [4.2, .35, Z1], [4.2, .35, Z1 + 1.4], [1.4, .35, Z1 + 1.4]], "stone", 0);
@@ -714,7 +734,7 @@ const Chateau = (() => {
 
   // ---------- toit à croupes
   const E = [[X0 - R, H, Z0 - R], [X1 + R, H, Z0 - R], [X1 + R, H, Z1 + R], [X0 - R, H, Z1 + R]];
-  const RY = 19, RX = 7.5, r1 = [-RX, RY, 0], r2 = [RX, RY, 0];
+  const RY = 20.5, RX = 7, r1 = [-RX, RY, 0], r2 = [RX, RY, 0];
   const runX = X1 + R - RX, runZ = Z1 + R;
   const slopeZ = y => runZ - (y - H) * runZ / (RY - H), slopeX = y => (X1 + R) - (y - H) * runX / (RY - H);
   for (const s of [1, -1]) {
@@ -748,15 +768,15 @@ const Chateau = (() => {
 
   // ---------- deux tours carrées à flèche, pignon ouest
   function tower(cx, cz) {
-    const a = 3.2, top = 14.2, b = a + .55, yc = top + 1.4, c = b - .15, ap = 12.5;
+    const a = 3, top = 15.2, b = a + .5, yc = top + 1.3, c = b - .1, ap = 13, kick = 1.2, ck = c - .55;
     const sides = {S: face([cx, 0, cz + a], [1, 0, 0], [0, 0, 1]), N: face([cx, 0, cz - a], [-1, 0, 0], [0, 0, -1]), E: face([cx + a, 0, cz], [0, 0, -1], [1, 0, 0]), W: face([cx - a, 0, cz], [0, 0, 1], [-1, 0, 0])};
     const out = cz > 0 ? ["S", "W"] : ["N", "W"];
     for (const k in sides) {
       const f = sides[k];
       wall(f, -a, a, 0, top, .4);
-      add("t", f(-a, 5, .05), f(a, 5, .05)); add("t", f(-a, 10, .05), f(a, 10, .05));
+      add("t", f(-a, 5, .05), f(a, 5, .05)); add("t", f(-a, 10, .05), f(a, 10, .05)); add("t", f(-a, 13.4, .05), f(a, 13.4, .05));
       quoins(f, -a, 1, 0, top); quoins(f, a, -1, 0, top);
-      if (out.includes(k)) { win(f, 0, 1.2, 1.4, 2.8, {arch: true}); win(f, 0, 6.2, 1.4, 2.6); win(f, 0, 11.2, .4, 1.8, {slit: true}); }
+      if (out.includes(k)) { win(f, 0, .8, 1.4, 3, {arch: true}); win(f, 0, 6.2, 1.4, 2.6); win(f, 0, 10.9, .5, 1.9, {slit: true}); }
       // corniche à mâchicoulis
       const sl = [f(-a, top), f(a, top), f(b, top + .4, b - a), f(-b, top + .4, b - a)];
       grp(sl, "wall", .7); loop("t", ...sl);
@@ -764,15 +784,18 @@ const Chateau = (() => {
       const band = [f(-b, top + .4, b - a), f(b, top + .4, b - a), f(b, yc, b - a), f(-b, yc, b - a)];
       grp(band, "wall", .9); loop("l", ...band);
       // flèche
-      const tri = [f(-c, yc, c - a), f(c, yc, c - a), f(0, yc + ap, -a)];
+      // flèche à coyau : base évasée puis pyramide élancée
+      const kq = [f(-c, yc, c - a), f(c, yc, c - a), f(ck, yc + kick, ck - a), f(-ck, yc + kick, ck - a)];
+      grp(kq, "roof", 1.1); loop("l", ...kq);
+      const tri = [f(-ck, yc + kick, ck - a), f(ck, yc + kick, ck - a), f(0, yc + ap, -a)];
       grp(tri, "roof", 1.2); loop("l", ...tri);
-      for (let t = .125; t < .95; t += .125) add("h", f(-c + 2 * c * t, yc, c - a), tri[2]);
+      for (let t = .125; t < .95; t += .125) { add("h", f(-c + 2 * c * t, yc, c - a), f(-ck + 2 * ck * t, yc + kick, ck - a)); add("h", f(-ck + 2 * ck * t, yc + kick, ck - a), tri[2]); }
     }
     grp(null, "none", 8);
     add("l", [cx, yc + ap, cz], [cx, yc + ap + 2.4, cz]);
     const ball = []; for (let i = 0; i <= 12; i++) { const t = i / 12 * Math.PI * 2; ball.push([cx + Math.cos(t) * .35, yc + ap + 1 + Math.sin(t) * .35, cz]); } add("t", ...ball);
   }
-  tower(-14.6, 9.6); tower(-14.6, -9.6);
+  tower(-14.4, 9.4); tower(-14.4, -9.4);
 
   // ---------- jardin : parasols, cèdre, palmier, arbres
   for (const [x, z] of [[-3.8, 27], [8.8, 29], [8.8, 38], [-3.8, 40]]) {
@@ -820,21 +843,40 @@ const Chateau = (() => {
   loop("g", [-10, 0, -34], [14, 0, -34], [14, 0, -16], [-10, 0, -16]); add("g", [2, 0, -34], [2, 0, -16]); circ([2, 0, -25], 3, 32, "g");
   for (const gx of [-10, 14]) { grp(null, "none", 0); const d = gx < 0 ? -1.2 : 1.2; add("t", [gx, 0, -27], [gx, 2.2, -27], [gx, 2.2, -23], [gx, 0, -23]); add("g", [gx, 2.2, -27], [gx + d, 0, -27]); add("g", [gx, 2.2, -23], [gx + d, 0, -23]); add("g", [gx + d, 0, -27], [gx + d, 0, -23]); for (let z = -26.5; z < -23; z += .8) add("g", [gx, 2.2, z], [gx + d, 0, z]); }
   // éclaboussure sous le plongeur
-  grp(null, "none", 0, true); circ([2.5, 0, 31], 1.2, 20, "h"); circ([2.5, 0, 31], 2, 24, "h");
   // pétanque
   grp(null, "none", 0, true); for (const [x, z] of [[24.5, 3], [25.2, 3.6], [24.1, 4.1], [25, 2.4]]) circ([x, 0, z], .15, 8, "t");
 
   // ---------- la bande : une vingtaine de silhouettes en action (billboards)
+  // A/B : deux poses entre lesquelles on oscille ; sp : vitesse ; path : déplacement ; flip : sens
   const people = [
-    [-4, 0, -27, "kick"], [2, 0, -22, "run", 1], [6, 0, -29, "run"], [9, 0, -23, "stand", 1], [13.3, 0, -25, "goal", 1], [-3.2, 0, -26.6, "ball"],
-    [2.5, 3.4, 31, "jump"], [4.2, 0, 36.5, "swim"], [-2.7, 0, 30.5, "cheer"],
-    [-4.2, .45, 32.3, "lie"], [9.2, .45, 33.3, "lie", 1],
-    [-4.5, 0, 13.9, "sit"], [0, 0, 13.9, "sit", 1], [4.5, 0, 13.9, "sit"], [-2.25, 0, 18.1, "sit", 1], [2.25, 0, 18.1, "sit"], [6.75, 0, 18.1, "sit", 1], [-7.4, 0, 16, "serve"],
-    [-26, 0, -6.2, "cards"], [-26, 0, -1.8, "cards", 1], [-28.2, 0, -4, "cards"], [-23.8, 0, -4, "cards", 1],
-    [21, 0, 5.5, "throw"], [22.8, 0, 7.2, "stand", 1],
-    [-20.5, 0, 14, "guitar"], [27, 0, 16, "read"]
+    {p: [-4, 0, -27], A: "kickPrep", B: "kick", sp: 3},
+    {p: [2, 0, -24], A: "run", B: "run2", sp: 10, path: [6, 3, .55, 0]},
+    {p: [5, 0, -27], A: "run", B: "run2", sp: 9, path: [5, 3.5, .45, 2]},
+    {p: [8, 0, -23], A: "run", B: "run2", sp: 11, path: [3.5, 4, .7, 4]},
+    {p: [13.2, 0, -25], A: "goal", B: "goal2", sp: 4, path: [0, 1.4, 1.1, 0]},
+    {p: [3, 0, -25], ball: 1, path: [7, 3, .55, 1]},
+    {jump: 1},
+    {p: [2.5, 0, 33], A: "swim", B: "swim2", sp: 4, path: [0, 5, .3, 0]},
+    {p: [-2.7, 0, 29.5], A: "stand", B: "cheer", sp: 5},
+    {p: [-4.2, .45, 32.3], A: "lie", B: "lie2", sp: .9},
+    {p: [9.2, .45, 33.3], A: "lie", B: "lie2", sp: .6, flip: 1, ph: 2},
+    {p: [-4.5, 0, 13.9], A: "sit", B: "sit2", sp: 1.3},
+    {p: [0, 0, 13.9], A: "sit", B: "sit2", sp: 1.7, flip: 1, ph: 1},
+    {p: [4.5, 0, 13.9], A: "sit", B: "sit2", sp: 1.1, ph: 2},
+    {p: [-2.25, 0, 18.1], A: "sit", B: "sit2", sp: 1.5, flip: 1, ph: 3},
+    {p: [2.25, 0, 18.1], A: "sit", B: "sit2", sp: 1.9, ph: 4},
+    {p: [6.75, 0, 18.1], A: "sit", B: "sit2", sp: 1.2, flip: 1, ph: 5},
+    {p: [1.5, 0, 11.6], A: "serve", B: "serve2", sp: 8, path: [8.5, 0, .22, 0]},
+    {p: [-26, 0, -6.2], A: "cards", B: "cards2", sp: 2.1},
+    {p: [-26, 0, -1.8], A: "cards", B: "cards2", sp: 2.6, flip: 1, ph: 1},
+    {p: [-28.2, 0, -4], A: "cards", B: "cards2", sp: 1.8, ph: 2},
+    {p: [-23.8, 0, -4], A: "cards", B: "cards2", sp: 2.3, flip: 1, ph: 3},
+    {p: [21, 0, 5.5], A: "throw", B: "throw2", sp: 1.8},
+    {p: [22.8, 0, 7.2], A: "stand", B: "stand2", sp: 1.2, flip: 1},
+    {p: [-20.5, 0, 14], A: "guitar", B: "guitar2", sp: 11},
+    {p: [27, 0, 16], A: "read", B: "read2", sp: .7}
   ];
-  for (const [x, y, z, pose, flip] of people) { grp(null, "none", .2); cur.fig = {p: [x, y, z], pose, flip: flip ? -1 : 1}; }
+  for (const m of people) { grp(null, "none", .2); cur.fig = m; m.flip = m.flip ? -1 : 1; m.ph = m.ph || 0; if (m.jump) m.p = [-1.5, 0, 31]; }
 
   // ---------- préparation : longueurs et temps d'apparition
   const T_DRAW = 4.6, DUR = .8;
@@ -858,29 +900,42 @@ const Chateau = (() => {
   }
   const WID = {l: 1.2, t: .8, h: .55, g: .7};
   const POSE = {
-    stand: {h: [0, 1.93], l: [[0, 1.66, 0, .95], [-.2, 0, 0, .95, .2, 0], [-.36, 1.05, 0, 1.52, .36, 1.05]]},
+    stand: {h: [0, 1.93], l: [[0, 1.66, 0, .95], [0, .95, -.2, 0], [0, .95, .2, 0], [-.36, 1.05, 0, 1.52, .36, 1.05]]},
+    stand2: {h: [0, 1.93], l: [[0, 1.66, 0, .95], [0, .95, -.2, 0], [0, .95, .2, 0], [-.3, 1.2, 0, 1.52, .45, 1.95]]},
     run: {h: [.02, 1.92], l: [[.04, 1.66, .12, .95], [.12, .95, -.2, .55, -.48, .25], [.12, .95, .48, .62, .42, .1], [.04, 1.5, -.3, 1.25, -.25, 1], [.04, 1.5, .35, 1.38, .5, 1.62]]},
+    run2: {h: [.02, 1.95], l: [[.04, 1.66, .12, .95], [.12, .95, .48, .62, .42, .1], [.12, .95, -.2, .55, -.48, .25], [.04, 1.5, .35, 1.38, .5, 1.62], [.04, 1.5, -.3, 1.25, -.25, 1]]},
+    kickPrep: {h: [0, 1.93], l: [[0, 1.66, -.05, .95], [-.05, .95, -.15, .5, -.1, 0], [-.05, .95, -.4, .55, -.75, .8], [.4, 1.6, 0, 1.5, -.4, 1.25]]},
     kick: {h: [.02, 1.93], l: [[0, 1.66, -.05, .95], [-.05, .95, -.15, .5, -.1, 0], [-.05, .95, .4, .6, .82, .72], [-.5, 1.55, 0, 1.5, .35, 1.2]]},
-    goal: {h: [0, 1.93], l: [[0, 1.66, 0, .95], [-.42, 0, 0, .95, .42, 0], [-.72, 1.95, 0, 1.52, .72, 1.95]]},
-    cheer: {h: [0, 1.93], l: [[0, 1.66, 0, .95], [-.2, 0, 0, .95, .2, 0], [-.45, 2.15, 0, 1.52, .45, 2.15]]},
+    goal: {h: [0, 1.93], l: [[0, 1.66, 0, .95], [0, .95, -.42, 0], [0, .95, .42, 0], [-.72, 1.95, 0, 1.52, .72, 1.95]]},
+    goal2: {h: [0, 1.75], l: [[0, 1.5, 0, .85], [0, .85, -.5, .45, -.45, 0], [0, .85, .5, .45, .45, 0], [-.8, 1.45, 0, 1.38, .8, 1.45]]},
+    cheer: {h: [0, 1.93], l: [[0, 1.66, 0, .95], [0, .95, -.2, 0], [0, .95, .2, 0], [-.45, 2.15, 0, 1.52, .45, 2.15]]},
     jump: {h: [0, 1.86], l: [[0, 1.6, 0, 1], [0, 1, -.35, .75, -.1, .45], [0, 1, .35, .75, .1, .45], [0, 1.45, -.32, 1, -.15, .7], [0, 1.45, .32, 1, .15, .7]]},
     swim: {h: [0, .14], l: [[-.75, .02, -.45, .38, -.18, .1], [.25, 0, .95, 0], [.35, -.12, .8, -.12]]},
+    swim2: {h: [0, .14], l: [[.75, .02, .45, .38, .18, .1], [.25, 0, .95, 0], [.35, -.12, .8, -.12]]},
     lie: {h: [-.95, .26], l: [[-.72, .18, .05, .12], [.05, .12, .45, .46, .88, .12], [.05, .12, .95, .1], [-.55, .2, -.75, .5, -.95, .42]]},
+    lie2: {h: [-.95, .26], l: [[-.72, .18, .05, .12], [.05, .12, .45, .46, .88, .12], [.05, .12, .95, .1], [-.55, .2, -.45, .6, -.35, .95]]},
     read: {h: [-.95, .26], l: [[-.72, .18, .05, .12], [.05, .12, .45, .46, .88, .12], [.05, .12, .95, .1], [-.6, .2, -.55, .55], [-.75, .55, -.45, .75]]},
+    read2: {h: [-.95, .26], l: [[-.72, .18, .05, .12], [.05, .12, .3, .3, .88, .12], [.05, .12, .95, .1], [-.6, .2, -.5, .6], [-.72, .6, -.38, .72]]},
     sit: {h: [0, 1.8], l: [[0, 1.53, 0, .8], [0, .8, .45, .8, .45, 0], [0, 1.38, .38, 1.08, .6, 1.12]]},
+    sit2: {h: [.03, 1.8], l: [[0, 1.53, 0, .8], [0, .8, .45, .8, .45, 0], [0, 1.38, .3, 1.75, .35, 2.05]]},
     cards: {h: [0, 1.8], l: [[0, 1.53, 0, .8], [0, .8, .45, .8, .45, 0], [0, 1.38, .3, 1.2, .32, 1.42], [.28, 1.42, .44, 1.42, .44, 1.62, .28, 1.62, .28, 1.42]]},
-    serve: {h: [0, 1.93], l: [[0, 1.66, 0, .95], [-.2, 0, 0, .95, .2, 0], [0, 1.52, -.35, 1.05], [0, 1.52, .36, 1.8, .42, 2.02], [.08, 2.02, .78, 2.02], [.6, 2.02, .6, 2.3]]},
-    throw: {h: [.4, 1.62], l: [[.28, 1.38, 0, .88], [0, .88, -.25, 0], [0, .88, .25, .45, .35, 0], [.25, 1.3, .55, .85, .8, .6], [.25, 1.3, -.1, 1.1]]},
-    guitar: {h: [0, 1.42], l: [[0, 1.15, 0, .45], [0, .45, .55, .15, -.15, .05], [.05, .38, .4, .42, .55, .62, .42, .78, .12, .72, .05, .38], [.45, .66, 1, 1.02], [0, 1.02, .32, .6], [0, 1.05, .62, .86, .86, .96]]},
-    ball: {b: [0, .3]}
+    cards2: {h: [.05, 1.78], l: [[0, 1.53, 0, .8], [0, .8, .45, .8, .45, 0], [0, 1.38, .45, 1.05, .62, 1.02], [.55, 1.02, .75, 1.02, .75, 1.06, .55, 1.06, .55, 1.02]]},
+    serve: {h: [0, 1.93], l: [[0, 1.66, 0, .95], [0, .95, -.3, 0], [0, .95, .3, 0], [0, 1.52, -.35, 1.05], [0, 1.52, .36, 1.8, .42, 2.02], [.08, 2.02, .78, 2.02], [.6, 2.02, .6, 2.3]]},
+    serve2: {h: [0, 1.95], l: [[0, 1.66, 0, .95], [0, .95, .3, 0], [0, .95, -.3, 0], [0, 1.52, -.25, 1.1], [0, 1.52, .36, 1.8, .42, 2.02], [.08, 2.02, .78, 2.02], [.6, 2.02, .6, 2.3]]},
+    throw: {h: [.4, 1.62], l: [[.28, 1.38, 0, .88], [0, .88, -.25, 0], [0, .88, .25, .45, .35, 0], [.25, 1.3, .05, .85, -.2, .6], [.25, 1.3, -.1, 1.1]]},
+    throw2: {h: [.4, 1.62], l: [[.28, 1.38, 0, .88], [0, .88, -.25, 0], [0, .88, .25, .45, .35, 0], [.25, 1.3, .55, .85, .8, .6], [.25, 1.3, -.1, 1.1]]},
+    guitar: {h: [0, 1.42], l: [[0, 1.15, 0, .45], [0, .45, .55, .15, -.15, .05], [.05, .38, .4, .42, .55, .62, .42, .78, .12, .72, .05, .38], [.45, .66, 1, 1.02], [0, 1.02, .32, .62], [0, 1.05, .62, .86, .86, .96]]},
+    guitar2: {h: [0, 1.44], l: [[0, 1.15, 0, .45], [0, .45, .55, .15, -.15, .05], [.05, .38, .4, .42, .55, .62, .42, .78, .12, .72, .05, .38], [.45, .66, 1, 1.02], [0, 1.02, .38, .46], [0, 1.05, .62, .86, .86, .96]]}
   };
+  const lerpPose = (A, B, t) => ({h: [A.h[0] + (B.h[0] - A.h[0]) * t, A.h[1] + (B.h[1] - A.h[1]) * t], l: A.l.map((ln, i) => ln.map((v, j) => v + (B.l[i][j] - v) * t))});
+
 
   const LW = (() => { const v = [-.5, .78, .42], n = Math.hypot(...v); return v.map(x => x / n); })();
   const STILL = /still=([\d.]+),(-?[\d.]+)/.exec(location.search)?.slice(1).map(Number);
   let yaw = STILL ? STILL[1] : .55, pitch = .36, vel = 0, drag = null, t0 = performance.now(), running = false, last = 0, visible = true;
   const CEN = [0, 8, 12], CAM = 180;
   const ease = x => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3);
-  const CREAM = [255, 253, 247], SAND = [228, 217, 194], STONE = [241, 235, 222], BRICK = [236, 205, 186], BRICK2 = [205, 160, 136], WOOD = [233, 220, 196], WOOD2 = [196, 176, 144];
+  const CREAM = [255, 255, 255], SAND = [214, 220, 238], STONE = [248, 248, 247], BRICK = [238, 208, 192], BRICK2 = [208, 164, 142], WOOD = [244, 242, 238], WOOD2 = [206, 204, 210];
   function fillColor(fill, b) {
     const k = dark ? .05 + .16 * b : .03 + .17 * (1 - b);
     if (dark) {
@@ -888,14 +943,29 @@ const Chateau = (() => {
       if (fill === "stone") return mix(RGB.bg, RGB.l, .06);
       if (fill === "brick") return mix(RGB.bg, BRICK2, .25 + .2 * b);
     } else {
-      if (fill === "wall") return mix(CREAM, SAND, Math.pow(1 - b, 1.3) * .95);
-      if (fill === "stone") return mix(STONE, CREAM, .25);
+      if (fill === "wall") return mix(CREAM, SAND, Math.pow(1 - b, 1.4) * .8);
+      if (fill === "stone") return mix(STONE, CREAM, .2);
       if (fill === "brick") return mix(BRICK, BRICK2, (1 - b) * .8);
       if (fill === "wood") return mix(WOOD, WOOD2, (1 - b) * .8);
     }
     if (fill === "roof" || fill === "canvas") return mix(RGB.bg, RGB.h, (fill === "roof" ? .1 : .05) + (dark ? .14 * b : .16 * (1 - b)));
     if (fill === "water") return mix(RGB.bg, RGB.h, .2);
     return C.bg;
+  }
+  function animFig(m, t) {
+    if (m.jump) { // élan, plongeon, éclaboussure, retour
+      const u = (t % 4) / 4;
+      if (u < .3) { const v = u / .3; m.cur = [-4.5 + 3 * v, 0, 31]; m.pose = lerpPose(POSE.run, POSE.run2, (Math.sin(t * 12) + 1) / 2); m.show = 1; }
+      else if (u < .55) { const v = (u - .3) / .25; m.cur = [-1.5 + 4 * v, 4.4 * v * (1 - v) * 4 * .85, 31]; m.pose = POSE.jump; m.show = 1; }
+      else { m.cur = [2.5, 0, 31]; m.show = 0; }
+      m.splash = u >= .53 && u < .95 ? (u - .53) / .42 : -1; m.fl = 1; return;
+    }
+    const [ax, az, w, ph] = m.path || [0, 0, 0, 0];
+    m.cur = [m.p[0] + ax * Math.sin(w * t + ph), m.p[1], m.p[2] + az * Math.sin(w * 1.3 * t + ph * .7)];
+    if (m.ball) { m.cur[1] = Math.abs(Math.sin(t * 4)) * .9; return; }
+    const dx = ax * Math.cos(w * t + ph), dz = az * Math.cos(w * 1.3 * t + ph * .7);
+    m.fl = m.path && Math.abs(dx) + Math.abs(dz) > .01 ? (Math.abs(dx) > Math.abs(dz) * .5 ? Math.sign(dx) : m.flip) : m.flip;
+    m.pose = lerpPose(POSE[m.A], POSE[m.B], (Math.sin(t * m.sp + m.ph) + 1) / 2); m.show = 1;
   }
   function frame(now) {
     running = false;
@@ -909,12 +979,14 @@ const Chateau = (() => {
     const scr = c => { const s = F / (CAM - c[2]); return [ox + c[0] * s, oy - c[1] * s]; };
     const L = rot(...LW);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, Hh); ctx.lineCap = ctx.lineJoin = "round";
+    const tt = STILL ? STILL[0] : reduce ? 0 : el;
+    for (const it of I) if (it.fig) animFig(it.fig, tt);
     const list = [];
     for (const it of I) {
       if (prog < it.t0) continue;
       let dz = 0;
       if (!it.ground) {
-        const pts = it.poly || (it.tree ? [it.tree.c] : it.fig ? [it.fig.p] : it.lines.map(l => l.p[0]));
+        const pts = it.poly || (it.tree ? [it.tree.c] : it.fig ? [it.fig.cur] : it.lines.map(l => l.p[0]));
         for (const p of pts) dz += cam(p)[2]; dz = dz / pts.length + it.bias;
       }
       list.push([it.ground ? -1e9 + list.length : dz, it]);
@@ -952,10 +1024,13 @@ const Chateau = (() => {
         ctx.beginPath(); ctx.arc(s[0] - r * .15, s[1] - r * .1, r * .62, Math.PI * .9, Math.PI * 1.6); ctx.moveTo(s[0] + r * .55, s[1] + r * .1); ctx.arc(s[0] + r * .2, s[1] + r * .2, r * .35, 0, Math.PI * .7); ctx.lineWidth = .6; ctx.stroke();
       }
       if (it.fig && fp > 0) {
-        const c = cam(it.fig.p), a = scr(c), k = 1.6 * F / (CAM - c[2]), fl = it.fig.flip, P = POSE[it.fig.pose];
+        const m = it.fig, c = cam(m.cur), a = scr(c), k = 1.6 * F / (CAM - c[2]), fl = m.fl || 1;
         const X = x => a[0] + x * fl * k, Y = y => a[1] - y * k;
         ctx.globalAlpha = fp; ctx.strokeStyle = C.h; ctx.lineWidth = Math.max(.9, Math.min(2, k * .085));
-        if (P.b) { ctx.beginPath(); ctx.arc(X(P.b[0]), Y(P.b[1]), .3 * k, 0, Math.PI * 2); ctx.fillStyle = C.bg; ctx.fill(); ctx.stroke(); continue; }
+        if (m.splash >= 0) { for (const r0 of [.8, 1.6, 2.4]) { const r = r0 * (.4 + m.splash), pts = []; for (let i = 0; i <= 24; i++) { const an = i / 24 * Math.PI * 2; pts.push(scr(cam([2.5 + Math.cos(an) * r, 0, 31 + Math.sin(an) * r]))); } ctx.globalAlpha = fp * (1 - m.splash); ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); } ctx.globalAlpha = fp; }
+        if (m.ball) { ctx.beginPath(); ctx.arc(a[0], a[1] - .3 * k, .3 * k, 0, Math.PI * 2); ctx.fillStyle = C.bg; ctx.fill(); ctx.stroke(); continue; }
+        if (!m.show) continue;
+        const P = m.pose;
         ctx.beginPath();
         for (const ln of P.l) { ctx.moveTo(X(ln[0]), Y(ln[1])); for (let i = 2; i < ln.length; i += 2) ctx.lineTo(X(ln[i]), Y(ln[i + 1])); }
         ctx.stroke();
