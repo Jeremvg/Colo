@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colo X</title>
+<meta name="claude:search" content="Site d'un week-end d'anniversaire entre amis dans un château du Périgord. On y voit le château dessiné en 3D au trait fin, les fiches des participants, des activités à voter et un court-métrage dont on vote le scénario puis on envoie ses castings filmés. Style plan d'architecte, papier quadrillé et encre bleu cobalt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F5F4EF,#111318);--card:light-dark(#fff,#191C23);--ink:light-dark(#1A1C22,#ECEAE3);--mute:light-dark(#5A5D68,#9EA1AC);--line:light-dark(#D6D5CF,#2C303A);--grid:light-dark(rgba(26,28,34,.05),rgba(236,234,227,.045));--blue:light-dark(#2F4BFF,#7B8FFF);--on-blue:#fff;--grey:light-dark(#9A9CA6,#5E626E)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px;color:var(--ink);font:16px/1.55 'Geist',system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.mono{font-family:'Geist Mono',ui-monospace,monospace;font-size:13px}
+.serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400}
+.mute{color:var(--mute)}
+h1,h2,h3{font-weight:500;letter-spacing:-.03em;margin:0;line-height:1.05}
+h2{font-size:clamp(32px,5vw,52px)}
+h3{font-size:22px;letter-spacing:-.015em}
+p{margin:0}
+
+/* nav */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--ink)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 18px;padding-block:8px}
+.brand{font-weight:600;text-decoration:none;font-size:17px;letter-spacing:-.02em}
+.brand i{font-family:'Instrument Serif',serif;font-weight:400;color:var(--blue);font-size:20px}
+nav{display:flex;flex-wrap:wrap;gap:2px 20px}
+nav a{text-decoration:none;padding:10px 0;border-bottom:1px solid transparent;font-size:15px}
+nav a[aria-current=page]{color:var(--blue);border-color:var(--blue)}
+nav a:hover{color:var(--blue)}
+.me{height:40px;border-radius:999px;border:1px solid var(--ink);background:var(--card);padding:0 14px;font-size:14px}
+.me b{font-weight:500;color:var(--blue)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--ink);background:var(--card);text-decoration:none;font-weight:500}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.btn.ghost{border-style:dashed;background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chip{border:1px solid var(--ink);border-radius:999px;padding:9px 14px;white-space:nowrap}
+
+section.page{display:none;padding:28px 0 80px}
+section.page.on{display:block}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 32px;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--ink)}
+.head p{max-width:520px;font-size:17px}
+.note{font-size:13px;color:var(--mute)}
+
+/* home */
+.hero-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 32px}
+.hero-top h1{font-size:clamp(72px,13vw,148px);line-height:.88;letter-spacing:-.055em}
+.hero-top h1 i{font-family:'Instrument Serif',serif;font-weight:400;color:var(--blue);letter-spacing:-.02em}
+.hero-top .lead{max-width:380px;display:grid;gap:8px;padding-bottom:10px}
+.hero-top .lead p{font-size:18px}
+.stage{position:relative;margin-top:8px;touch-action:pan-y;cursor:grab;user-select:none}
+.stage:active{cursor:grabbing}
+.stage canvas{display:block;width:100%}
+.fig{position:absolute;top:14px;display:grid;gap:4px;color:var(--mute);pointer-events:none}
+.fig.l{left:0}.fig.r{right:0;text-align:right}
+@media(max-width:600px){.fig.r{display:none}header{position:static}}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px}
+.cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:22px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));border-top:1px solid var(--ink);border-left:1px solid var(--ink);margin-top:64px}
+.facts div{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:18px;display:grid;gap:4px;background:var(--card)}
+.facts b{font-size:30px;font-weight:500;letter-spacing:-.03em}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px;margin-top:20px}
+.tile{display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--ink);border-radius:20px;padding:22px;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.tile:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--ink)}
+.tile .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.tile.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tile.dark .mute{color:color-mix(in srgb,var(--bg) 65%,var(--ink))}
+.tile big{font-size:44px;letter-spacing:-.04em;font-weight:500;line-height:1}
+
+/* people */
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:16px}
+.person{background:var(--card);border:1px solid var(--ink);border-radius:18px;padding:12px;display:grid;gap:10px;text-align:left;transition:transform .2s,box-shadow .2s}
+.person:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--ink)}
+.ph{aspect-ratio:4/5;border-radius:12px;border:1px dashed var(--grey);background:var(--bg);overflow:hidden;display:grid;place-items:center}
+.ph img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05);transition:filter .3s}
+.person:hover .ph img{filter:none}
+.ph svg{width:62%;height:auto;stroke:var(--grey);fill:none;stroke-width:1.2}
+.person .nm{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.person .nm strong{font-weight:500;font-size:18px}
+.tag{color:var(--blue)}
+
+/* lists / votes */
+.vlist{display:grid;gap:12px}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 14px 18px}
+.vrow.mine{border-color:var(--blue);box-shadow:inset 3px 0 0 var(--blue)}
+.vrow h3{font-size:19px}
+.vrow .desc{font-size:14.5px;color:var(--mute);margin-top:2px}
+.bar{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+.bar .tr{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar .tr span{display:block;height:100%;background:var(--blue);transition:width .5s}
+.bar .who{font-size:13px;color:var(--mute);min-width:0;flex:2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vbtn{min-width:104px}
+.vbtn[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.side{background:var(--card);border:1px solid var(--ink);border-radius:20px;padding:20px;display:grid;gap:14px}
+.podium{display:grid;gap:8px}
+.podium div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px}
+form.prop{display:grid;gap:10px}
+input[type=text],textarea,select{width:100%;min-height:44px;border:1px solid var(--ink);border-radius:12px;background:var(--bg);padding:10px 12px;font-size:16px}
+textarea{min-height:80px;resize:vertical}
+
+/* film */
+.steps{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}
+.steps span{border:1px solid var(--ink);border-radius:999px;padding:8px 14px;font-size:14px}
+.steps span.on{background:var(--ink);color:var(--bg)}
+.scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px}
+.sc{background:var(--card);border:1px solid var(--ink);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.sc.lead{box-shadow:6px 6px 0 var(--blue);border-color:var(--blue)}
+.sc .meta{display:flex;justify-content:space-between;gap:10px;color:var(--mute)}
+.sc h3{font-size:28px}
+.sc .roles{display:flex;flex-wrap:wrap;gap:6px}
+.sc .roles span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.sc .foot{margin-top:auto;display:grid;gap:10px}
+.casting{margin-top:48px;background:#1A1C22;color:#ECEAE3;border-radius:24px;padding:clamp(18px,4vw,36px);display:grid;gap:24px}
+.casting .mute{color:#A9ABB5}
+.casting h2{color:#fff}
+.roleg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:18px}
+.role{border:1px solid #3A3D47;border-radius:18px;padding:18px;display:grid;gap:14px;align-content:start}
+.role .lines{display:grid;gap:10px}
+.role q{display:block;font-family:'Instrument Serif',serif;font-size:23px;line-height:1.2;quotes:"« " " »"}
+.role .lines small{display:block;font-size:12.5px;color:#A9ABB5;margin-top:2px}
+.role .btn{background:transparent;color:#ECEAE3;border-color:#ECEAE3}
+.role .btn.pri{background:#2F4BFF;border-color:#2F4BFF;color:#fff}
+.takes{display:grid;gap:10px}
+.take{display:grid;gap:6px;border-top:1px solid #3A3D47;padding-top:10px}
+.take video{width:100%;max-height:320px;border-radius:10px;background:#000}
+.take .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.take .row .btn{min-height:36px;padding:0 14px;font-size:14px}
+.prog{height:4px;background:#3A3D47;border-radius:2px;overflow:hidden}
+.prog span{display:block;height:100%;width:0;background:#7B8FFF}
+
+/* dialog */
+dialog{border:1px solid var(--ink);border-radius:22px;background:var(--card);color:var(--ink);padding:24px;width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px)}
+dialog::backdrop{background:rgba(17,19,24,.45)}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:16px 0}
+.names button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.names button[aria-pressed=true]{background:var(--blue);color:var(--on-blue);border-color:var(--blue)}
+.dlg-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--ink);background:transparent;font-size:20px;line-height:1}
+.pdet{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:18px;margin-top:16px}
+@media(max-width:520px){.pdet{grid-template-columns:minmax(0,1fr)}}
+.pdet dl{margin:0;display:grid;gap:10px}
+.pdet dt{font-size:13px;color:var(--mute)}
+.pdet dd{margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);border-radius:999px;padding:12px 20px;z-index:50;transition:transform .3s;max-width:calc(100% - 24px)}
+.toast.on{transform:translateX(-50%)}
+.mode{font-size:12.5px;color:var(--mute);text-align:center;padding:18px 0 28px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-block:22px;border-top:1px solid var(--ink)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#accueil">Colo <i>X</i></a>
+    <nav aria-label="Pages">
+      <a href="#accueil">Accueil</a>
+      <a href="#la-bande">La bande</a>
+      <a href="#activites">Activités</a>
+      <a href="#le-film">Le film</a>
+    </nav>
+    <button class="me" id="meBtn" type="button">Tu es : <b id="meName">choisir</b></button>
+  </div>
+</header>
+
+<main>
+<!-- ACCUEIL -->
+<section class="page" id="p-accueil">
+  <div class="wrap">
+    <div class="hero-top">
+      <h1>Colo <i>X</i></h1>
+      <div class="lead">
+        <span class="mono mute">Domaine de Monciaux · 04 → 10.10.2027</span>
+        <p>Dix ans après, la même bande revient au même château. Il se redessine trait par trait, comme nos souvenirs.</p>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="fig l mono"><span>Fig. 01</span><span>Le château, élévation 3D</span></div>
+      <div class="fig r mono"><span>45.05° N · 0.60° E</span><span>Glisser pour tourner</span></div>
+      <canvas id="chateau" aria-label="Le château de Monciaux dessiné en 3D au trait fin, avec ses deux tours à flèche et la piscine" role="img"></canvas>
+    </div>
+    <div class="chips mono">
+      <span class="chip" id="countdown">J-…</span>
+      <span class="chip" id="nbPeople">20 invités</span>
+      <span class="chip">6 nuits</span>
+      <span class="chip">1 film à tourner</span>
+    </div>
+    <div class="cta">
+      <a class="btn pri" href="#activites">Voter pour les activités</a>
+      <a class="btn" href="#le-film">Choisir le film</a>
+    </div>
+
+    <div class="facts">
+      <div><span class="mono mute">Lieu</span><b>Bourrou</b><span class="mute">Dordogne, Périgord</span></div>
+      <div><span class="mono mute">Bâti</span><b>XVIIIᵉ</b><span class="mute">deux tours à flèche</span></div>
+      <div><span class="mono mute">Parc</span><b>10 ha</b><span class="mute">tennis, 4 cottages</span></div>
+      <div><span class="mono mute">Eau</span><b>2</b><span class="mute">piscines</span></div>
+      <div><span class="mono mute">Séjour</span><b>6 nuits</b><span class="mute">du lundi 4 au dimanche 10 octobre</span></div>
+    </div>
+
+    <div class="tiles">
+      <a class="tile" href="#la-bande">
+        <div class="top"><h3>La bande</h3><span class="mono mute">Fig. 02</span></div>
+        <big id="tPeople">20</big>
+        <p class="mute">Une fiche par personne : qui dort où, qui on était, qui on est devenu.</p>
+      </a>
+      <a class="tile" href="#activites">
+        <div class="top"><h3>Activités</h3><span class="mono mute">Votes ouverts</span></div>
+        <big id="tVotes">0</big>
+        <p class="mute" id="tVotesTxt">votes pour l'instant. En tête : …</p>
+      </a>
+      <a class="tile dark" href="#le-film">
+        <div class="top"><h3>Le film</h3><span class="mono mute">Casting</span></div>
+        <big class="serif" id="tFilm">…</big>
+        <p class="mute" id="tFilmTxt">Scénario en tête du vote.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- LA BANDE -->
+<section class="page" id="p-la-bande">
+  <div class="wrap">
+    <div class="head">
+      <h2>La bande</h2>
+      <p>Vingt têtes, une fiche chacune. Clique sur quelqu'un pour voir sa chambre, ses votes et ses castings.</p>
+    </div>
+    <div class="people" id="people"></div>
+    <p class="note" style="margin-top:14px">Prénoms et photos d'exemple, en attendant ceux de Jerem.</p>
+  </div>
+</section>
+
+<!-- ACTIVITES -->
+<section class="page" id="p-activites">
+  <div class="wrap">
+    <div class="head">
+      <h2>Activités</h2>
+      <p>Vote pour tout ce qui te tente, autant que tu veux. On cale le programme sur le classement.</p>
+    </div>
+    <div class="two">
+      <div>
+        <div class="vlist" id="acts"></div>
+        <p class="note" style="margin-top:12px">Les huit premières idées sont des exemples, à remplacer.</p>
+      </div>
+      <aside class="side">
+        <h3>Le podium</h3>
+        <div class="podium" id="podium"></div>
+        <h3 style="margin-top:8px">Proposer une activité</h3>
+        <form class="prop" id="propAct">
+          <label class="note" for="paTitle">Nom de l'activité</label>
+          <input type="text" id="paTitle" maxlength="60" required placeholder="Ex. Pétanque nocturne">
+          <label class="note" for="paDesc">En deux mots</label>
+          <textarea id="paDesc" maxlength="200" placeholder="Où, quand, ce qu'il faut prévoir"></textarea>
+          <button class="btn pri" type="submit">Proposer</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- FILM -->
+<section class="page" id="p-le-film">
+  <div class="wrap">
+    <div class="head">
+      <h2>Le film</h2>
+      <p>On tourne un court-métrage sur place. D'abord on choisit le scénario, puis chacun passe le casting en se filmant.</p>
+    </div>
+    <div class="steps" id="filmSteps"><span>1 · Vote du scénario</span><span>2 · Casting filmé</span><span>3 · Tournage au château</span></div>
+    <div class="scen" id="scen"></div>
+    <p class="note" style="margin-top:12px">Trois scénarios d'exemple, à remplacer par les vôtres.</p>
+    <div class="casting" id="casting"></div>
+  </div>
+</section>
+</main>
+
+<p class="mode wrap" id="mode"></p>
+<footer><div class="wrap mono mute"><span>Colo X · 2017 → 2027</span><span>Domaine de Monciaux, Bourrou</span></div></footer>
+
+<dialog id="dlgMe" aria-labelledby="dlgMeT">
+  <div class="dlg-top"><h3 id="dlgMeT">Qui es-tu ?</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
+  <p class="mute" style="margin-top:6px">Choisis ton prénom : tes votes et tes castings seront signés avec.</p>
+  <div class="names" id="names"></div>
+</dialog>
+<dialog id="dlgP" aria-labelledby="dlgPT">
+  <div class="dlg-top"><h3 id="dlgPT"></h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
+  <div class="pdet" id="pdet"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ===== À MODIFIER : contenu du site ===== */
+const CONFIG = {
+  supabaseUrl: "https://lbkdiryikjswitihavof.supabase.co",      // ex. https://abcd.supabase.co
+  supabaseKey: "sb_publishable_LWRSM8fpXhoXfePewhY7kw_RXkH1qOm", // clé publique
+  filmChosen: null,     // id du scénario retenu (ex. "capsule") pour ouvrir le casting
+  start: [2027, 10, 4]
+};
+const PEOPLE = Array.from({length: 20}, (_, i) => ({
+  name: "Prénom " + String(i + 1).padStart(2, "0"),
+  photo: "",            // ex. "photos/prenom.jpg"
+  room: "",
+  then: "",             // il y a dix ans
+  now: ""               // aujourd'hui
+}));
+const ACTIVITIES = [
+  {id:"canoe", title:"Canoë sur la Dordogne", desc:"Descente de la rivière en fin de matinée, pique-nique sur une plage de galets."},
+  {id:"tennis", title:"Tournoi de tennis", desc:"Double mixte sur le court du domaine, tableau tiré au sort la veille."},
+  {id:"olympiades", title:"Olympiades de la piscine", desc:"Relais, bombe la plus haute, matelas géant. Équipes par chambre."},
+  {id:"gala", title:"Dîner de gala au château", desc:"Tenue de soirée, grande table dehors si la météo suit, discours des dix ans."},
+  {id:"sarlat", title:"Marché de Sarlat", desc:"Samedi matin, foie gras, noix et cèpes. Une heure de route."},
+  {id:"lascaux", title:"Lascaux IV", desc:"La réplique de la grotte à Montignac, visite guidée d'environ deux heures."},
+  {id:"revival", title:"Soirée revival 2017", desc:"Playlist, tenues et photos de la première colo, projetées sur la façade."},
+  {id:"bergerac", title:"Dégustation à Bergerac", desc:"Visite d'un domaine viticole, avec un conducteur désigné."}
+];
+const SCENARIOS = [
+  {id:"capsule", title:"La capsule", genre:"Policier en huis clos", dur:"8 min",
+   pitch:"En 2017, la bande a enterré une capsule temporelle dans le parc. Dix ans plus tard, on la déterre : elle est vide. Personne ne quitte le château avant d'avoir trouvé le coupable.",
+   roles:[
+    {id:"enqueteur", name:"L'enquêteur", desc:"Se prend très au sérieux, carnet à la main.", lines:["Personne ne sort de ce château tant que je n'ai pas compris qui a ouvert cette boîte.","Dix ans. Dix ans que quelqu'un ici ment à tout le monde."]},
+    {id:"suspect", name:"Le suspect idéal", desc:"Tout l'accuse, il nie tout.", lines:["J'étais à la piscine, demande à n'importe qui.","Si j'avais voulu la voler, j'aurais au moins laissé un mot."]},
+    {id:"gardienne", name:"La gardienne du domaine", desc:"Connaît chaque recoin du parc.", lines:["Ce trou-là, il a été rebouché bien avant votre arrivée.","Dans la tour, on entend tout. Même ce qu'on ne devrait pas."]},
+    {id:"narrateur", name:"Le narrateur", desc:"Voix off, ton documentaire animalier.", lines:["Octobre 2027. Le groupe revient sur son territoire d'origine.","Chez cette espèce, l'alibi est une notion très souple."]}
+   ]},
+  {id:"tour", title:"La tour nord", genre:"Comédie d'horreur", dur:"6 min",
+   pitch:"Il reste une chambre libre : celle en haut de la tour nord. Celui qui y a dormi en 2017 n'en parle jamais. Cette année, il faut tirer au sort.",
+   roles:[
+    {id:"sceptique", name:"Le sceptique", desc:"Ne croit à rien, dort avec la lumière allumée.", lines:["Un fantôme ? Dans un Airbnb ? Il paie la taxe de séjour, au moins ?","Je dors là-haut. Mais je garde la porte ouverte. Et vous restez éveillés."]},
+    {id:"medium", name:"La médium", desc:"A apporté de l'encens et un pendule.", lines:["L'énergie de cette pièce est très, très mécontente.","Il dit qu'il veut récupérer son pull de 2017."]},
+    {id:"fantome", name:"Le fantôme de 2017", desc:"Un ancien invité qui n'est jamais reparti.", lines:["Vous aviez dit que vous reviendriez l'année suivante.","Qui a fini le pastis ? Je repose ma question : qui a fini le pastis ?"]}
+   ]},
+  {id:"making", title:"Colo, le making-of", genre:"Faux documentaire", dur:"10 min",
+   pitch:"La bande décide de tourner un film pour ses dix ans. Rien ne se passe comme prévu : la star fait un caprice, le son est raté, le producteur veut une suite.",
+   roles:[
+    {id:"real", name:"La réalisatrice", desc:"A une vision. Personne ne la comprend.", lines:["Coupez ! On la refait, mais cette fois avec de la mélancolie.","Ce plan-là, c'est toute notre amitié en une prise."]},
+    {id:"star", name:"La star capricieuse", desc:"Exige une loge dans la tour.", lines:["Je ne tourne pas tant que mon eau n'est pas à température ambiante.","Mon agent m'avait promis une piscine privée."]},
+    {id:"perchiste", name:"Le perchiste", desc:"Tient la perche, voit tout, ne dit rien.", lines:["Désolé, j'ai tout enregistré. Même ce que vous avez dit après.","La perche est dans le champ ? Non. Enfin, un peu."]},
+    {id:"prod", name:"Le producteur", desc:"Pense déjà au prochain week-end.", lines:["On garde le château pour 2037, je pose une option dès ce soir.","Le budget ? Il est dans le pastis."]}
+   ]}
+];
+/* ===== fin du contenu ===== */
+
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase();
+const ls = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- stockage : Supabase si configuré, sinon aperçu local ---------- */
+const S = CONFIG.supabaseUrl && CONFIG.supabaseKey ? (() => {
+  const u = CONFIG.supabaseUrl.replace(/\/$/, ""), h = {apikey: CONFIG.supabaseKey};
+  const j = {...h, "Content-Type": "application/json"};
+  const ok = r => { if (!r.ok) throw new Error(r.status); return r; };
+  return {
+    shared: true,
+    async load() {
+      const [v, i, t] = await Promise.all(["votes","ideas","takes"].map(tb => fetch(`${u}/rest/v1/${tb}?select=*&order=created_at.asc`, {headers: h}).then(ok).then(r => r.json())));
+      return {votes: v, ideas: i, takes: t};
+    },
+    async put(tb, row) { await fetch(`${u}/rest/v1/${tb}`, {method: "POST", headers: {...j, Prefer: "resolution=ignore-duplicates"}, body: JSON.stringify(row)}).then(ok); },
+    async del(tb, id) { await fetch(`${u}/rest/v1/${tb}?id=eq.${encodeURIComponent(id)}`, {method: "DELETE", headers: h}).then(ok); },
+    upload(path, file, onp) {
+      return new Promise((res, rej) => {
+        const x = new XMLHttpRequest();
+        x.open("POST", `${u}/storage/v1/object/castings/${path}`);
+        for (const k in h) x.setRequestHeader(k, h[k]);
+        x.setRequestHeader("Content-Type", file.type || "video/mp4");
+        x.upload.onprogress = e => e.lengthComputable && onp(e.loaded / e.total);
+        x.onload = () => x.status < 300 ? res() : rej(new Error(x.status));
+        x.onerror = () => rej(new Error("réseau"));
+        x.send(file);
+      });
+    },
+    url: p => `${u}/storage/v1/object/public/castings/${p}`
+  };
+})() : (() => {
+  const blobs = {};
+  const db = () => ls.get("colo-preview", {votes: [], ideas: [], takes: []});
+  return {
+    shared: false,
+    async load() { return db(); },
+    async put(tb, row) { const d = db(); if (!d[tb].some(r => r.id === row.id)) d[tb].push({...row, created_at: new Date().toISOString()}); ls.set("colo-preview", d); },
+    async del(tb, id) { const d = db(); d[tb] = d[tb].filter(r => r.id !== id); ls.set("colo-preview", d); },
+    async upload(path, file, onp) { blobs[path] = URL.createObjectURL(file); for (let i = 1; i <= 10; i++) { onp(i / 10); await new Promise(r => setTimeout(r, 60)); } },
+    url: p => blobs[p] || ""
+  };
+})();
+
+let D = {votes: [], ideas: [], takes: []};
+let me = ls.get("colo-me", "");
+if (me && !PEOPLE.some(p => p.name === me)) me = "";
+const busy = new Set();
+
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2600); }
+function need() { if (me) return true; openMe(); toast("Choisis d'abord ton prénom"); return false; }
+
+async function refresh() {
+  try { D = await S.load(); render(); }
+  catch (e) { $("#mode").textContent = "Impossible de joindre la base pour l'instant, nouvel essai dans quelques secondes."; }
+}
+const votesFor = (kind, item) => D.votes.filter(v => v.kind === kind && v.item === item);
+async function toggleVote(kind, item) {
+  if (!need()) return;
+  const id = `${kind}:${item}:${slug(me)}`;
+  if (busy.has(id)) return; busy.add(id);
+  const on = D.votes.some(v => v.id === id);
+  if (kind === "film" && !on) { // un seul scénario par personne
+    for (const v of D.votes.filter(v => v.kind === "film" && v.name === me)) await S.del("votes", v.id);
+  }
+  try { on ? await S.del("votes", id) : await S.put("votes", {id, kind, item, name: me}); }
+  catch { toast("Le vote n'est pas passé, réessaie"); }
+  busy.delete(id); await refresh();
+}
+
+/* ---------- rendu ---------- */
+const silhouette = `<svg viewBox="0 0 100 120" aria-hidden="true"><circle cx="50" cy="42" r="20"/><path d="M14 118c2-30 17-44 36-44s34 14 36 44"/><path d="M30 40c4-14 16-20 30-15" stroke-dasharray="2 3"/></svg>`;
+function personCard(p, i) {
+  return `<button class="person" type="button" data-p="${i}">
+    <div class="ph">${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy">` : silhouette}</div>
+    <div class="nm"><strong>${esc(p.name)}</strong><span class="mono tag">${p.room ? esc(p.room) : "Chambre ?"}</span></div>
+  </button>`;
+}
+function render() {
+  // personnes
+  $("#people").innerHTML = PEOPLE.map(personCard).join("");
+  $("#nbPeople").textContent = PEOPLE.length + " invités";
+  $("#tPeople").textContent = PEOPLE.length;
+  $("#meName").textContent = me || "choisir";
+
+  // activités
+  const acts = [...ACTIVITIES, ...D.ideas.filter(i => i.kind === "act").map(i => ({id: i.id, title: i.title, desc: i.descr, by: i.name}))];
+  const max = Math.max(1, ...acts.map(a => votesFor("act", a.id).length));
+  $("#acts").innerHTML = acts.map(a => {
+    const vs = votesFor("act", a.id), mine = vs.some(v => v.name === me);
+    return `<div class="vrow${mine ? " mine" : ""}">
+      <div><h3>${esc(a.title)}</h3><p class="desc">${esc(a.desc || "")}${a.by ? ` · proposé par ${esc(a.by)}` : ""}</p></div>
+      <button class="btn vbtn" type="button" data-vote="act" data-item="${esc(a.id)}" aria-pressed="${mine}">${mine ? "Voté" : "Voter"}</button>
+      <div class="bar"><div class="tr"><span style="width:${vs.length / max * 100}%"></span></div><span class="mono">${vs.length}</span><span class="who">${esc(vs.map(v => v.name).join(", "))}</span></div>
+    </div>`;
+  }).join("");
+  const ranked = acts.map(a => [a, votesFor("act", a.id).length]).sort((x, y) => y[1] - x[1]);
+  $("#podium").innerHTML = ranked[0][1] ? ranked.slice(0, 3).filter(r => r[1]).map((r, i) => `<div><span>${i + 1}. ${esc(r[0].title)}</span><span class="mono">${r[1]}</span></div>`).join("") : `<p class="mute">Aucun vote pour l'instant. Lance-toi.</p>`;
+  const nAct = D.votes.filter(v => v.kind === "act").length;
+  $("#tVotes").textContent = nAct;
+  $("#tVotesTxt").textContent = ranked[0][1] ? `votes pour l'instant. En tête : ${ranked[0][0].title}.` : "votes pour l'instant. À toi d'ouvrir le bal.";
+
+  // film
+  const sv = SCENARIOS.map(s => [s, votesFor("film", s.id)]);
+  const lead = CONFIG.filmChosen ? SCENARIOS.find(s => s.id === CONFIG.filmChosen) : [...sv].sort((a, b) => b[1].length - a[1].length)[0][1].length ? [...sv].sort((a, b) => b[1].length - a[1].length)[0][0] : null;
+  const steps = $("#filmSteps").children;
+  steps[0].classList.toggle("on", !CONFIG.filmChosen); steps[1].classList.toggle("on", !!CONFIG.filmChosen);
+  $("#scen").innerHTML = sv.map(([s, vs]) => {
+    const mine = vs.some(v => v.name === me), isLead = lead && lead.id === s.id;
+    return `<article class="sc${isLead ? " lead" : ""}">
+      <div class="meta mono"><span>${esc(s.genre)}</span><span>${esc(s.dur)}</span></div>
+      <h3 class="serif">${esc(s.title)}</h3>
+      <p>${esc(s.pitch)}</p>
+      <div class="roles">${s.roles.map(r => `<span>${esc(r.name)}</span>`).join("")}</div>
+      <div class="foot">
+        <div class="bar"><div class="tr"><span style="width:${vs.length / Math.max(1, PEOPLE.length) * 100}%"></span></div><span class="mono">${vs.length} vote${vs.length > 1 ? "s" : ""}</span></div>
+        ${CONFIG.filmChosen ? (isLead ? `<span class="btn pri" aria-disabled="true">Scénario retenu</span>` : "") : `<button class="btn vbtn" type="button" data-vote="film" data-item="${esc(s.id)}" aria-pressed="${mine}">${mine ? "Mon choix" : "Je vote pour celui-là"}</button>`}
+      </div>
+    </article>`;
+  }).join("");
+  $("#tFilm").textContent = lead ? lead.title : "À voter";
+  $("#tFilmTxt").textContent = CONFIG.filmChosen ? "Scénario retenu. Le casting est ouvert." : lead ? "En tête du vote. Le casting ouvre ensuite." : "Trois scénarios en lice, un vote par personne.";
+  renderCasting(lead);
+  $("#mode").textContent = S.shared ? "Votes et castings partagés avec toute la bande." : "Aperçu : les votes et vidéos restent sur cet appareil tant que la base partagée n'est pas branchée.";
+}
+function renderCasting(s) {
+  const el = $("#casting");
+  if (!s) { el.innerHTML = `<div><span class="mono mute">Casting</span><h2 style="margin-top:8px">Le casting ouvre quand le scénario est choisi</h2><p class="mute" style="margin-top:10px;max-width:560px">Chaque rôle aura ses répliques. Tu te filmes en les lisant face caméra, tu envoies la prise, tout le monde peut la regarder.</p></div>`; return; }
+  const open = CONFIG.filmChosen === s.id;
+  // garder les prises en cours d'envoi
+  if (el.querySelector("[data-up-busy]")) return;
+  el.innerHTML = `<div><span class="mono mute">${open ? "Casting ouvert" : "Aperçu du casting · scénario en tête"}</span>
+      <h2 class="serif" style="margin-top:8px;font-size:clamp(36px,6vw,60px)">${esc(s.title)}</h2>
+      <p class="mute" style="margin-top:10px;max-width:620px">${open ? "Choisis un rôle, lis ses répliques face caméra en une prise, et envoie la vidéo (50 Mo maximum, une minute en 1080p tient largement)." : "Le casting s'ouvrira sur le scénario retenu. Voilà à quoi il ressemblera."}</p></div>
+    <div class="roleg">${s.roles.map(r => {
+      const tk = D.takes.filter(t => t.scenario === s.id && t.role === r.id);
+      return `<div class="role">
+        <div><h3>${esc(r.name)}</h3><p class="mute" style="font-size:14px;margin-top:4px">${esc(r.desc)}</p></div>
+        <div class="lines">${r.lines.map((l, i) => `<div><q>${esc(l)}</q><small>Réplique ${i + 1} / ${r.lines.length}</small></div>`).join("")}</div>
+        <label class="btn pri" ${open ? "" : 'aria-disabled="true" style="opacity:.45;pointer-events:none"'}>Me filmer<input type="file" accept="video/*" capture="user" hidden data-up="${esc(r.id)}"></label>
+        <div class="prog" hidden><span></span></div>
+        <div class="takes">${tk.length ? tk.map(t => {
+          const lk = votesFor("take", t.id), mine = lk.some(v => v.name === me), src = S.url(t.path);
+          return `<div class="take">${src ? `<video controls preload="metadata" playsinline src="${esc(src)}"></video>` : ""}
+            <div class="row"><span>${esc(t.name)}</span><button class="btn vbtn" type="button" data-vote="take" data-item="${esc(t.id)}" aria-pressed="${mine}">J'aime · ${lk.length}</button></div></div>`;
+        }).join("") : `<p class="mute" style="font-size:14px">Aucune prise pour l'instant.</p>`}</div>
+      </div>`;
+    }).join("")}</div>`;
+}
+async function upload(input) {
+  const f = input.files[0]; if (!f) return;
+  if (!need()) { input.value = ""; return; }
+  if (f.size > 50 * 1024 * 1024) { toast("Vidéo trop lourde (50 Mo max). Filme plus court ou en 720p."); input.value = ""; return; }
+  const s = SCENARIOS.find(x => x.id === CONFIG.filmChosen), role = input.dataset.up;
+  const id = `${s.id}-${role}-${slug(me)}-${Date.now()}`, ext = (f.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const path = `${s.id}/${role}/${id}.${ext}`;
+  const box = input.closest(".role"), pr = box.querySelector(".prog");
+  pr.hidden = false; box.setAttribute("data-up-busy", "");
+  try {
+    await S.upload(path, f, p => pr.firstElementChild.style.width = (p * 100) + "%");
+    await S.put("takes", {id, scenario: s.id, role, name: me, path});
+    toast("Prise envoyée, merci !");
+  } catch { toast("L'envoi a échoué, réessaie avec une connexion stable"); }
+  box.removeAttribute("data-up-busy"); input.value = ""; await refresh();
+}
+
+/* ---------- dialogues ---------- */
+function openMe() {
+  $("#names").innerHTML = PEOPLE.map(p => `<button type="button" data-name="${esc(p.name)}" aria-pressed="${p.name === me}">${esc(p.name)}</button>`).join("");
+  $("#dlgMe").showModal();
+}
+function openPerson(i) {
+  const p = PEOPLE[i];
+  const acts = [...ACTIVITIES, ...D.ideas.filter(x => x.kind === "act").map(x => ({id: x.id, title: x.title}))];
+  const va = D.votes.filter(v => v.kind === "act" && v.name === p.name).map(v => acts.find(a => a.id === v.item)?.title).filter(Boolean);
+  const vf = D.votes.find(v => v.kind === "film" && v.name === p.name);
+  const tk = D.takes.filter(t => t.name === p.name).map(t => SCENARIOS.flatMap(s => s.roles).find(r => r.id === t.role)?.name).filter(Boolean);
+  $("#dlgPT").textContent = p.name;
+  $("#pdet").innerHTML = `<div class="ph">${p.photo ? `<img src="${esc(p.photo)}" alt="Photo de ${esc(p.name)}" style="filter:none">` : silhouette}</div>
+    <dl>
+      <div><dt>Chambre</dt><dd>${esc(p.room || "À attribuer")}</dd></div>
+      ${p.then ? `<div><dt>En 2017</dt><dd>${esc(p.then)}</dd></div>` : ""}
+      ${p.now ? `<div><dt>En 2027</dt><dd>${esc(p.now)}</dd></div>` : ""}
+      <div><dt>Ses votes d'activités</dt><dd>${va.length ? esc(va.join(", ")) : "Pas encore voté"}</dd></div>
+      <div><dt>Son scénario</dt><dd>${vf ? esc(SCENARIOS.find(s => s.id === vf.item)?.title || "") : "Pas encore voté"}</dd></div>
+      <div><dt>Ses castings</dt><dd>${tk.length ? esc(tk.join(", ")) : "Aucune prise"}</dd></div>
+    </dl>`;
+  $("#dlgP").showModal();
+}
+
+/* ---------- événements ---------- */
+document.addEventListener("click", e => {
+  const t = e.target.closest("button,[data-close]"); if (!t) return;
+  if (t.matches("[data-close]")) t.closest("dialog").close();
+  else if (t.id === "meBtn") openMe();
+  else if (t.dataset.name) { me = t.dataset.name; ls.set("colo-me", me); $("#dlgMe").close(); render(); toast("Salut " + me + " !"); }
+  else if (t.dataset.vote) toggleVote(t.dataset.vote, t.dataset.item);
+  else if (t.dataset.p) openPerson(+t.dataset.p);
+});
+for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", e => { if (e.target === d) d.close(); });
+document.addEventListener("change", e => { if (e.target.dataset.up) upload(e.target); });
+$("#propAct").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!need()) return;
+  const title = $("#paTitle").value.trim(), descr = $("#paDesc").value.trim();
+  if (!title) return;
+  try { await S.put("ideas", {id: "idee-" + slug(title).slice(0, 40) + "-" + Date.now().toString(36), kind: "act", title, descr, name: me}); $("#paTitle").value = ""; $("#paDesc").value = ""; toast("Idée ajoutée"); }
+  catch { toast("L'idée n'est pas passée, réessaie"); }
+  refresh();
+});
+
+/* ---------- navigation ---------- */
+const routes = ["accueil", "la-bande", "activites", "le-film"];
+function route() {
+  const r = routes.includes(location.hash.slice(1)) ? location.hash.slice(1) : "accueil";
+  for (const id of routes) $("#p-" + id).classList.toggle("on", id === r);
+  for (const a of document.querySelectorAll("nav a")) a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + r), a.getAttribute("href") === "#" + r && a.setAttribute("aria-current", "page");
+  window.scrollTo(0, 0);
+  if (r === "accueil") Chateau.wake();
+}
+addEventListener("hashchange", route);
+
+/* ---------- compte à rebours ---------- */
+{
+  const [y, m, d] = CONFIG.start, now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const n = Math.round((new Date(y, m - 1, d) - t0) / 864e5);
+  $("#countdown").textContent = n > 0 ? "J-" + n : n === 0 ? "C'est aujourd'hui" : "Souvenirs";
+}
+
+/* =================================================================
+   Le château en 3D, trait fin. Modèle d'après les photos :
+   corps de logis 5 travées x 3, toit à croupes en ardoise, lucarnes,
+   cheminées de brique, deux tours carrées à flèche sur le pignon ouest,
+   piscine sur terrasse dallée, cèdre et palmier, allée de gravier.
+   ================================================================= */
+const Chateau = (() => {
+  const G = [];
+  const add = (k, ...p) => G.push({k, p});
+  const loop = (k, ...p) => add(k, ...p, p[0]);
+  const R = 0.5; // débord de toit
+  // repère de façade : u horizontal le long du mur, y vertical, n = normale
+  const face = (o, du, n) => ({at: (u, y, d = 0) => [o[0] + du[0] * u + n[0] * d, y, o[2] + du[2] * u + n[2] * d]});
+  function win(f, u, y0, w, h, opts = {}) {
+    const P = (a, b) => f.at(a, b, 0.05);
+    if (opts.arch) {
+      const pts = [P(u - w / 2, y0), P(u - w / 2, y0 + h)];
+      for (let i = 1; i < 12; i++) { const a = Math.PI - i / 12 * Math.PI; pts.push(P(u + Math.cos(a) * w / 2, y0 + h + Math.sin(a) * w / 2 * .6)); }
+      pts.push(P(u + w / 2, y0 + h), P(u + w / 2, y0)); add("t", ...pts, P(u - w / 2, y0));
+    } else loop("t", P(u - w / 2, y0), P(u + w / 2, y0), P(u + w / 2, y0 + h), P(u - w / 2, y0 + h));
+    if (!opts.slit) {
+      add("h", P(u, y0), P(u, y0 + h));
+      for (let k = 1; k < 3; k++) add("h", P(u - w / 2, y0 + h * k / 3), P(u + w / 2, y0 + h * k / 3));
+      add("t", P(u - w / 2 - .2, y0 - .25), P(u + w / 2 + .2, y0 - .25)); // appui
+    }
+    if (opts.shut) for (const s of [-1, 1]) { const a = u + s * (w / 2 + .1), b = u + s * (w / 2 + w * .5); loop("g", P(a, y0), P(b, y0), P(b, y0 + h), P(a, y0 + h)); }
+  }
+  function quoins(x, z, y0, y1, dx, dz) { // chaînage d'angle
+    let i = 0;
+    for (let y = y0 + .5; y < y1 - .2; y += 1, i++) { const l = i % 2 ? .6 : 1.1; add("g", [x, y, z], [x + dx * l, y, z]); add("g", [x, y, z], [x, y, z + dz * l]); }
+  }
+  function box(x0, x1, y0, y1, z0, z1, k = "l") {
+    loop(k, [x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]);
+    loop(k, [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]);
+    for (const [x, z] of [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]) add(k, [x, y0, z], [x, y1, z]);
+  }
+  const circle = (c, r, n, k, plane = "xz") => { const p = []; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, ca = Math.cos(a) * r, sa = Math.sin(a) * r; p.push(plane === "xz" ? [c[0] + ca, c[1], c[2] + sa] : plane === "xy" ? [c[0] + ca, c[1] + sa, c[2]] : [c[0], c[1] + sa, c[2] + ca]); } add(k, ...p); };
+
+  // --- sol, boussole
+  circle([0, 0, 6], 50, 120, "g");
+  for (let a = 0; a < 360; a += 10) { const r = a % 90 ? 1.2 : 3, t = a * Math.PI / 180; add("g", [Math.cos(t) * 50, 0, 6 + Math.sin(t) * 50], [Math.cos(t) * (50 + r), 0, 6 + Math.sin(t) * (50 + r)]); }
+
+  // --- corps de logis : x -14..14, z -9..9, murs 0..10
+  const X0 = -14, X1 = 14, Z0 = -9, Z1 = 9, H = 10;
+  loop("l", [X0, 0, Z0], [X1, 0, Z0], [X1, 0, Z1], [X0, 0, Z1]);
+  loop("l", [X0, H, Z0], [X1, H, Z0], [X1, H, Z1], [X0, H, Z1]);
+  for (const [x, z] of [[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]]) add("l", [x, 0, z], [x, H, z]);
+  loop("t", [X0, 5, Z0], [X1, 5, Z0], [X1, 5, Z1], [X0, 5, Z1]);
+  loop("g", [X0, .7, Z0], [X1, .7, Z0], [X1, .7, Z1], [X0, .7, Z1]);
+  quoins(X1, Z1, 0, H, -1, -1); quoins(X1, Z0, 0, H, -1, 1);
+  // toit à croupes
+  const E = [[X0 - R, H, Z0 - R], [X1 + R, H, Z0 - R], [X1 + R, H, Z1 + R], [X0 - R, H, Z1 + R]];
+  loop("l", ...E);
+  const RY = 19, RX = 7.5, r1 = [-RX, RY, 0], r2 = [RX, RY, 0];
+  add("l", r1, r2); add("l", E[0], r1); add("l", E[3], r1); add("l", E[1], r2); add("l", E[2], r2);
+  const runX = X1 + R - RX, runZ = Z1 + R;
+  for (let x = X0 - R + 1.2; x < X1 + R; x += 1.2) for (const s of [-1, 1]) {
+    const t = Math.min(1, (X1 + R - Math.abs(x)) / runX);
+    add("h", [x, H, s * runZ], [x, H + (RY - H) * t, s * runZ * (1 - t)]);
+  }
+  for (let z = -runZ + 1.2; z < runZ; z += 1.2) for (const s of [-1, 1]) {
+    const t = (runZ - Math.abs(z)) / runZ;
+    add("h", [s * (X1 + R), H, z], [s * (X1 + R - runX * t), H + (RY - H) * t, z]);
+  }
+  // fenêtres : façades longues (5 travées), pignons (3 travées)
+  const longU = [-7.6, -2.4, 2.8, 8, 12];
+  for (const s of [1, -1]) {
+    const f = face([0, 0, s * Z1], [1, 0, 0], [0, 0, s]);
+    longU.forEach((u, i) => {
+      if (s === 1 && i === 2) win(f, u, 0, 2, 3.6, {arch: true, shut: true}); else win(f, u, 1, 1.8, 3.1, {arch: true, shut: true});
+      win(f, u, 6, 1.8, 3, {shut: true});
+    });
+    // pilastres en pierre
+    for (const u of [-10.4, 5.4]) { add("g", f.at(u - .6, 0, .05), f.at(u - .6, H, .05)); add("g", f.at(u + .6, 0, .05), f.at(u + .6, H, .05)); }
+  }
+  { const f = face([X1, 0, 0], [0, 0, -1], [1, 0, 0]); for (const u of [-5, 0, 5]) { win(f, u, 1, 1.8, 3.1, {arch: true, shut: true}); win(f, u, 6, 1.8, 3, {shut: true}); } }
+  { const f = face([X0, 0, 0], [0, 0, 1], [-1, 0, 0]); for (const u of [-2.6, 2.6]) { win(f, u, 1, 1.6, 3.1, {arch: true}); win(f, u, 6, 1.6, 3); } }
+  // lucarnes
+  function dormer(map, slope, u) { // map(u, y, d) ; slope(y) = profondeur du pan à la hauteur y
+    const w = 1.3, d0 = slope(H + .2) - .15, yb = H + .2, yt = H + 2.6, yp = H + 3.7;
+    loop("l", map(u - w, yb, d0), map(u + w, yb, d0), map(u + w, yt, d0), map(u, yp, d0), map(u - w, yt, d0));
+    add("t", map(u - w, yt, d0), map(u - w, yt, slope(yt))); add("t", map(u + w, yt, d0), map(u + w, yt, slope(yt)));
+    add("t", map(u, yp, d0), map(u, yp, slope(yp)));
+    add("t", map(u - w, yb, d0), map(u - w, yt, slope(yt))); add("t", map(u + w, yb, d0), map(u + w, yt, slope(yt)));
+    loop("t", map(u - .7, yb + .3, d0 + .05), map(u + .7, yb + .3, d0 + .05), map(u + .7, yt - .1, d0 + .05), map(u - .7, yt - .1, d0 + .05));
+    add("h", map(u, yb + .3, d0 + .05), map(u, yt - .1, d0 + .05));
+  }
+  const slopeZ = y => runZ - (y - H) * runZ / (RY - H), slopeX = y => (X1 + R) - (y - H) * runX / (RY - H);
+  for (const s of [1, -1]) for (const u of [-2.4, 8]) dormer((u, y, d) => [u, y, s * d], slopeZ, u);
+  dormer((u, y, d) => [-d, y, u], slopeX, 0);
+  // velux
+  loop("t", [3.2, 13.2, 9.5 - 3.2 * runZ / 9 * 1], [4.6, 13.2, 9.5 - 3.2 * runZ / 9], [4.6, 14.4, slopeZ(14.4)], [3.2, 14.4, slopeZ(14.4)]);
+  // cheminées de brique
+  box(-7.2, -5.8, RY - .4, RY + 2.6, -.6, .6);
+  box(5.8, 7.2, RY - .4, RY + 2.6, -.6, .6);
+  box(1, 2.4, 14, 17.8, 4.2, 5.4);
+  box(-11, -9.6, 12, 15.8, -5.6, -4.4);
+  for (const [x, z] of [[-6.5, 0], [6.5, 0]]) for (let y = RY; y < RY + 2.6; y += .65) add("g", [x - .7, y, z + .6], [x + .7, y, z + .6]);
+
+  // --- deux tours carrées à flèche, pignon ouest
+  function tower(cx, cz) {
+    const a = 3.2, x0 = cx - a, x1 = cx + a, z0 = cz - a, z1 = cz + a, top = 14.2;
+    box(x0, x1, 0, top, z0, z1);
+    loop("t", [x0, 5, z0], [x1, 5, z0], [x1, 5, z1], [x0, 5, z1]);
+    loop("t", [x0, 10, z0], [x1, 10, z0], [x1, 10, z1], [x0, 10, z1]);
+    for (const [x, z, dx, dz] of [[x0, z0, 1, 1], [x1, z0, -1, 1], [x1, z1, -1, -1], [x0, z1, 1, -1]]) quoins(x, z, 0, top, dx, dz);
+    // corniche à mâchicoulis
+    const b = a + .55, yc = top + 1.4;
+    loop("l", [cx - b, top + .4, cz - b], [cx + b, top + .4, cz - b], [cx + b, top + .4, cz + b], [cx - b, top + .4, cz + b]);
+    loop("l", [cx - b, yc, cz - b], [cx + b, yc, cz - b], [cx + b, yc, cz + b], [cx - b, yc, cz + b]);
+    for (const [px, pz] of [[cx - b, cz - b], [cx + b, cz - b], [cx + b, cz + b], [cx - b, cz + b]]) add("t", [px, top + .4, pz], [px, yc, pz]);
+    for (let u = -a + .6; u < a; u += .9) { for (const s of [-1, 1]) { add("t", [cx + u, top, cz + s * a], [cx + u, top + .4, cz + s * b]); add("t", [cx + s * a, top, cz + u], [cx + s * b, top + .4, cz + u]); } }
+    // flèche pyramidale
+    const ap = [cx, yc + 12.5, cz], c = b - .15, base = [[cx - c, yc, cz - c], [cx + c, yc, cz - c], [cx + c, yc, cz + c], [cx - c, yc, cz + c]];
+    for (const p of base) add("l", p, ap);
+    for (let i = 0; i < 4; i++) { const p = base[i], q = base[(i + 1) % 4]; for (let t = .125; t < .95; t += .125) add("h", [p[0] + (q[0] - p[0]) * t, yc, p[2] + (q[2] - p[2]) * t], ap); }
+    add("l", ap, [cx, ap[1] + 2.4, cz]); circle([cx, ap[1] + 1, cz], .35, 12, "t", "xy");
+    // ouvertures
+    const fx = face([cx, 0, cz + (cz > 0 ? a : -a)], [1, 0, 0], [0, 0, cz > 0 ? 1 : -1]), fw = face([x0, 0, cz], [0, 0, 1], [-1, 0, 0]);
+    for (const f of [fx, fw]) { win(f, 0, 1.2, 1.4, 2.8, {arch: true}); win(f, 0, 6.2, 1.4, 2.6); win(f, 0, 11.2, .4, 1.8, {slit: true}); }
+  }
+  tower(-14.6, 9.6); tower(-14.6, -9.6);
+
+  // --- piscine sur terrasse dallée, devant la façade sud
+  const px0 = -4, px1 = 14, pz0 = 18, pz1 = 25;
+  // bassin rectangulaire + marche arrondie
+  loop("l", [px0, 0, pz0], [px1, 0, pz0], [px1, 0, pz1], [px0, 0, pz1]);
+  loop("t", [px0 - .9, 0, pz0 - .9], [px1 + .9, 0, pz0 - .9], [px1 + .9, 0, pz1 + .9], [px0 - .9, 0, pz1 + .9]);
+  { const st = []; for (let i = 0; i <= 16; i++) { const a = i / 16 * Math.PI; st.push([px0 + 4 - Math.cos(a) * 3, 0, pz1 - Math.sin(a) * 2.2]); } add("t", ...st); }
+  for (let i = 0; i < 4; i++) { const z = pz0 + 1.5 + i * 1.4, w = []; for (let x = px0 + 2 + i; x < px1 - 2; x += .5) w.push([x, 0, z + Math.sin(x * 1.3 + i) * .18]); add("h", ...w); }
+  loop("g", [-10, 0, 15], [20, 0, 15], [20, 0, 31], [-10, 0, 31]);
+  for (let z = 15; z <= 31; z += 2) { if (z > pz0 - 1 && z < pz1 + 1) { add("g", [-10, 0, z], [px0 - .9, 0, z]); add("g", [px1 + .9, 0, z], [20, 0, z]); } else add("g", [-10, 0, z], [20, 0, z]); }
+  // parasols
+  for (const [x, z] of [[-7.5, 20], [17, 19], [17, 26.5], [-7.5, 28]]) { add("t", [x, 0, z], [x, 3, z]); const o = []; for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI * 2; o.push([x + Math.cos(a) * 1.8, 2.4, z + Math.sin(a) * 1.8]); } add("t", ...o); for (let i = 0; i < 8; i += 2) add("h", o[i], [x, 3.1, z]); }
+
+  // --- arbres
+  function cedar(x, z, h) {
+    add("t", [x, 0, z], [x, h, z]);
+    for (const pl of [0, 1]) { const pts = [], n = 7; for (let i = 0; i <= n; i++) { const y = 2 + i / n * (h - 2), r = (1 - i / n) * 4.5 + .3; pts.push(pl ? [x, y, z - r] : [x - r, y, z]); if (i < n) pts.push(pl ? [x, y + (h - 2) / n * .5, z - r * .35] : [x - r * .35, y + (h - 2) / n * .5, z]); } const m = pts.map(p => pl ? [x, p[1], 2 * z - p[2]] : [2 * x - p[0], p[1], z]).reverse(); add("g", ...pts, [x, h + .6, z], ...m); }
+  }
+  function palm(x, z) {
+    const tr = []; for (let i = 0; i <= 10; i++) tr.push([x + Math.sin(i / 10 * 1.2) * .9, i * .75, z]); add("t", ...tr);
+    const top = tr[10];
+    for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, f = []; for (let i = 0; i <= 8; i++) { const t = i / 8; f.push([top[0] + Math.cos(a) * t * 3.4, top[1] + Math.sin(t * Math.PI * .75) * 1.4 - t * t * 1.2, top[2] + Math.sin(a) * t * 3.4]); } add("h", ...f); }
+  }
+  function tree(x, z, r) { add("t", [x, 0, z], [x, 4, z]); circle([x, 4 + r, z], r, 28, "g", "xy"); circle([x, 4 + r, z], r, 28, "g", "zy"); }
+  cedar(-24, 17, 21); palm(-4, 12.5);
+  tree(26, -16, 4); tree(-27, -14, 4.6); tree(30, 10, 3.6); tree(-4, -24, 4.2); tree(14, -25, 3.8); tree(-30, 4, 3.4);
+  // allée de gravier
+  for (const o of [-1.5, 1.5]) { const p = []; for (let i = 0; i <= 30; i++) { const t = i / 30, x = (1 - t) ** 2 * 16 + 2 * (1 - t) * t * 28 + t * t * 34, z = (1 - t) ** 2 * (0 + o) + 2 * (1 - t) * t * (o * 1.5) + t * t * (-34 + o); p.push([x + o * .5, 0, z]); } add("g", ...p); }
+
+  // ---- préparation : longueurs, ordre d'apparition
+  const order = {g: 0, l: 1, t: 2, h: 3};
+  G.forEach((g, i) => { g.i = i; let L = 0; g.len = [0]; for (let j = 1; j < g.p.length; j++) { const a = g.p[j - 1], b = g.p[j]; L += Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); g.len.push(L); } g.L = L; });
+  // structure d'abord (grosses lignes), détails ensuite, par hauteur croissante
+  const seq = [...G].sort((a, b) => (order[a.k] - order[b.k]) || (Math.min(...a.p.map(p => p[1])) - Math.min(...b.p.map(p => p[1]))) || a.i - b.i);
+  const T_DRAW = 4.2, DUR = .9;
+  seq.forEach((g, n) => g.t0 = n / seq.length * (T_DRAW - DUR));
+
+  // ---- rendu
+  const cv = document.getElementById("chateau"), ctx = cv.getContext("2d"), stage = document.getElementById("stage");
+  let W = 0, Hh = 0, dpr = 1, C = {};
+  function size() {
+    dpr = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; Hh = Math.round(Math.max(360, Math.min(700, W * (W < 600 ? .95 : .58))));
+    cv.width = W * dpr; cv.height = Hh * dpr; cv.style.height = Hh + "px";
+    const cs = getComputedStyle(document.documentElement);
+    C = {l: cs.getPropertyValue("--ink").trim(), t: cs.getPropertyValue("--ink").trim(), h: cs.getPropertyValue("--blue").trim(), g: cs.getPropertyValue("--grey").trim()};
+    // light-dark() n'est pas résolu par getPropertyValue : on lit la couleur calculée
+    const probe = document.createElement("i"); probe.style.cssText = "position:absolute;visibility:hidden"; document.body.append(probe);
+    for (const [k, v] of [["l", "--ink"], ["h", "--blue"], ["g", "--grey"]]) { probe.style.color = `var(${v})`; C[k] = getComputedStyle(probe).color; }
+    C.t = C.l; probe.remove();
+  }
+  const WID = {l: 1.25, t: .8, h: .55, g: .7};
+  const STILL = /still=([\d.]+),(-?[\d.]+)/.exec(location.search)?.slice(1).map(Number);
+  let yaw = STILL ? STILL[1] : .55, pitch = .36, vel = 0, drag = null, t0 = performance.now(), running = false, last = 0;
+  const CEN = [0, 9, 6], CAM = 170;
+  function frame(now) {
+    running = false;
+    const el = (now - t0) / 1000, dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+    if (!drag) { yaw += vel * dt; vel *= Math.pow(.05, dt); if (Math.abs(vel) < .12 && !reduce) vel += (.12 * Math.sign(vel || 1) - vel) * Math.min(1, dt * .8); }
+    const prog = STILL ? STILL[0] : reduce ? 99 : el, ease = x => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3);
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const F = Math.min(W * (W < 600 ? 2.7 : 1.9), Hh * 2.9), ox = W / 2, oy = Hh * .54;
+    const pr = q => { const x = q[0] - CEN[0], y = q[1] - CEN[1], z = q[2] - CEN[2]; const X = x * cy - z * sy, Z = x * sy + z * cy; const Y = y * cp - Z * sp, Z2 = y * sp + Z * cp; const s = F / (CAM - Z2); return [ox + X * s, oy - Y * s, Z2]; };
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, Hh); ctx.lineCap = ctx.lineJoin = "round";
+    const B = {};
+    for (const g of G) {
+      const f = ease((prog - g.t0) / DUR); if (f <= 0) continue;
+      const lim = g.L * f; let prev = pr(g.p[0]);
+      for (let j = 1; j < g.p.length; j++) {
+        if (g.len[j - 1] >= lim) break;
+        let q = g.p[j];
+        if (g.len[j] > lim) { const a = g.p[j - 1], t = (lim - g.len[j - 1]) / (g.len[j] - g.len[j - 1]); q = [a[0] + (q[0] - a[0]) * t, a[1] + (q[1] - a[1]) * t, a[2] + (q[2] - a[2]) * t]; }
+        const c = pr(q), dz = (prev[2] + c[2]) / 2, bk = dz > 8 ? 3 : dz > -6 ? 2 : dz > -20 ? 1 : 0, key = g.k + bk;
+        (B[key] ||= []).push(prev[0], prev[1], c[0], c[1]); prev = c;
+      }
+    }
+    const AL = [.28, .5, .78, 1];
+    for (const key in B) {
+      const k = key[0], a = B[key]; ctx.beginPath();
+      for (let i = 0; i < a.length; i += 4) { ctx.moveTo(a[i], a[i + 1]); ctx.lineTo(a[i + 2], a[i + 3]); }
+      ctx.globalAlpha = AL[+key[1]] * (k === "g" ? .9 : 1); ctx.strokeStyle = C[k]; ctx.lineWidth = WID[k]; ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if (STILL) return;
+    if (visible && document.getElementById("p-accueil").classList.contains("on") && !(reduce && !drag && Math.abs(vel) < .001)) req();
+  }
+  const req = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
+  let visible = true;
+  new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) req(); }).observe(cv);
+  if (reduce) vel = 0;
+  stage.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY, t: performance.now()}; stage.setPointerCapture(e.pointerId); req(); });
+  stage.addEventListener("pointermove", e => {
+    if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y, now = performance.now();
+    yaw += dx * .006; pitch = Math.max(.08, Math.min(.85, pitch + dy * .004));
+    vel = dx * .006 / Math.max(.008, (now - drag.t) / 1000); drag = {x: e.clientX, y: e.clientY, t: now}; req();
+  });
+  const up = () => { drag = null; vel = Math.max(-3, Math.min(3, vel)); req(); };
+  stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
+  const ro = new ResizeObserver(() => { size(); req(); }); ro.observe(stage);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { size(); req(); });
+  new MutationObserver(() => { size(); req(); }).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+  vel = .12;
+  return {wake() { size(); req(); }, restart() { t0 = performance.now(); req(); }};
+})();
+
+route();
+render();
+refresh();
+if (S.shared) setInterval(() => { if (!document.hidden && !document.querySelector("[data-up-busy]")) refresh(); }, 12000);
+}
+</script>
+</body>
+</html>
