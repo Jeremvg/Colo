@@ -68,16 +68,15 @@ section.page.on{display:block}
 .cd-head{position:relative;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--ink);padding-bottom:12px}
 .cd-when{color:var(--blue)}
 .cd-row{position:relative;display:flex;align-items:flex-start;justify-content:center;gap:clamp(6px,2.4vw,26px);margin-top:18px}
-.cd-u{display:grid;justify-items:center;gap:6px;min-width:0}
-.cd-u b{font:400 clamp(46px,9vw,104px)/.9 'Instrument Serif',serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.cd-u{display:grid;justify-items:center;gap:6px;width:1.5em;font-size:clamp(38px,9vw,104px)}
+.cd-u.big{width:2.1em}
+.cd-u b{display:block;width:100%;text-align:center;font:400 1em/.9 'Instrument Serif',serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .cd-u.big b{color:var(--blue);font-style:italic}
 .cd-u.cd-s b{color:var(--grey)}
-.cd-u span{font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
+.cd-u span{font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;white-space:nowrap;text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
 .cd-c{font:400 clamp(34px,6vw,70px)/1 'Instrument Serif',serif;color:var(--grey);font-style:normal;animation:blink 2s steps(1) infinite}
-.cd-u b.tick{animation:tick .45s cubic-bezier(.2,.8,.2,1)}
-@keyframes tick{from{transform:translateY(-.18em);opacity:.2}}
 @keyframes blink{50%{opacity:.25}}
-@media(prefers-reduced-motion:reduce){.cd-c,.cd-u b.tick{animation:none}}
+@media(prefers-reduced-motion:reduce){.cd-c{animation:none}}
 .adm-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:-6px}
 .adm-nav a{border:1px solid var(--ink);border-radius:999px;padding:6px 14px;font-size:13px;text-decoration:none}
 .adm-nav a:hover{color:var(--blue);border-color:var(--blue)}
@@ -1346,7 +1345,7 @@ document.querySelector("header .brand").addEventListener("click", e => { e.preve
 }
 {
   const T = new Date(CONFIG.arrival).getTime(), pad = (v, n = 2) => String(v).padStart(n, "0");
-  const set = (id, v) => { const el = $("#" + id); if (el.textContent !== v) { el.textContent = v; el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick"); } };
+  const set = (id, v) => { const el = $("#" + id); if (el.textContent !== v) el.textContent = v; };
   const tickCd = () => {
     const ms = T - Date.now();
     if (ms <= 0) { $("#cd").classList.add("done"); $("#cd .cd-head span").textContent = "On y est"; ["cdD", "cdH", "cdM", "cdS"].forEach(id => set(id, "0")); return; }
@@ -1420,17 +1419,18 @@ const Chateau = (() => {
   // un logis de deux niveaux (3 travées), un pavillon ouest plus profond sous un haut toit en pavillon,
   // deux tours octogonales à mâchicoulis et flèche aux angles ouest. Grande porte ouverte au sud, côté table.
   const H = 9, SC = 4.7, lp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-  const EB = {x0: -6.5, x1: 13.5, z0: -6.4, z1: 6.4}, PV = {x0: -16.5, x1: -6.5, z0: -7.9, z1: 7.9};
+  const EB = {x0: -12, x1: 8, z0: -6.4, z1: 6.4}, PV = {x0: 8, x1: 18, z0: -7.9, z1: 7.9};
   const faces = b => ({S: [face([0, 0, b.z1], [1, 0, 0], [0, 0, 1]), b.x0, b.x1], N: [face([0, 0, b.z0], [-1, 0, 0], [0, 0, -1]), -b.x1, -b.x0], E: [face([b.x1, 0, 0], [0, 0, -1], [1, 0, 0]), -b.z1, -b.z0], W: [face([b.x0, 0, 0], [0, 0, 1], [-1, 0, 0]), b.z0, b.z1]});
   function facade(f, a, b, bays, doorU) {
     wall(f, a, b, 0, H);
     add("g", f(a, H - .45, .04), f(b, H - .45, .04)); add("g", f(a, SC, .04), f(b, SC, .04));
     for (const u of [a + .55, b - .55]) add("g", f(u, 0, .04), f(u, H - .45, .04)); // chaînes d'angle, suggérées
-    for (const u of bays) { if (u === doorU) door(f, u); else win(f, u, .45, 1.45, 3.1, true); win(f, u, 5.4, 1.45, 2.6); }
+    const wg = cur; for (const u of bays) { cur = wg; if (u === doorU) { door(f, u); cur = wg; } else win(f, u, .45, 1.45, 3.1, true); win(f, u, 5.4, 1.45, 2.6); }
   }
-  { const F = faces(EB); facade(...F.S, [-3.2, 3.5, 10.2], 3.5); facade(...F.N, [-10.2, -3.5, 3.2]); facade(...F.E, [-3.2, 3.2]); }
-  { const F = faces(PV); facade(...F.W, [-4.2, 0, 4.2]); facade(...F.S, [-11.5]); facade(...F.N, [11.5]);
-    const [fE] = F.E; for (const [a, b] of [[-7.9, -6.4], [6.4, 7.9]]) { wall(fE, a, b, 0, H); add("g", fE(a, H - .45, .04), fE(b, H - .45, .04)); } }
+  // façade côté piscine : 4 travées, la porte dans la deuxième ; le pavillon et les tours à droite
+  { const F = faces(EB); facade(...F.S, [-9.5, -4.5, .5, 5.5], -4.5); facade(...F.N, [-5.5, -.5, 4.5, 9.5]); facade(...F.W, [-3.2, 3.2]); }
+  { const F = faces(PV); facade(...F.E, [-4.2, 0, 4.2]); facade(...F.S, [13]); facade(...F.N, [-13]);
+    const [fW] = F.W; for (const [a, b] of [[-7.9, -6.4], [6.4, 7.9]]) { wall(fW, a, b, 0, H); add("g", fW(a, H - .45, .04), fW(b, H - .45, .04)); } }
   // toits à croupes : deux pans trapézoïdaux, deux croupes, hachures d'ardoise
   function hipRoof(b, top, along, half, bias) {
     const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
@@ -1457,13 +1457,13 @@ const Chateau = (() => {
     const g = [map(u - .55, yb + .35, d0 + .04), map(u + .55, yb + .35, d0 + .04), map(u + .55, yt - .15, d0 + .04), map(u - .55, yt - .15, d0 + .04)]; cur.sub.push({poly: g, fill: "glass"}); loop("t", ...g);
   }
   { const sl = y => (6.4 + R) * (1 - (y - H) / (EBtop - H));
-    for (const s of [1, -1]) dormer((u, y, d) => [u, y, s * d], sl, 3.5, 2.8);
+    for (const s of [1, -1]) for (const u of [-4.5, 5.5]) dormer((u2, y, d) => [u2, y, s * d], sl, u, 2.8);
     const pw = y => (5 + R) * (1 - (y - H) / (PVtop - H)), ps = y => (7.9 + R) - (y - H) * (7.9 + R - 2.6) / (PVtop - H);
-    dormer((u, y, d) => [-11.5 - d, y, u], pw, 0, 3.2);
-    for (const s of [1, -1]) dormer((u, y, d) => [u, y, s * d], ps, -11.5, 3.2); }
+    dormer((u, y, d) => [13 + d, y, u], pw, 0, 3.2);
+    for (const s of [1, -1]) dormer((u, y, d) => [u, y, s * d], ps, 13, 3.2); }
   // cheminées de brique
-  box(-9.4, -8.4, PVtop - 2.4, PVtop + 1.6, -1.6, -.6, "wall", 3.5); box(-9.4, -8.4, PVtop - 2.4, PVtop + 1.6, .6, 1.6, "wall", 3.5);
-  box(11.2, 12.2, EBtop - 2.2, EBtop + 1.4, -.5, .5, "wall", 3);
+  box(9.9, 10.9, PVtop - 2.4, PVtop + 1.6, -1.6, -.6, "wall", 3.5); box(9.9, 10.9, PVtop - 2.4, PVtop + 1.6, .6, 1.6, "wall", 3.5);
+  box(-10.7, -9.7, EBtop - 2.2, EBtop + 1.4, -.5, .5, "wall", 3);
 
   // ---------- deux tours octogonales à flèche, aux angles ouest du pavillon
   function tower(cx, cz) {
@@ -1486,15 +1486,15 @@ const Chateau = (() => {
     }
     grp(null, "none", 8); add("h", [cx, top + 1.1 + ap, cz], [cx, top + 3.3 + ap, cz]);
   }
-  tower(-17.6, 9.2); tower(-17.6, -9.2);
+  tower(19.1, 9.2); tower(19.1, -9.2);
 
   // ---------- mobilier blanc
   function legs(x0, x1, z0, z1, y) { grp(null, "none", -.3); for (const [x, z] of [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]) add("t", [x, 0, z], [x, y, z]); }
   function chair(x, z, back) { box(x - .55, x + .55, .4, .7, z - .55, z + .55, "wall"); const zb = z + back * .55; box(x - .55, x + .55, .7, 1.7, Math.min(zb, zb - back * .18), Math.max(zb, zb - back * .18), "wall", .1); }
-  legs(-1.5, 8.5, 15.4, 16.6, .95); box(-2, 9, .95, 1.08, 15.1, 16.9, "cloth");
-  for (const x of [-.8, 1.7, 4.2, 6.7]) { chair(x, 13.9, -1); chair(x, 18.1, 1); }
+  legs(-9.5, .5, 15.4, 16.6, .95); box(-10, 1, .95, 1.08, 15.1, 16.9, "cloth");
+  for (const x of [-8.8, -6.3, -3.8, -1.3]) { chair(x, 13.9, -1); chair(x, 18.1, 1); }
   // petit salon à gauche de la table : deux canapés face à face, deux fauteuils, table basse, guirlande
-  { const cx = -10.2, cz = 16;
+  { const cx = -18.2, cz = 16;
     grp(null, "none", 0, true); add("g", ...ring([cx, 0, cz], 3.6, 48), [cx + 3.6, 0, cz]); add("g", ...ring([cx, 0, cz], 3.3, 48), [cx + 3.3, 0, cz]);
     box(cx - .8, cx + .8, .35, .5, cz - .6, cz + .6, "wall"); legs(cx - .7, cx + .7, cz - .5, cz + .5, .35);
     for (const sd of [-1, 1]) { const x = cx + sd * 2.6; // canapés
@@ -1505,7 +1505,7 @@ const Chateau = (() => {
     for (const sd of [-1, 1]) { const z = cz + sd * 2.5; // fauteuils
       box(cx - .65, cx + .65, .25, .6, Math.min(z, z + sd * .8), Math.max(z, z + sd * .8), "wall", 0, "l");
       box(cx - .65, cx + .65, .25, 1.35, Math.min(z + sd * .8, z + sd * 1.05), Math.max(z + sd * .8, z + sd * 1.05), "wall", .1, "l"); }
-    grp(null, "none", -.2); const A = [-14.2, 0, 12.6], B = [-5.8, 0, 19.6];
+    grp(null, "none", -.2); const A = [-22.2, 0, 12.6], B = [-13.8, 0, 19.6];
     add("t", A, [A[0], 4.2, A[2]]); add("t", B, [B[0], 4.2, B[2]]);
     const gl = []; for (let i = 0; i <= 24; i++) { const t = i / 24; gl.push([A[0] + (B[0] - A[0]) * t, 4.1 - Math.sin(t * Math.PI) * 1.1, A[2] + (B[2] - A[2]) * t]); } add("w", ...gl);
     cur.bulbs = gl.filter((_, i) => i % 2 === 1); }
@@ -1521,7 +1521,7 @@ const Chateau = (() => {
 
   // ---------- arbres (dessinés à l'écran, plantés en 3D)
   const trees = [["round", 26, -16, 4.2], ["round", -27, -14, 4.8], ["round", 31, 10, 3.8], ["round", -22, -31, 4.4], ["round", 24, -31, 3.9], ["round", -31, 4, 3.6], ["round", 25, 28, 3.4], ["round", -14, 30, 3.6],
-    ["cone", -24, 17, 2.6], ["cone", -29, 22, 2.1], ["cone", 20, 22, 1.9], ["palm", -19.5, 13.5, 1]];
+    ["cone", -27, 24, 2.6], ["cone", -31, 19, 2.1], ["cone", 22, 22, 1.9], ["palm", 22, 13.5, 1]];
   for (const [kind, x, z, r] of trees) { grp(null, "none", 0); cur.tree = {kind, c: [x, 0, z], r}; }
 
   const LW = (() => { const v = [-.5, .78, .42], n = Math.hypot(...v); return v.map(x => x / n); })();
@@ -1563,7 +1563,7 @@ const Chateau = (() => {
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const pick = a => a[Math.floor(rnd() * a.length)];
   // obstacles au sol (x0, x1, z0, z1) : logis, tours, table, salon, piscine, table de cartes
-  const OBS = [[-7, 14, -7, 7], [-17, -6, -8.5, 8.5], [-20.9, -14.3, -12.5, 12.5], [-2.4, 9.4, 13, 19], [-14, -6.4, 12.2, 19.8], [-2, 7, 25.2, 42.8], [-28.8, -23.2, -6.8, -1.2]];
+  const OBS = [[-12.5, 8.5, -7, 7], [7.5, 18.5, -8.5, 8.5], [15.5, 22.7, -12.3, 12.3], [-10.4, 1.4, 13, 19], [-22, -14.4, 12.2, 19.8], [-2, 7, 25.2, 42.8], [-28.8, -23.2, -6.8, -1.2]];
   const inBox = (x, z, o, m = 0) => x > o[0] - m && x < o[1] + m && z > o[2] - m && z < o[3] + m;
   const free = (x, z) => Math.hypot(x, z - 4) < 37 && !OBS.some(o => inBox(x, z, o, .6));
   const hits = (a, b, o) => {
@@ -1588,14 +1588,14 @@ const Chateau = (() => {
     const out = []; for (let v = n - 1; v > 0; v = pr[v]) out.unshift(N[v].slice()); return out;
   };
   const spot = (c, r) => { for (let i = 0; i < 60; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * r, x = c[0] + Math.cos(a) * d, z = c[2] + Math.sin(a) * d; if (free(x, z)) return [x, 0, z]; } return [0, 0, 22]; };
-  const TABLE = [3.5, 0, 16], LOUNGE = [-10.2, 0, 16], CARDS = [-26, 0, -4];
+  const TABLE = [-4.5, 0, 16], LOUNGE = [-18.2, 0, 16], CARDS = [-26, 0, -4];
   const SEATS = [
-    ...[-.8, 1.7, 4.2, 6.7].flatMap(x => [{p: [x, 0, 13.9], k: "sit", look: TABLE}, {p: [x, 0, 18.1], k: "sit", look: TABLE}]),
-    ...[[-12.6, 15.2], [-12.6, 16.8], [-7.8, 15.2], [-7.8, 16.8], [-10.2, 13.3], [-10.2, 18.7]].map(([x, z]) => ({p: [x, -.35, z], k: "sit", look: LOUNGE})),
+    ...[-8.8, -6.3, -3.8, -1.3].flatMap(x => [{p: [x, 0, 13.9], k: "sit", look: TABLE}, {p: [x, 0, 18.1], k: "sit", look: TABLE}]),
+    ...[[-20.6, 15.2], [-20.6, 16.8], [-15.8, 15.2], [-15.8, 16.8], [-18.2, 13.3], [-18.2, 18.7]].map(([x, z]) => ({p: [x, -.35, z], k: "sit", look: LOUNGE})),
     ...[[-26, -6.2], [-26, -1.8], [-28.2, -4], [-23.8, -4]].map(([x, z]) => ({p: [x, 0, z], k: "cards", look: CARDS})),
     {p: [-4.2, .42, 32.3], k: "lie"}, {p: [9.2, .42, 33.3], k: "read"}
   ];
-  const HOT = [[0, 0, 22], [-8, 0, 24], [14, 0, 20], [20, 0, 6], [-22, 0, 8], [0, 0, -14], [18, 0, -10], [-22, 0, -18], [13, 0, 34], [-14, 0, 30]];
+  const HOT = [[0, 0, 22], [-8, 0, 24], [14, 0, 20], [27, 0, 4], [-22, 0, 8], [0, 0, -14], [18, 0, -10], [-22, 0, -18], [13, 0, 34], [-14, 0, 30]];
   const FIELD = [-9, 13, -34, -17], fieldPt = () => [FIELD[0] + rnd() * (FIELD[1] - FIELD[0]), 0, FIELD[2] + rnd() * (FIELD[3] - FIELD[2])];
   const ball = {ball: 1, cur: [2, 0, -25.5], v: [0, 0]};
   const agents = [];
@@ -1610,9 +1610,9 @@ const Chateau = (() => {
     foot: [1.7, m => agents.filter(a => a.q[0]?.type === "foot" || a.q[1]?.type === "foot").length >= 6 ? null : [{type: "go", to: fieldPt()}, {type: "foot", dur: 20 + rnd() * 30}]],
     swim: [1.4, m => { const z = 28 + rnd() * 12, z2 = 28 + rnd() * 12; return [{type: "go", to: [-2.4, 0, z]}, {type: "jump", from: [-2.4, 0, z], to: [.6, 0, z]},
       {type: "swim", to: [1 + rnd() * 4, 0, 27 + rnd() * 14]}, {type: "swim", to: [1 + rnd() * 4, 0, 27 + rnd() * 14]}, {type: "swim", to: [-.6, 0, z2]}, {type: "go", to: [-2.4, 0, z2], sp: 1}]; }],
-    inside: [.9, m => [{type: "go", to: [3.5, 0, 8.6]}, {type: "go", to: [3.5, 0, 6.1], sp: 1}, {type: "hide", dur: 5 + rnd() * 14}, {type: "go", to: [3.5 + (rnd() - .5) * 3, 0, 9.5], sp: 1.3}]],
-    guitar: [.5, m => agents.some(a => a.q.some(s => s.A === "guitar")) ? null : (to => [{type: "go", to}, {type: "act", A: "guitar", B: "guitar2", sp: 9, mode: "strum", dur: 20 + rnd() * 20, at: to}])(spot([-17, 0, 22], 5))],
-    petanque: [.8, m => { const to = spot([21, 0, 6], 3); return [{type: "go", to}, {type: "act", A: "throw", B: "throw2", sp: .5, dur: 10 + rnd() * 14, at: to, look: [21, 0, 10], stand: 1}]; }]
+    inside: [.9, m => [{type: "go", to: [-4.5, 0, 8.6]}, {type: "go", to: [-4.5, 0, 6.1], sp: 1}, {type: "hide", dur: 5 + rnd() * 14}, {type: "go", to: [-4.5 + (rnd() - .5) * 3, 0, 9.5], sp: 1.3}]],
+    guitar: [.5, m => agents.some(a => a.q.some(s => s.A === "guitar")) ? null : (to => [{type: "go", to}, {type: "act", A: "guitar", B: "guitar2", sp: 9, mode: "strum", dur: 20 + rnd() * 20, at: to}])(spot([-11, 0, 24], 4))],
+    petanque: [.8, m => { const to = spot([28, 0, 2], 3); return [{type: "go", to}, {type: "act", A: "throw", B: "throw2", sp: .5, dur: 10 + rnd() * 14, at: to, look: [28, 0, 6], stand: 1}]; }]
   };
   function choose(m) {
     const ks = Object.keys(PLANS).filter(k => k !== m.last);
