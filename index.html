@@ -1380,7 +1380,7 @@ const Chateau = (() => {
   }
   // grande porte à deux battants, grande ouverte sur l'intérieur éclairé
   function door(f, u) {
-    const w = 3, h = 4.5, op = [f(u - w / 2, 0, .05), f(u + w / 2, 0, .05), f(u + w / 2, h, .05)];
+    const w = 2.7, h = 3.5, op = [f(u - w / 2, 0, .05), f(u + w / 2, 0, .05), f(u + w / 2, h, .05)];
     for (let i = 1; i < 10; i++) { const a = i / 10 * Math.PI; op.push(f(u + Math.cos(a) * w / 2, h + Math.sin(a) * w * .34, .05)); }
     op.push(f(u - w / 2, h, .05));
     cur.sub.push({poly: op, fill: "inside"}); add("l", op[op.length - 1], op[0]); add("l", op[1], op[2]); add("h", ...op.slice(2));
@@ -1416,59 +1416,77 @@ const Chateau = (() => {
   { const st = []; for (let i = 0; i <= 14; i++) { const a = i / 14 * Math.PI; st.push([(px0 + px1) / 2 - Math.cos(a) * 2.4, 0, pz0 + Math.sin(a) * 1.8]); } add("w", ...st); }
   for (let i = 0; i < 3; i++) { const x = px0 + 1.6 + i * 1.9, w = []; for (let z = pz0 + 4 + i; z < pz1 - 2; z += .5) w.push([x + Math.sin(z * 1.1 + i) * .15, 0, z]); add("w", ...w); }
 
-  // ---------- corps de logis
-  const X0 = -14, X1 = 14, Z0 = -9, Z1 = 9, H = 10;
-  const longU = [-7.6, -2.4, 2.8, 8, 12];
-  const fS = face([0, 0, Z1], [1, 0, 0], [0, 0, 1]), fN = face([0, 0, Z0], [-1, 0, 0], [0, 0, -1]);
-  const fE = face([X1, 0, 0], [0, 0, -1], [1, 0, 0]), fW = face([X0, 0, 0], [0, 0, 1], [-1, 0, 0]);
-  for (const [f, a, b, side] of [[fS, X0, X1, "S"], [fN, -X1, -X0, "N"], [fE, -Z1, -Z0, "E"], [fW, Z0, Z1, "W"]]) {
+  // ---------- le château, d'après le plan du rez-de-chaussée et les photos :
+  // un logis de deux niveaux (3 travées), un pavillon ouest plus profond sous un haut toit en pavillon,
+  // deux tours octogonales à mâchicoulis et flèche aux angles ouest. Grande porte ouverte au sud, côté table.
+  const H = 9, SC = 4.7, lp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const EB = {x0: -6.5, x1: 13.5, z0: -6.4, z1: 6.4}, PV = {x0: -16.5, x1: -6.5, z0: -7.9, z1: 7.9};
+  const faces = b => ({S: [face([0, 0, b.z1], [1, 0, 0], [0, 0, 1]), b.x0, b.x1], N: [face([0, 0, b.z0], [-1, 0, 0], [0, 0, -1]), -b.x1, -b.x0], E: [face([b.x1, 0, 0], [0, 0, -1], [1, 0, 0]), -b.z1, -b.z0], W: [face([b.x0, 0, 0], [0, 0, 1], [-1, 0, 0]), b.z0, b.z1]});
+  function facade(f, a, b, bays, doorU) {
     wall(f, a, b, 0, H);
-    add("g", f(a, H - .45, .04), f(b, H - .45, .04));
-    const bays = side === "S" || side === "N" ? longU.map(x => side === "S" ? x : -x) : side === "E" ? [-5, 0, 5] : [-3.1, 0, 3.1];
-    let isDoor = false;
-    bays.forEach((u, i) => { if (side === "S" && i === 2) isDoor = u; else win(f, u, .45, 1.6, 3.5, true); win(f, u, 6.1, 1.6, 2.7); });
-    if (isDoor !== false) door(f, isDoor);
+    add("g", f(a, H - .45, .04), f(b, H - .45, .04)); add("g", f(a, SC, .04), f(b, SC, .04));
+    for (const u of [a + .55, b - .55]) add("g", f(u, 0, .04), f(u, H - .45, .04)); // chaînes d'angle, suggérées
+    for (const u of bays) { if (u === doorU) door(f, u); else win(f, u, .45, 1.45, 3.1, true); win(f, u, 5.4, 1.45, 2.6); }
   }
-  // toit à croupes
-  const E = [[X0 - R, H, Z0 - R], [X1 + R, H, Z0 - R], [X1 + R, H, Z1 + R], [X0 - R, H, Z1 + R]];
-  const RY = 20.5, RX = 7, r1 = [-RX, RY, 0], r2 = [RX, RY, 0], runX = X1 + R - RX, runZ = Z1 + R;
-  const slopeZ = y => runZ - (y - H) * runZ / (RY - H), slopeX = y => (X1 + R) - (y - H) * runX / (RY - H);
-  const lp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-  for (const q of [[E[3], E[2], r2, r1], [E[0], E[1], r2, r1], [E[1], E[2], r2], [E[0], E[3], r1]]) {
-    grp(q, "roof", 1.5); loop("h", ...q);
-    const n = q.length === 4 ? 15 : 6;
-    for (let i = 1; i < n; i++) { const s0 = i / n, a = lp(q[0], q[1], s0), top = q.length === 4 ? lp(q[3], q[2], Math.min(1, Math.max(0, (s0 - .25) / .5))) : q[2]; add("r", a, lp(a, top, .18 + .22 * ((i * 7) % 5) / 4)); }
-  }
-  function dormer(map, slope, u) {
-    const w = 1.2, d0 = slope(H + .2) - .15, yb = H + .2, yt = H + 2.5, yp = H + 3.5;
-    for (const s of [-1, 1]) { const q = [map(u + s * w, yb, d0), map(u + s * w, yt, d0), map(u + s * w, yt, slope(yt))]; grp(q, "wall", 2.8); loop("t", ...q); }
-    for (const s of [-1, 1]) { const q = [map(u + s * w, yt, d0), map(u, yp, d0), map(u, yp, slope(yp)), map(u + s * w, yt, slope(yt))]; grp(q, "roof", 3.1); loop("h", ...q); }
-    const fr = [map(u - w, yb, d0), map(u + w, yb, d0), map(u + w, yt, d0), map(u, yp, d0), map(u - w, yt, d0)];
-    grp(fr, "wall", 3.4); loop("t", ...fr);
-    const g = [map(u - .6, yb + .35, d0 + .04), map(u + .6, yb + .35, d0 + .04), map(u + .6, yt - .15, d0 + .04), map(u - .6, yt - .15, d0 + .04)]; cur.sub.push({poly: g, fill: "glass"}); loop("t", ...g);
-  }
-  for (const s of [1, -1]) for (const u of [-2.4, 8]) dormer((u, y, d) => [u, y, s * d], slopeZ, u);
-  dormer((u, y, d) => [-d, y, u], slopeX, 0);
-  box(-7.2, -5.9, RY - .6, RY + 2.4, -.55, .55, "wall", 3);
-  box(5.9, 7.2, RY - .6, RY + 2.4, -.55, .55, "wall", 3);
-  box(1, 2.2, 14.6, 18, 3.4, 4.4, "wall", 3);
-
-  // ---------- deux tours carrées à flèche évasée
-  function tower(cx, cz) {
-    const a = 3, top = 15.2, b = a + .45, yc = top + 1, c = b - .05, ap = 13, kick = 1.1, ck = c - .5;
-    const sides = {S: face([cx, 0, cz + a], [1, 0, 0], [0, 0, 1]), N: face([cx, 0, cz - a], [-1, 0, 0], [0, 0, -1]), E: face([cx + a, 0, cz], [0, 0, -1], [1, 0, 0]), W: face([cx - a, 0, cz], [0, 0, 1], [-1, 0, 0])};
-    const out = cz > 0 ? ["S", "W"] : ["N", "W"];
-    for (const k in sides) {
-      const f = sides[k];
-      wall(f, -a, a, 0, top, .4);
-      if (out.includes(k)) { win(f, 0, .6, 1.3, 3.2, true); win(f, 0, 6.2, 1.3, 2.6); win(f, 0, 11, .5, 1.8); }
-      const band = [f(-b, top, b - a), f(b, top, b - a), f(b, yc, b - a), f(-b, yc, b - a)]; grp(band, "wall", .9); loop("t", ...band);
-      const kq = [f(-c, yc, c - a), f(c, yc, c - a), f(ck, yc + kick, ck - a), f(-ck, yc + kick, ck - a)]; grp(kq, "roof", 1.1); loop("h", ...kq);
-      const tri = [f(-ck, yc + kick, ck - a), f(ck, yc + kick, ck - a), f(0, yc + ap, -a)]; grp(tri, "roof", 1.2); loop("h", ...tri);
+  { const F = faces(EB); facade(...F.S, [-3.2, 3.5, 10.2], 3.5); facade(...F.N, [-10.2, -3.5, 3.2]); facade(...F.E, [-3.2, 3.2]); }
+  { const F = faces(PV); facade(...F.W, [-4.2, 0, 4.2]); facade(...F.S, [-11.5]); facade(...F.N, [11.5]);
+    const [fE] = F.E; for (const [a, b] of [[-7.9, -6.4], [6.4, 7.9]]) { wall(fE, a, b, 0, H); add("g", fE(a, H - .45, .04), fE(b, H - .45, .04)); } }
+  // toits à croupes : deux pans trapézoïdaux, deux croupes, hachures d'ardoise
+  function hipRoof(b, top, along, half, bias) {
+    const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
+    const E = [[b.x0 - R, H, b.z0 - R], [b.x1 + R, H, b.z0 - R], [b.x1 + R, H, b.z1 + R], [b.x0 - R, H, b.z1 + R]];
+    const r1 = along === "x" ? [cx - half, top, cz] : [cx, top, cz - half], r2 = along === "x" ? [cx + half, top, cz] : [cx, top, cz + half];
+    const Q = along === "x" ? [[E[3], E[2], r2, r1], [E[0], E[1], r2, r1], [E[1], E[2], r2], [E[0], E[3], r1]] : [[E[0], E[3], r2, r1], [E[1], E[2], r2, r1], [E[2], E[3], r2], [E[0], E[1], r1]];
+    for (const q of Q) {
+      grp(q, "roof", bias); loop("h", ...q);
+      const n = q.length === 4 ? 14 : 6;
+      for (let i = 1; i < n; i++) { const s0 = i / n, a = lp(q[0], q[1], s0), tp = q.length === 4 ? lp(q[3], q[2], Math.min(1, Math.max(0, (s0 - .25) / .5))) : q[2]; add("r", a, lp(a, tp, .18 + .22 * ((i * 7) % 5) / 4)); }
     }
-    grp(null, "none", 8); add("h", [cx, yc + ap, cz], [cx, yc + ap + 2.2, cz]);
+    grp(null, "none", bias + 2); for (const r of [r1, r2]) add("h", r, [r[0], r[1] + 1.3, r[2]]); // épis de faîtage
   }
-  tower(-14.4, 9.4); tower(-14.4, -9.4);
+  const EBtop = H + 4.4, PVtop = H + 5.9;
+  hipRoof(EB, EBtop, "x", 3.6, 1.5);
+  hipRoof(PV, PVtop, "z", 2.6, 1.9);
+  // lucarnes : map(u, y, d) place un point, slope(y) = distance du pan au centre à la hauteur y
+  function dormer(map, slope, u, bias) {
+    const w = 1.1, d0 = slope(H + .2) - .15, yb = H + .2, yt = H + 2.3, yp = H + 3.2;
+    for (const s of [-1, 1]) { const q = [map(u + s * w, yb, d0), map(u + s * w, yt, d0), map(u + s * w, yt, slope(yt))]; grp(q, "wall", bias); loop("t", ...q); }
+    for (const s of [-1, 1]) { const q = [map(u + s * w, yt, d0), map(u, yp, d0), map(u, yp, slope(yp)), map(u + s * w, yt, slope(yt))]; grp(q, "roof", bias + .3); loop("h", ...q); }
+    const fr = [map(u - w, yb, d0), map(u + w, yb, d0), map(u + w, yt, d0), map(u, yp, d0), map(u - w, yt, d0)];
+    grp(fr, "wall", bias + .6); loop("t", ...fr);
+    const g = [map(u - .55, yb + .35, d0 + .04), map(u + .55, yb + .35, d0 + .04), map(u + .55, yt - .15, d0 + .04), map(u - .55, yt - .15, d0 + .04)]; cur.sub.push({poly: g, fill: "glass"}); loop("t", ...g);
+  }
+  { const sl = y => (6.4 + R) * (1 - (y - H) / (EBtop - H));
+    for (const s of [1, -1]) dormer((u, y, d) => [u, y, s * d], sl, 3.5, 2.8);
+    const pw = y => (5 + R) * (1 - (y - H) / (PVtop - H)), ps = y => (7.9 + R) - (y - H) * (7.9 + R - 2.6) / (PVtop - H);
+    dormer((u, y, d) => [-11.5 - d, y, u], pw, 0, 3.2);
+    for (const s of [1, -1]) dormer((u, y, d) => [u, y, s * d], ps, -11.5, 3.2); }
+  // cheminées de brique
+  box(-9.4, -8.4, PVtop - 2.4, PVtop + 1.6, -1.6, -.6, "wall", 3.5); box(-9.4, -8.4, PVtop - 2.4, PVtop + 1.6, .6, 1.6, "wall", 3.5);
+  box(11.2, 12.2, EBtop - 2.2, EBtop + 1.4, -.5, .5, "wall", 3);
+
+  // ---------- deux tours octogonales à flèche, aux angles ouest du pavillon
+  function tower(cx, cz) {
+    const r = 2.5, top = 13.4, n = 8, ap = 5.6, out = [cx - (PV.x0 + PV.x1) / 2, cz].map(v => v / Math.hypot(cx - (PV.x0 + PV.x1) / 2, cz));
+    const P = (i, rr, y) => { const a = (i + .5) / n * Math.PI * 2; return [cx + Math.cos(a) * rr, y, cz + Math.sin(a) * rr]; };
+    for (let i = 0; i < n; i++) {
+      const a = P(i, r, 0), b = P(i + 1, r, 0), mid = lp(a, b, .5), nn = [mid[0] - cx, 0, mid[2] - cz].map(v => v / Math.hypot(mid[0] - cx, mid[2] - cz));
+      const sw = Math.hypot(b[0] - a[0], b[2] - a[2]), f = face(mid, [(b[0] - a[0]) / sw, 0, (b[2] - a[2]) / sw], nn);
+      wall(f, -sw / 2, sw / 2, 0, top, .4);
+      add("g", f(-sw / 2, SC, .04), f(sw / 2, SC, .04)); add("g", f(-sw / 2, 9.3, .04), f(sw / 2, 9.3, .04));
+      if (nn[0] * out[0] + nn[2] * out[1] > .35) { win(f, 0, .6, .9, 2.8, true); win(f, 0, 5.5, .9, 2.4); win(f, 0, 10.3, .7, 1.8); }
+      // mâchicoulis : couronne en encorbellement
+      const b0 = P(i, r + .45, top), b1 = P(i + 1, r + .45, top), band = [b0, b1, P(i + 1, r + .45, top + 1.1), P(i, r + .45, top + 1.1)];
+      grp(band, "wall", .9); loop("t", ...band);
+      for (let k = 1; k < 3; k++) { const q = lp(b0, b1, k / 3); add("g", q, [q[0], top - .35, q[2]]); }
+      // flèche évasée
+      const k0 = P(i, r + .5, top + 1.1), k1 = P(i + 1, r + .5, top + 1.1), k2 = P(i + 1, r + .05, top + 2), k3 = P(i, r + .05, top + 2);
+      grp([k0, k1, k2, k3], "roof", 1.1); loop("h", k0, k1, k2, k3);
+      const tri = [k3, k2, [cx, top + 1.1 + ap, cz]]; grp(tri, "roof", 1.2); loop("h", ...tri);
+    }
+    grp(null, "none", 8); add("h", [cx, top + 1.1 + ap, cz], [cx, top + 3.3 + ap, cz]);
+  }
+  tower(-17.6, 9.2); tower(-17.6, -9.2);
 
   // ---------- mobilier blanc
   function legs(x0, x1, z0, z1, y) { grp(null, "none", -.3); for (const [x, z] of [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]) add("t", [x, 0, z], [x, y, z]); }
@@ -1545,7 +1563,7 @@ const Chateau = (() => {
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const pick = a => a[Math.floor(rnd() * a.length)];
   // obstacles au sol (x0, x1, z0, z1) : logis, tours, table, salon, piscine, table de cartes
-  const OBS = [[-14.6, 14.6, -9.6, 9.6], [-18, -10.8, -13, 13], [-2.4, 9.4, 13, 19], [-14, -6.4, 12.2, 19.8], [-2, 7, 25.2, 42.8], [-28.8, -23.2, -6.8, -1.2]];
+  const OBS = [[-7, 14, -7, 7], [-17, -6, -8.5, 8.5], [-20.9, -14.3, -12.5, 12.5], [-2.4, 9.4, 13, 19], [-14, -6.4, 12.2, 19.8], [-2, 7, 25.2, 42.8], [-28.8, -23.2, -6.8, -1.2]];
   const inBox = (x, z, o, m = 0) => x > o[0] - m && x < o[1] + m && z > o[2] - m && z < o[3] + m;
   const free = (x, z) => Math.hypot(x, z - 4) < 37 && !OBS.some(o => inBox(x, z, o, .6));
   const hits = (a, b, o) => {
@@ -1592,7 +1610,7 @@ const Chateau = (() => {
     foot: [1.7, m => agents.filter(a => a.q[0]?.type === "foot" || a.q[1]?.type === "foot").length >= 6 ? null : [{type: "go", to: fieldPt()}, {type: "foot", dur: 20 + rnd() * 30}]],
     swim: [1.4, m => { const z = 28 + rnd() * 12, z2 = 28 + rnd() * 12; return [{type: "go", to: [-2.4, 0, z]}, {type: "jump", from: [-2.4, 0, z], to: [.6, 0, z]},
       {type: "swim", to: [1 + rnd() * 4, 0, 27 + rnd() * 14]}, {type: "swim", to: [1 + rnd() * 4, 0, 27 + rnd() * 14]}, {type: "swim", to: [-.6, 0, z2]}, {type: "go", to: [-2.4, 0, z2], sp: 1}]; }],
-    inside: [.9, m => [{type: "go", to: [2.8, 0, 11]}, {type: "go", to: [2.8, 0, 9.2], sp: 1}, {type: "hide", dur: 5 + rnd() * 14}, {type: "go", to: [2.8 + (rnd() - .5) * 3, 0, 11.5], sp: 1.3}]],
+    inside: [.9, m => [{type: "go", to: [3.5, 0, 8.6]}, {type: "go", to: [3.5, 0, 6.1], sp: 1}, {type: "hide", dur: 5 + rnd() * 14}, {type: "go", to: [3.5 + (rnd() - .5) * 3, 0, 9.5], sp: 1.3}]],
     guitar: [.5, m => agents.some(a => a.q.some(s => s.A === "guitar")) ? null : (to => [{type: "go", to}, {type: "act", A: "guitar", B: "guitar2", sp: 9, mode: "strum", dur: 20 + rnd() * 20, at: to}])(spot([-17, 0, 22], 5))],
     petanque: [.8, m => { const to = spot([21, 0, 6], 3); return [{type: "go", to}, {type: "act", A: "throw", B: "throw2", sp: .5, dur: 10 + rnd() * 14, at: to, look: [21, 0, 10], stand: 1}]; }]
   };
