@@ -529,10 +529,11 @@ const CONFIG = {
   arrival: "2027-09-09T20:00:00+02:00"   // arrivée au château (heure de Paris)
 };
 // Souvenirs qui défilent en bas de l'accueil (dossier souvenirs/). Légendes à venir : remplir caption.
+const CAPTIONS = ["Jeu des problèmes", "Boys in Bergerac", "Girlz in Bergerac", "Bitches only"];
 const MEMORIES = Array.from({length: 16}, (_, i) => ({
   photo: `souvenirs/${String(i + 1).padStart(2, "0")}.jpg`,
   ratio: i < 2 ? "4/3" : "3/4",
-  caption: ""
+  caption: CAPTIONS[i] || ""
 }));
 // Portraits (dossier photos/).
 const PHOTOS = {
