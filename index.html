@@ -153,6 +153,9 @@ section.page.on{display:block}
 .vrow.mine{border-color:var(--blue);box-shadow:inset 3px 0 0 var(--blue)}
 .vrow h3{font-size:19px}
 .vrow .desc{font-size:14.5px;color:var(--mute);margin-top:2px}
+.vfaces{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0;padding-left:4px;margin:4px 0 -2px}
+.vf{width:26px;height:26px;border-radius:50%;overflow:hidden;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);margin-left:-5px;background:var(--bg);display:grid;place-items:center}
+.vf img{width:100%;height:100%;object-fit:cover}.vf svg{width:80%;stroke:var(--mute);fill:none}
 .bar{grid-column:1/-1;display:flex;align-items:center;gap:12px}
 .bar .tr{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .bar .tr span{display:block;height:100%;background:var(--blue);transition:width .5s}
@@ -424,7 +427,6 @@ body.gated{overflow:hidden}
     <div class="two">
       <div>
         <div class="vlist" id="acts"></div>
-        <p class="note" style="margin-top:12px">Les huit premières idées sont des exemples, à remplacer.</p>
       </div>
       <aside class="side">
         <h3>Le podium</h3>
@@ -855,6 +857,7 @@ function render() {
     return `<div class="vrow${mine ? " mine" : ""}">
       <div><h3>${esc(a.title)}</h3><p class="desc">${esc(a.desc || "")}${a.by ? ` · proposé par ${esc(a.by)}` : ""}</p></div>
       <button class="btn vbtn" type="button" data-vote="act" data-item="${esc(a.id)}" aria-pressed="${mine}">${mine ? "Voté" : "Voter"}</button>
+      ${vs.length ? `<div class="vfaces">${vs.map(v => `<span class="vf" title="${esc(v.name)}">${face(personOf(v.name))}</span>`).join("")}</div>` : ""}
       <div class="bar"><div class="tr"><span style="width:${vs.length / max * 100}%"></span></div><span class="mono">${vs.length}</span><span class="who">${esc(vs.map(v => v.name).join(", "))}</span></div>
     </div>`;
   }).join("");
