@@ -11,6 +11,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#111318);--card:light-dark(#fff,#191C23);--ink:light-dark(#1A1C22,#ECEAE3);--mute:light-dark(#5A5D68,#9EA1AC);--line:light-dark(#D6D5CF,#2C303A);--grid:light-dark(rgba(26,28,34,.05),rgba(236,234,227,.045));--blue:light-dark(#2F4BFF,#7B8FFF);--on-blue:#fff;--grey:light-dark(#9A9CA6,#5E626E)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-padding-top:90px}
 body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px;color:var(--ink);font:16px/1.55 'Geist',system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
@@ -164,6 +165,102 @@ dialog::backdrop{background:rgba(17,19,24,.45)}
 .toast.on{transform:translateX(-50%)}
 .mode{font-size:12.5px;color:var(--mute);text-align:center;padding:18px 0 28px;border-top:1px solid var(--line)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-block:22px;border-top:1px solid var(--ink)}
+/* identification */
+body.gated{overflow:hidden}
+.gate{position:fixed;inset:0;z-index:60;overflow-y:auto;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px}
+.gate-in{padding-top:18px;padding-bottom:64px}
+.gate-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding-bottom:14px;border-bottom:1px solid var(--ink)}
+.gate-h{font-size:clamp(48px,9vw,112px);line-height:.9;letter-spacing:-.055em;margin:36px 0 12px}
+.gate-h i{font-family:'Instrument Serif',serif;font-weight:400;color:var(--blue);letter-spacing:-.02em}
+.portraits{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,29%),1fr));gap:22px 14px;margin-top:30px}
+.portrait{border:0;background:none;padding:0;display:grid;gap:10px;text-align:center;animation:pop .5s both;animation-delay:var(--d)}
+.pf{aspect-ratio:4/5;border:1px solid var(--ink);border-radius:14px;background:var(--card);overflow:hidden;display:grid;place-items:center;transition:transform .25s,box-shadow .25s}
+.portrait:hover .pf,.portrait:focus-visible .pf{transform:translate(-3px,-3px) rotate(-1.2deg);box-shadow:6px 6px 0 var(--blue);border-color:var(--blue)}
+.pf img,.av img{width:100%;height:100%;object-fit:cover}
+.portrait .pf img{filter:grayscale(1);transition:filter .3s}
+.portrait:hover .pf img{filter:none}
+.pf svg,.av svg{width:62%;height:auto;stroke:var(--grey);fill:none;stroke-width:1.2}
+.pn{font-family:'Instrument Serif',serif;font-size:25px;line-height:1}
+@keyframes pop{from{opacity:0;transform:translateY(14px)}}
+.gstep2{max-width:440px;margin:34px auto 0;text-align:center;display:grid;gap:14px;justify-items:center}
+.gface{width:150px;aspect-ratio:4/5;border:1px solid var(--ink);border-radius:14px;overflow:hidden;display:grid;place-items:center;background:var(--card);box-shadow:6px 6px 0 var(--blue);transform:rotate(-2deg)}
+.gface img{width:100%;height:100%;object-fit:cover}.gface svg{width:62%;stroke:var(--grey);fill:none;stroke-width:1.2}
+.gname{font-family:'Instrument Serif',serif;font-size:50px;line-height:1}
+.code{position:relative;display:flex;gap:12px;margin-top:4px}
+.code span{width:60px;height:72px;border:1px solid var(--ink);border-radius:14px;background:var(--card);display:grid;place-items:center;transition:border-color .2s,box-shadow .2s}
+.code span.on{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent)}
+.code span.full::after{content:"";width:14px;height:14px;border-radius:50%;background:var(--ink)}
+.code input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer;border:0}
+.code.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-9px)}50%{transform:translateX(9px)}75%{transform:translateX(-4px)}}
+.gate.busy .code{opacity:.45}
+.linkbtn{border:0;background:none;color:var(--mute);text-decoration:underline;text-underline-offset:3px;padding:10px;min-height:44px}
+.err{color:#D23B2E;font-size:14.5px}
+/* chambres */
+.rsteps{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.rsteps span{border:1px solid var(--ink);border-radius:999px;padding:8px 14px;font-size:14px}
+.rsteps span.done{background:var(--ink);color:var(--bg)}
+.rsteps span.on{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.duo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px 40px;align-items:center;background:var(--card);border:1px solid var(--ink);border-radius:24px;padding:clamp(18px,3vw,32px);box-shadow:8px 8px 0 var(--ink)}
+@media(max-width:680px){.duo{grid-template-columns:minmax(0,1fr)}}
+.pairv{display:flex;align-items:center}
+.av{width:116px;aspect-ratio:4/5;border:1px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--bg);display:grid;place-items:center;flex:none}
+.av.empty{border-style:dashed;border-color:var(--grey);color:var(--grey);font:40px 'Instrument Serif',serif}
+.lnk{width:58px;border-top:1px dashed var(--grey);position:relative;flex:none}
+.lnk.ok{border-top:2px solid var(--blue)}
+.lnk b{position:absolute;left:50%;top:-17px;transform:translateX(-50%);background:var(--card);font:400 28px/1 'Instrument Serif',serif;color:var(--blue);padding:0 5px}
+.duo h3{font-size:clamp(28px,4vw,42px)}
+.duo .serif{font-weight:400}
+.duo p{margin-top:8px;max-width:560px}
+.acts2{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.fans{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:14px}
+.fans .btn{min-height:38px;padding:0 14px;font-size:14px}
+.sec{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 14px;margin:46px 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.mates{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(138px,44%),1fr));gap:14px}
+.mate{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:8px 8px 10px;display:grid;gap:8px;text-align:left;transition:transform .2s,box-shadow .2s,border-color .2s}
+.mate:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink);border-color:var(--ink)}
+.mate .av{width:100%;border-radius:10px;border-color:var(--line)}
+.mate .nm{display:grid;gap:2px;font-weight:500;padding:0 2px}
+.mate .bd{font:11.5px 'Geist Mono',monospace;color:var(--mute)}
+.mate[aria-pressed=true]{border-color:var(--blue);box-shadow:4px 4px 0 var(--blue)}
+.mate[aria-pressed=true] .bd,.mate.fan .bd{color:var(--blue)}
+.mate.fan{border-color:color-mix(in srgb,var(--blue) 55%,var(--line))}
+.mate:disabled{opacity:.42;cursor:not-allowed}
+.pairs{display:flex;flex-wrap:wrap;gap:10px}
+.pairs span{border:1px solid var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;background:var(--card)}
+.pairs b{color:var(--blue);font-weight:500}
+.carnet{margin-top:60px;background:var(--card);border:1px solid var(--ink);border-radius:26px;padding:clamp(20px,4vw,44px) clamp(20px,4vw,44px) clamp(24px,4vw,48px) clamp(34px,5vw,60px);position:relative}
+.carnet::before{content:"";position:absolute;left:clamp(14px,2vw,24px);top:26px;bottom:26px;border-left:2px dotted var(--grey)}
+.carnet-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 30px;padding-bottom:18px;border-bottom:1px solid var(--ink)}
+.carnet-h h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(40px,6vw,64px);letter-spacing:-.02em}
+.carnet-h p{max-width:440px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:34px 26px;margin-top:30px}
+.room{display:grid;gap:10px;align-content:start;scroll-margin-top:110px}
+.rpic{background:var(--bg);border:1px solid var(--ink);padding:9px 9px 34px;box-shadow:4px 4px 0 var(--ink);position:relative;transition:transform .3s}
+.room:nth-child(odd) .rpic{transform:rotate(-1.3deg)}.room:nth-child(even) .rpic{transform:rotate(1.1deg)}
+.room:hover .rpic{transform:rotate(0) translateY(-3px)}
+.rpic div{aspect-ratio:4/3;border:1px dashed var(--grey);display:grid;place-items:center;overflow:hidden;background:var(--card)}
+.rpic img{width:100%;height:100%;object-fit:cover}
+.rpic svg{width:52%;stroke:var(--blue);fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.rpic small{position:absolute;left:12px;bottom:9px;font:13px 'Geist Mono',monospace;color:var(--mute)}
+.rnum{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-top:8px}
+.rnum b{font:400 42px/1 'Instrument Serif',serif;color:var(--blue)}
+.room h3{font:400 27px/1.05 'Instrument Serif',serif;letter-spacing:0}
+.room p{font-size:14.5px}
+.stamp{justify-self:start;border:1.5px solid var(--blue);color:var(--blue);border-radius:8px;padding:5px 10px;font:12px 'Geist Mono',monospace;text-transform:uppercase;letter-spacing:.04em;transform:rotate(-2deg);margin-top:4px}
+.room.mine .rpic{box-shadow:7px 7px 0 var(--blue);border-color:var(--blue)}
+.room.mine .stamp{background:var(--blue);color:var(--on-blue)}
+.room.flash .rpic{animation:flash 1.6s}
+@keyframes flash{30%{box-shadow:0 0 0 10px color-mix(in srgb,var(--blue) 30%,transparent)}}
+.free{font:12px 'Geist Mono',monospace;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-top:4px}
+#dlgWheel{width:min(520px,calc(100% - 24px));text-align:center}
+.wbox{position:relative;width:min(370px,100%);aspect-ratio:1;margin:20px auto 10px}
+.wbox canvas{width:100%;height:100%;display:block}
+.wptr{position:absolute;left:50%;top:-8px;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:28px solid var(--blue);transform:translateX(-50%);transform-origin:50% 0;transition:transform .14s;filter:drop-shadow(0 2px 0 var(--card))}
+.wptr.kick{transform:translateX(-50%) rotate(-20deg);transition:none}
+.wres{display:grid;gap:4px;justify-items:center;min-height:0}
+.wres h3{font:400 52px/1 'Instrument Serif',serif;color:var(--blue);animation:pop .6s both}
+.wres p{animation:pop .6s .15s both}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -176,6 +273,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
       <a href="#la-bande">La bande</a>
       <a href="#activites">Activités</a>
       <a href="#le-film">Le film</a>
+      <a href="#chambres">Chambres</a>
     </nav>
     <button class="me" id="meBtn" type="button">Tu es : <b id="meName">choisir</b></button>
   </div>
@@ -222,6 +320,11 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
         <div class="top"><h3>Activités</h3><span class="mono mute">Votes ouverts</span></div>
         <big id="tVotes">0</big>
         <p class="mute" id="tVotesTxt">votes pour l'instant. En tête : …</p>
+      </a>
+      <a class="tile" href="#chambres">
+        <div class="top"><h3>Les chambres</h3><span class="mono mute">Tirage au sort</span></div>
+        <big id="tRooms">0</big>
+        <p class="mute" id="tRoomsTxt">chambres tirées au sort.</p>
       </a>
       <a class="tile dark" href="#le-film">
         <div class="top"><h3>Le film</h3><span class="mono mute">Casting</span></div>
@@ -285,34 +388,72 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
     <div class="casting" id="casting"></div>
   </div>
 </section>
+
+<!-- CHAMBRES -->
+<section class="page" id="p-chambres">
+  <div class="wrap">
+    <div class="head">
+      <h2>Les chambres</h2>
+      <p>Choisis avec qui tu veux dormir. Quand le choix est réciproque, le binôme est confirmé et vous lancez la roue. Un seul tirage par binôme, sans revanche.</p>
+    </div>
+    <div class="rsteps" id="rSteps"><span>1 · Je choisis</span><span>2 · Choix réciproque</span><span>3 · Tirage de la chambre</span></div>
+    <div class="duo" id="duo"></div>
+    <div class="sec"><h3>Avec qui veux-tu dormir ?</h3><span class="note">Clique sur une photo. Tu peux changer d'avis tant que la roue n'a pas tourné.</span></div>
+    <div class="mates" id="mates"></div>
+    <div class="sec"><h3>Les binômes</h3><span class="note" id="pairsNote"></span></div>
+    <div class="pairs" id="pairs"></div>
+    <div class="carnet" id="carnet">
+      <div class="carnet-h"><h2>Le carnet des chambres</h2><p class="mute">Toutes les chambres du château, à découvrir avant le tirage. La roue décide, le carnet garde la trace.</p></div>
+      <div class="rooms" id="rooms"></div>
+      <p class="note" style="margin-top:22px">Noms, descriptions et photos d'exemple, en attendant les vrais.</p>
+    </div>
+  </div>
+</section>
 </main>
 
 <p class="mode wrap" id="mode"></p>
 <footer><div class="wrap mono mute"><span>Colo covid</span><span>Près de Bergerac · 9 → 12.09.2027</span></div></footer>
 
 <dialog id="dlgMe" aria-labelledby="dlgMeT">
-  <div class="dlg-top"><h3 id="dlgMeT">Qui es-tu ?</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
-  <div id="stepName">
-    <p class="mute" style="margin-top:6px">Choisis ton prénom : tes votes et tes castings seront signés avec.</p>
-    <div class="names" id="names"></div>
+  <div class="dlg-top"><h3 id="dlgMeT">Ton espace</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
+  <p style="margin-top:10px" id="meTxt"></p>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px">
+    <a class="btn pri" href="#chambres" data-closehref>Ma chambre</a>
+    <button class="btn ghost" type="button" id="logoutBtn">Ce n'est pas moi</button>
   </div>
-  <form id="stepPin" hidden>
-    <p style="margin:14px 0 4px;font-size:18px" id="pinTitle"></p>
-    <p class="mute" id="pinHelp" style="font-size:14px"></p>
-    <label class="note" for="pin" style="display:block;margin-top:14px">Code à 4 chiffres</label>
-    <input type="password" id="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required style="width:100%;min-height:52px;border:1px solid var(--ink);border-radius:12px;background:var(--bg);padding:10px 14px;font-size:24px;letter-spacing:.5em">
-    <p id="pinErr" style="color:#D23B2E;font-size:14px;margin-top:8px" hidden></p>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px">
-      <button class="btn pri" type="submit" id="pinOk">Valider</button>
-      <button class="btn ghost" type="button" id="pinBack">Changer de prénom</button>
-    </div>
-  </form>
+</dialog>
+<dialog id="dlgWheel" aria-labelledby="wT">
+  <div class="dlg-top"><h3 id="wT">La roue des chambres</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
+  <p class="mute" id="wSub" style="margin-top:8px"></p>
+  <div class="wbox"><canvas id="wheel" aria-hidden="true"></canvas><span class="wptr" id="wPtr"></span></div>
+  <div class="wres" id="wRes" aria-live="polite"></div>
+  <button class="btn pri" id="wGo" type="button">Lancer la roue</button>
 </dialog>
 <dialog id="dlgP" aria-labelledby="dlgPT">
   <div class="dlg-top"><h3 id="dlgPT"></h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
   <div class="pdet" id="pdet"></div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
+
+<div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gH">
+  <div class="wrap gate-in">
+    <div class="gate-top"><span class="brand">Colo <i>covid</i></span><span class="mono mute">Près de Bergerac · 9 → 12.09.2027</span></div>
+    <div id="gStep1">
+      <h1 class="gate-h" id="gH">Qui es-<i>tu</i> ?</h1>
+      <p class="mute" style="font-size:18px">Clique sur ta photo pour entrer.</p>
+      <div class="portraits" id="portraits"></div>
+    </div>
+    <form class="gstep2" id="gStep2" hidden autocomplete="off">
+      <div class="gface" id="gFace"></div>
+      <div class="gname" id="gName"></div>
+      <p style="font-size:19px;margin-top:6px" id="gTitle"></p>
+      <p class="mute" id="gHelp" style="font-size:14.5px"></p>
+      <div class="code" id="gCode"><span></span><span></span><span></span><span></span><input id="gPin" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Code à 4 chiffres"></div>
+      <p class="err" id="gErr" hidden></p>
+      <button class="linkbtn" type="button" id="gBack">Ce n'est pas moi</button>
+    </form>
+  </div>
+</div>
 
 <script>
 /* ===== À MODIFIER : contenu du site ===== */
@@ -368,6 +509,19 @@ const SCENARIOS = [
     {id:"prod", name:"Le producteur", desc:"Pense déjà au prochain week-end.", lines:["On garde le château pour 2037, je pose une option dès ce soir.","Le budget ? Il est dans le pastis."]}
    ]}
 ];
+// Le carnet des chambres. Les numéros doivent être ceux de la table "rooms" de la base (1 à 10 par défaut).
+const ROOMS = [
+  {num: 1, name: "La tour nord", desc: "Tout en haut de l'escalier en colimaçon, vue sur le parc et les cèdres.", beds: "Lit double", photo: ""},
+  {num: 2, name: "La tour sud", desc: "La jumelle de la tour nord, avec le soleil du soir sur la piscine.", beds: "Lit double", photo: ""},
+  {num: 3, name: "La chambre bleue", desc: "Papier peint d'époque, parquet qui craque, cheminée en marbre.", beds: "Lit double", photo: ""},
+  {num: 4, name: "Les combles", desc: "Sous la charpente, poutres apparentes et lucarne sur les toits.", beds: "Deux lits simples", photo: ""},
+  {num: 5, name: "La chambre du cèdre", desc: "Les fenêtres donnent directement sur le grand cèdre.", beds: "Lit double", photo: ""},
+  {num: 6, name: "La bibliothèque", desc: "Des étagères pleines de vieux livres, idéal pour les insomniaques.", beds: "Deux lits simples", photo: ""},
+  {num: 7, name: "La chambre piscine", desc: "Au rez-de-chaussée, à dix pas du plongeoir.", beds: "Lit double", photo: ""},
+  {num: 8, name: "Le grand salon", desc: "La plus vaste, avec un canapé pour les siestes de l'après-midi.", beds: "Lit double", photo: ""},
+  {num: 9, name: "La chambre d'angle", desc: "Deux fenêtres, deux vues, le lever et le coucher du soleil.", beds: "Deux lits simples", photo: ""},
+  {num: 10, name: "La petite verte", desc: "Petite mais douillette, au calme au bout du couloir.", beds: "Deux lits simples", photo: ""}
+];
 /* ===== fin du contenu ===== */
 
 {
@@ -402,7 +556,18 @@ const S = CONFIG.supabaseUrl && CONFIG.supabaseKey ? (() => {
         x.send(file);
       });
     },
-    url: p => `${u}/storage/v1/object/public/castings/${p}`
+    url: p => `${u}/storage/v1/object/public/castings/${p}`,
+    async rpc(fn, args) {
+      const r = await fetch(`${u}/rest/v1/rpc/${fn}`, {method: "POST", headers: j, body: JSON.stringify(args)});
+      const t = await r.text(); let d; try { d = JSON.parse(t); } catch { d = t; }
+      if (!r.ok) { const e = new Error(d?.message || String(r.status)); e.status = r.status; throw e; }
+      return d;
+    },
+    async rooms() {
+      const g = tb => fetch(`${u}/rest/v1/${tb}?select=*`, {headers: h}).then(ok).then(r => r.json());
+      const [c, d] = await Promise.all([g("room_choices"), g("room_draws")]);
+      return {choices: c, draws: d};
+    }
   };
 })() : (() => {
   const blobs = {};
@@ -413,14 +578,37 @@ const S = CONFIG.supabaseUrl && CONFIG.supabaseKey ? (() => {
     async put(tb, row) { const d = db(); if (!d[tb].some(r => r.id === row.id)) d[tb].push({...row, created_at: new Date().toISOString()}); ls.set("colo-preview", d); },
     async del(tb, id) { const d = db(); d[tb] = d[tb].filter(r => r.id !== id); ls.set("colo-preview", d); },
     async upload(path, file, onp) { blobs[path] = URL.createObjectURL(file); for (let i = 1; i <= 10; i++) { onp(i / 10); await new Promise(r => setTimeout(r, 60)); } },
-    url: p => blobs[p] || ""
+    url: p => blobs[p] || "",
+    async rpc(fn, a) { // mêmes règles que la base, sur cet appareil
+      const d = db(); d.pins ||= {}; d.choices ||= {}; d.draws ||= [];
+      const E = m => { throw new Error(m); }, check = () => d.pins[a.p_name] === a.p_hash, inDraw = n => d.draws.find(x => x.a === n || x.b === n);
+      let out;
+      if (fn === "colo_has_pin") return !!d.pins[a.p_name];
+      if (fn === "colo_login") out = !d.pins[a.p_name] ? (d.pins[a.p_name] = a.p_hash, "created") : check() ? "ok" : "bad";
+      else if (fn === "colo_choose") {
+        if (!check()) return "code"; if (inDraw(a.p_name)) E("deja_tire");
+        if (!a.p_partner) { delete d.choices[a.p_name]; out = "retire"; }
+        else { if (a.p_partner === a.p_name) E("soi_meme"); if (inDraw(a.p_partner)) E("partenaire_pris"); d.choices[a.p_name] = a.p_partner; out = d.choices[a.p_partner] === a.p_name ? "binome" : "attente"; }
+      } else if (fn === "colo_draw") {
+        if (!check()) return -1; const x = inDraw(a.p_name);
+        if (x) out = x.room;
+        else {
+          const p = d.choices[a.p_name]; if (!p || d.choices[p] !== a.p_name) E("pas_de_binome");
+          const free = ROOMS.map(r => r.num).filter(n => !d.draws.some(y => y.room === n)); if (!free.length) E("plus_de_chambre");
+          out = free[Math.floor(Math.random() * free.length)]; const [pa, pb] = [a.p_name, p].sort();
+          d.draws.push({room: out, a: pa, b: pb, drawn_at: new Date().toISOString()});
+        }
+      }
+      ls.set("colo-preview", d); return out;
+    },
+    async rooms() { const d = db(); return {choices: Object.entries(d.choices || {}).map(([name, partner]) => ({name, partner})), draws: d.draws || []}; }
   };
 })();
 
 let D = {votes: [], ideas: [], takes: []};
 let me = ls.get("colo-me", ""), myHash = ls.get("colo-key", "");
 if (me && !PEOPLE.some(p => p.name === me)) me = "";
-let pinFor = "", pinChecked = false;
+let R = {ready: false, choices: [], draws: []};
 const pinId = n => "pin:" + slug(n);
 const pinRow = n => D.ideas.find(i => i.kind === "pin" && i.id === pinId(n));
 async function hash(n, code) {
@@ -432,13 +620,27 @@ function logout() { me = ""; myHash = ""; ls.set("colo-me", ""); ls.set("colo-ke
 const busy = new Set();
 
 function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2600); }
-function need() { if (me) return true; openMe(); toast("Choisis d'abord ton prénom"); return false; }
+function need() { if (me) return true; showGate(); return false; }
+const ERR = {code: "Ton code n'est plus valable, reconnecte-toi.", trop_essais: "Trop d'essais ratés. Attends 10 minutes avant de réessayer.", deja_tire: "Ta chambre est déjà tirée : ton binôme est définitif.", partenaire_pris: "Cette personne a déjà sa chambre avec quelqu'un d'autre.", pas_de_binome: "Le binôme n'est pas encore réciproque.", plus_de_chambre: "Il n'y a plus de chambre libre.", soi_meme: "Choisis quelqu'un d'autre que toi."};
+const errOf = e => ERR[e?.message] || "Connexion impossible, réessaie dans un instant.";
+// connexion : vérifiée par la base (fonction colo_login) ; ancien mécanisme si la base n'est pas encore à jour
+async function login(n, h) {
+  try { return await S.rpc("colo_login", {p_name: n, p_hash: h}); }
+  catch (e) { if (e.status !== 404) throw e; }
+  D = await S.load(); const r = pinRow(n);
+  if (r) return r.title === h ? "ok" : "bad";
+  await S.put("ideas", {id: pinId(n), kind: "pin", title: h, descr: "", name: n}); return "created";
+}
+async function hasPin(n) {
+  try { return await S.rpc("colo_has_pin", {p_name: n}); }
+  catch (e) { if (e.status !== 404) throw e; D = await S.load(); return !!pinRow(n); }
+}
 
-async function refresh() {
+async function refresh(quiet) {
   try {
-    D = await S.load();
-    if (me && !pinChecked) { pinChecked = true; const r = pinRow(me); if (!r || r.title !== myHash) logout(); }
-    render();
+    const [d, r] = await Promise.all([S.load(), S.rooms().then(x => ({...x, ready: true}), () => ({ready: false, choices: [], draws: []}))]);
+    D = d; R = r;
+    if (!quiet) render();
   }
   catch (e) { $("#mode").textContent = "Impossible de joindre la base pour l'instant, nouvel essai dans quelques secondes."; }
 }
@@ -461,7 +663,7 @@ const silhouette = `<svg viewBox="0 0 100 120" aria-hidden="true"><circle cx="50
 function personCard(p, i) {
   return `<button class="person" type="button" data-p="${i}">
     <div class="ph">${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy">` : silhouette}</div>
-    <div class="nm"><strong>${esc(p.name)}</strong><span class="mono tag">${p.room ? esc(p.room) : "Chambre ?"}</span></div>
+    <div class="nm"><strong>${esc(p.name)}</strong><span class="mono tag">${drawOf(p.name) ? "Ch. " + drawOf(p.name).room : p.room ? esc(p.room) : "Chambre ?"}</span></div>
   </button>`;
 }
 function render() {
@@ -470,6 +672,7 @@ function render() {
   $("#nbPeople").textContent = PEOPLE.length + " invités";
   $("#tPeople").textContent = PEOPLE.length;
   $("#meName").textContent = me || "choisir";
+  renderRooms();
 
   // activités
   const acts = [...ACTIVITIES, ...D.ideas.filter(i => i.kind === "act").map(i => ({id: i.id, title: i.title, desc: i.descr, by: i.name}))];
@@ -562,38 +765,10 @@ async function upload(input) {
 
 /* ---------- dialogues ---------- */
 function openMe() {
-  $("#stepName").hidden = false; $("#stepPin").hidden = true; $("#dlgMeT").textContent = "Qui es-tu ?";
-  $("#names").innerHTML = PEOPLE.map(p => `<button type="button" data-name="${esc(p.name)}" aria-pressed="${p.name === me}">${esc(p.name)}</button>`).join("");
+  if (!me) return showGate();
+  $("#meTxt").innerHTML = `Tu es connecté sous le prénom <b>${esc(me)}</b>. ${roomLine(me) ? "Ta chambre : " + esc(roomLine(me)) + "." : ""}`;
   $("#dlgMe").showModal();
 }
-function askPin(n) {
-  pinFor = n; const exists = !!pinRow(n);
-  $("#stepName").hidden = true; $("#stepPin").hidden = false; $("#pinErr").hidden = true; $("#pin").value = "";
-  $("#dlgMeT").textContent = n;
-  $("#pinTitle").textContent = exists ? "Entre ton code" : "Crée ton code";
-  $("#pinHelp").textContent = exists ? "Le code à 4 chiffres choisi lors de ta première visite. Oublié ? Demande à Jerem de le réinitialiser." : "Première visite : choisis 4 chiffres. Ils protègent ton prénom, personne ne pourra voter ou se filmer à ta place.";
-  $("#pin").focus();
-}
-$("#pinBack").addEventListener("click", openMe);
-$("#stepPin").addEventListener("submit", async e => {
-  e.preventDefault();
-  const code = $("#pin").value.trim(), err = t => { $("#pinErr").textContent = t; $("#pinErr").hidden = false; };
-  if (!/^\d{4}$/.test(code)) return err("Il faut exactement 4 chiffres.");
-  $("#pinOk").disabled = true;
-  try {
-    await refresh();
-    const h = await hash(pinFor, code), r = pinRow(pinFor);
-    if (r) { if (r.title !== h) { $("#pinOk").disabled = false; return err("Ce n'est pas le bon code."); } }
-    else {
-      await S.put("ideas", {id: pinId(pinFor), kind: "pin", title: h, descr: "", name: pinFor});
-      await refresh();
-      if (pinRow(pinFor)?.title !== h) { $("#pinOk").disabled = false; return err("Quelqu'un vient de créer un code pour ce prénom. Réessaie avec le bon code."); }
-    }
-    me = pinFor; myHash = h; ls.set("colo-me", me); ls.set("colo-key", h); pinChecked = true;
-    $("#dlgMe").close(); render(); toast("Salut " + me + " !");
-  } catch { err("Connexion impossible, réessaie dans un instant."); }
-  $("#pinOk").disabled = false;
-});
 function openPerson(i) {
   const p = PEOPLE[i];
   const acts = [...ACTIVITIES, ...D.ideas.filter(x => x.kind === "act").map(x => ({id: x.id, title: x.title}))];
@@ -603,7 +778,7 @@ function openPerson(i) {
   $("#dlgPT").textContent = p.name;
   $("#pdet").innerHTML = `<div class="ph">${p.photo ? `<img src="${esc(p.photo)}" alt="Photo de ${esc(p.name)}" style="filter:none">` : silhouette}</div>
     <dl>
-      <div><dt>Chambre</dt><dd>${esc(p.room || "À attribuer")}</dd></div>
+      <div><dt>Chambre</dt><dd>${esc(roomLine(p.name) || p.room || "À tirer au sort")}</dd></div>
       ${p.then ? `<div><dt>À la première colo</dt><dd>${esc(p.then)}</dd></div>` : ""}
       ${p.now ? `<div><dt>Aujourd'hui</dt><dd>${esc(p.now)}</dd></div>` : ""}
       <div><dt>Ses votes d'activités</dt><dd>${va.length ? esc(va.join(", ")) : "Pas encore voté"}</dd></div>
@@ -613,16 +788,246 @@ function openPerson(i) {
   $("#dlgP").showModal();
 }
 
+/* ---------- identification : galerie de portraits + code ---------- */
+const face = p => p && p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy">` : silhouette;
+const personOf = n => PEOPLE.find(p => p.name === n);
+let gName = "", gFirst = "", gMode = "";
+function showGate() {
+  if (!$("#gate").hidden) return;
+  for (const d of document.querySelectorAll("dialog[open]")) d.close();
+  document.body.classList.add("gated"); $("#gate").hidden = false; gateStep1();
+}
+function hideGate() { document.body.classList.remove("gated"); $("#gate").hidden = true; }
+function gateStep1() {
+  $("#gStep1").hidden = false; $("#gStep2").hidden = true; gName = "";
+  $("#portraits").innerHTML = PEOPLE.map((p, i) => `<button class="portrait" type="button" data-gate="${i}" style="--d:${i * 30}ms"><span class="pf">${face(p)}</span><span class="pn">${esc(p.name)}</span></button>`).join("");
+  $("#gate").scrollTop = 0;
+}
+const GT = {
+  wait: ["Un instant…", ""],
+  enter: ["Entre ton code", "Les 4 chiffres choisis lors de ta première visite. Oublié ? Jerem peut le réinitialiser."],
+  create: ["Choisis ton code", "Première visite : invente 4 chiffres et retiens-les. Ils protègent ton prénom, tes votes et ton binôme de chambre."],
+  confirm: ["Confirme ton code", "Tape les mêmes 4 chiffres une seconde fois."]
+};
+function setMode(m) { gMode = m; $("#gTitle").textContent = GT[m][0]; $("#gHelp").textContent = GT[m][1]; setCode(""); }
+function setCode(v) {
+  $("#gPin").value = v;
+  [...$("#gCode").children].forEach((el, i) => { if (el.tagName !== "SPAN") return; el.classList.toggle("full", i < v.length); el.classList.toggle("on", i === Math.min(v.length, 3)); });
+}
+function gErr(t) { $("#gErr").textContent = t; $("#gErr").hidden = !t; if (t) { const c = $("#gCode"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); } }
+async function gateStep2(i) {
+  const n = PEOPLE[i].name; gName = n; gFirst = "";
+  $("#gStep1").hidden = true; $("#gStep2").hidden = false; $("#gate").scrollTop = 0;
+  $("#gFace").innerHTML = face(PEOPLE[i]); $("#gName").textContent = n; gErr(""); setMode("wait");
+  $("#gPin").focus();
+  let exists = true; try { exists = await hasPin(n); } catch {}
+  if (gName === n) { setMode(exists ? "enter" : "create"); $("#gPin").focus(); }
+}
+$("#gPin").addEventListener("input", () => {
+  const v = $("#gPin").value.replace(/\D/g, "").slice(0, 4); setCode(v);
+  if (v.length === 4) submitCode(v);
+});
+$("#gStep2").addEventListener("submit", e => { e.preventDefault(); submitCode($("#gPin").value); });
+async function submitCode(code) {
+  if (!/^\d{4}$/.test(code) || gMode === "wait" || $("#gate").classList.contains("busy")) return;
+  gErr("");
+  if (gMode === "create") { gFirst = code; return setMode("confirm"); }
+  if (gMode === "confirm" && code !== gFirst) { setMode("create"); return gErr("Les deux codes ne sont pas identiques. On recommence."); }
+  $("#gate").classList.add("busy");
+  try {
+    const h = await hash(gName, code), r = await login(gName, h);
+    if (r === "bad") { const was = gMode; setMode("enter"); gErr(was === "confirm" ? "Quelqu'un vient de créer un code pour ce prénom. Entre le bon code." : "Ce n'est pas le bon code."); }
+    else {
+      me = gName; myHash = h; ls.set("colo-me", me); ls.set("colo-key", h);
+      hideGate(); toast(r === "created" ? `Bienvenue ${me}, ton code est enregistré.` : `Salut ${me} !`);
+      if (location.hash === "#chambres") route(); else location.hash = "#chambres";
+      render(); refresh(); Chateau.restart();
+    }
+  } catch (e) { setMode(gMode === "confirm" ? "create" : gMode); gErr(errOf(e)); }
+  $("#gate").classList.remove("busy");
+}
+
+/* ---------- binômes et chambres ---------- */
+const drawOf = n => R.draws.find(d => d.a === n || d.b === n);
+const choiceOf = n => R.choices.find(c => c.name === n)?.partner || "";
+const mutual = (a, b) => !!a && !!b && choiceOf(a) === b && choiceOf(b) === a;
+const roomOf = num => ROOMS.find(r => r.num === num) || {num, name: "Chambre " + num, desc: "", beds: "", photo: ""};
+const other = (d, n) => d.a === n ? d.b : d.a;
+function roomLine(n) {
+  const d = drawOf(n); if (d) return `N° ${d.room}, ${roomOf(d.room).name}, avec ${other(d, n)}`;
+  const c = choiceOf(n); if (mutual(n, c)) return `Binôme avec ${c}, tirage à faire`;
+  return "";
+}
+const av = (n, cls = "") => n ? `<span class="av ${cls}">${face(personOf(n))}</span>` : `<span class="av empty">?</span>`;
+const bedSvg = `<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M10 64V22M110 64V40M10 50h100M10 40h100"/><rect x="18" y="30" width="22" height="10" rx="4"/><rect x="44" y="30" width="22" height="10" rx="4"/><path d="M70 40c10-8 26-8 40 0M10 64h8M102 64h8"/><path d="M84 12h18v12H84zM93 24v16" stroke-dasharray="2 3"/></svg>`;
+function renderRooms() {
+  const free = ROOMS.filter(r => !R.draws.some(d => d.room === r.num)).length;
+  $("#tRooms").textContent = `${R.draws.length}/${ROOMS.length}`;
+  $("#tRoomsTxt").textContent = R.draws.length ? `chambres tirées au sort, ${free} encore libre${free > 1 ? "s" : ""}.` : "chambres tirées pour l'instant. Choisis ton binôme.";
+  // carnet (visible par tous, indépendant du tirage)
+  $("#rooms").innerHTML = ROOMS.map(r => {
+    const d = R.draws.find(x => x.room === r.num), mine = d && (d.a === me || d.b === me);
+    return `<article class="room${mine ? " mine" : ""}" id="room-${r.num}">
+      <div class="rpic"><div>${r.photo ? `<img src="${esc(r.photo)}" alt="Chambre ${r.num}" loading="lazy">` : bedSvg}</div><small>${esc(r.beds || "")}</small></div>
+      <div class="rnum"><span class="mono mute">Chambre</span><b>N° ${r.num}</b></div>
+      <h3>${esc(r.name)}</h3>
+      ${r.desc ? `<p class="mute">${esc(r.desc)}</p>` : ""}
+      ${d ? `<span class="stamp">${mine ? "Ta chambre · " : ""}${esc(d.a)} &amp; ${esc(d.b)}</span>` : `<span class="free">Encore libre</span>`}
+    </article>`;
+  }).join("");
+  // binômes
+  const pairs = R.draws.map(d => [d.a, d.b, d.room]);
+  for (const c of R.choices) if (c.name < c.partner && mutual(c.name, c.partner) && !drawOf(c.name)) pairs.push([c.name, c.partner, 0]);
+  $("#pairs").innerHTML = pairs.length ? pairs.map(([a, b, n]) => `<span>${esc(a)} &amp; ${esc(b)} · ${n ? `<b>N° ${n}</b>` : "tirage à faire"}</span>`).join("") : `<p class="mute">Aucun binôme confirmé pour l'instant.</p>`;
+  $("#pairsNote").textContent = `${pairs.length} binôme${pairs.length > 1 ? "s" : ""} confirmé${pairs.length > 1 ? "s" : ""} · ${R.draws.length} chambre${R.draws.length > 1 ? "s" : ""} tirée${R.draws.length > 1 ? "s" : ""}`;
+  const steps = $("#rSteps").children, duo = $("#duo");
+  if (!R.ready) {
+    duo.innerHTML = `<div class="pairv">${av(me)}<span class="lnk"></span>${av("")}</div><div><h3>Bientôt ouvert</h3><p class="mute">Le tirage des chambres n'est pas encore activé sur la base. Reviens dans un moment.</p></div>`;
+    $("#mates").innerHTML = ""; return;
+  }
+  if (!me) { duo.innerHTML = `<div><h3>Qui es-tu ?</h3><p class="mute">Identifie-toi pour choisir ton binôme.</p><div class="acts2"><button class="btn pri" type="button" id="meBtn2">M'identifier</button></div></div>`; $("#mates").innerHTML = ""; $("#meBtn2").onclick = showGate; return; }
+  const mine = choiceOf(me), dr = drawOf(me), mu = mutual(me, mine);
+  const fans = R.choices.filter(c => c.partner === me && c.name !== mine && !drawOf(c.name)).map(c => c.name);
+  const st = dr ? 4 : mu ? 3 : mine ? 2 : 1;
+  [...steps].forEach((el, i) => { el.classList.toggle("done", i + 1 < st); el.classList.toggle("on", i + 1 === st); });
+  let h;
+  if (dr) {
+    const p = other(dr, me), r = roomOf(dr.room);
+    h = `<div class="pairv">${av(me)}<span class="lnk ok"><b>&amp;</b></span>${av(p)}</div>
+      <div><span class="mono mute">Tirage définitif</span><h3 class="serif" style="color:var(--blue)">Chambre n° ${dr.room}</h3>
+      <p><b style="font-weight:500">${esc(r.name)}</b>, avec ${esc(p)}. La roue a parlé, le résultat est enregistré pour vous deux.</p>
+      <div class="acts2"><button class="btn pri" type="button" data-room="${dr.room}">Voir la chambre dans le carnet</button></div></div>`;
+  } else if (mu) {
+    h = `<div class="pairv">${av(me)}<span class="lnk ok"><b>&amp;</b></span>${av(mine)}</div>
+      <div><span class="mono" style="color:var(--blue)">Binôme confirmé</span><h3>${esc(me)} &amp; ${esc(mine)}</h3>
+      <p>Le choix est réciproque. Lancez la roue quand vous êtes prêts : un seul tirage pour vous deux, chaque chambre libre a la même chance, et le résultat est définitif.</p>
+      <div class="acts2"><button class="btn pri" type="button" data-wheel>Lancer la roue</button><button class="btn ghost" type="button" data-mate="${esc(mine)}">Annuler mon choix</button></div></div>`;
+  } else if (mine) {
+    const pc = choiceOf(mine), taken = drawOf(mine);
+    h = `<div class="pairv">${av(me)}<span class="lnk"></span>${av(mine)}</div>
+      <div><span class="mono mute">Choix envoyé</span><h3>En attente de ${esc(mine)}</h3>
+      <p class="mute">${taken ? `${esc(mine)} a déjà sa chambre avec ${esc(other(taken, mine))}. Choisis quelqu'un d'autre.` : pc ? `Pour l'instant, ${esc(mine)} a choisi quelqu'un d'autre. Tu peux attendre ou changer d'avis.` : `${esc(mine)} n'a pas encore fait son choix. Dès que ${esc(mine)} te choisit aussi, le binôme est confirmé.`}</p>
+      <div class="acts2"><button class="btn ghost" type="button" data-mate="${esc(mine)}">Annuler mon choix</button></div></div>`;
+  } else {
+    h = `<div class="pairv">${av(me)}<span class="lnk"></span>${av("")}</div>
+      <div><span class="mono mute">Étape 1</span><h3>Pas encore de binôme</h3><p class="mute">Choisis ci-dessous la personne avec qui tu veux partager ta chambre. Le binôme n'est confirmé que si elle te choisit aussi.</p></div>`;
+  }
+  if (fans.length && !dr) h = h.replace(/<\/div>$/, `<div class="fans"><span>${fans.length > 1 ? "Ont" : "A"} choisi de dormir avec toi :</span>${fans.map(f => `<button class="btn" type="button" data-mate="${esc(f)}">Choisir ${esc(f)}</button>`).join("")}</div></div>`);
+  duo.innerHTML = h;
+  $("#mates").innerHTML = PEOPLE.filter(p => p.name !== me).map(p => {
+    const n = p.name, d = drawOf(n), pc = choiceOf(n), paired = !d && mutual(n, pc);
+    let bd = "Libre", cls = "", dis = !!dr || !!d || paired;
+    if (d) bd = `Chambre n° ${d.room}`; else if (paired) bd = `En binôme`; else if (n === mine) bd = "Ton choix"; else if (pc === me) { bd = "T'a choisi"; cls = "fan"; }
+    return `<button class="mate ${cls}" type="button" data-mate="${esc(n)}" aria-pressed="${n === mine}" ${dis ? "disabled" : ""}>${av(n)}<span class="nm"><span>${esc(n)}</span><span class="bd">${bd}</span></span></button>`;
+  }).join("");
+}
+async function chooseMate(n) {
+  if (!need() || busy.has("mate")) return;
+  if (drawOf(me)) return toast(ERR.deja_tire);
+  const mine = choiceOf(me), target = n === mine ? "" : n;
+  if (mutual(me, mine) && target !== mine && !confirm(`Tu es en binôme confirmé avec ${mine}. Changer de choix annule ce binôme. On continue ?`)) return;
+  busy.add("mate");
+  try {
+    const r = await S.rpc("colo_choose", {p_name: me, p_hash: myHash, p_partner: target});
+    if (r === "code") { logout(); render(); showGate(); toast(ERR.code); }
+    else toast(r === "binome" ? `Binôme confirmé avec ${n} ! Vous pouvez lancer la roue.` : r === "retire" ? "Choix retiré." : `Choix enregistré. Le binôme sera confirmé quand ${n} te choisira aussi.`);
+  } catch (e) { toast(errOf(e)); }
+  busy.delete("mate"); await refresh();
+}
+function gotoRoom(n) {
+  for (const d of document.querySelectorAll("dialog[open]")) d.close();
+  const go = () => { const el = $("#room-" + n); if (!el) return; el.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "center"}); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); };
+  if (location.hash !== "#chambres") { location.hash = "#chambres"; setTimeout(go, 80); } else go();
+}
+
+/* ---------- la roue ---------- */
+let wheel = null;
+function cssColor(v) { const i = document.createElement("i"); i.style.color = `var(${v})`; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; }
+function openWheel() {
+  if (!need()) return;
+  const free = ROOMS.map(r => r.num).filter(n => !R.draws.some(d => d.room === n));
+  wheel = {segs: free, rot: 0, spinning: false};
+  $("#wRes").innerHTML = ""; $("#wGo").hidden = false; $("#wGo").disabled = !free.length;
+  $("#wSub").textContent = free.length ? `${free.length} chambre${free.length > 1 ? "s" : ""} encore libre${free.length > 1 ? "s" : ""}, chacune avec exactement la même chance. Un seul lancer pour vous deux.` : "Toutes les chambres sont déjà attribuées.";
+  $("#dlgWheel").showModal(); drawWheel();
+}
+function drawWheel() {
+  const cv = $("#wheel"), W = cv.clientWidth || 340, dpr = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(W * dpr); }
+  const c = cv.getContext("2d"), n = Math.max(1, wheel.segs.length), st = 2 * Math.PI / n, r = W / 2 - 4;
+  wheel.col ||= {ink: cssColor("--ink"), blue: cssColor("--blue"), card: cssColor("--card")};
+  const {ink, blue, card} = wheel.col;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, W); c.save(); c.translate(W / 2, W / 2);
+  c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fillStyle = card; c.fill();
+  c.rotate(wheel.rot);
+  wheel.segs.forEach((num, i) => {
+    const a0 = -Math.PI / 2 + (i - .5) * st;
+    c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, a0, a0 + st); c.closePath();
+    c.globalAlpha = i % 2 ? .05 : .15; c.fillStyle = blue; c.fill();
+    c.globalAlpha = .55; c.strokeStyle = ink; c.lineWidth = .8; c.stroke();
+    c.save(); c.rotate(i * st); c.globalAlpha = 1; c.fillStyle = ink; c.textAlign = "center"; c.textBaseline = "middle";
+    c.font = `${Math.round(Math.min(40, r * .55, r * st * .5))}px 'Instrument Serif', Georgia, serif`; c.fillText(String(num), 0, -r * .74);
+    c.globalAlpha = .35; c.beginPath(); c.arc(0, -r * .93, 1.6, 0, Math.PI * 2); c.fill(); c.restore();
+  });
+  c.restore(); c.globalAlpha = 1;
+  c.beginPath(); c.arc(W / 2, W / 2, r, 0, Math.PI * 2); c.strokeStyle = ink; c.lineWidth = 1.3; c.stroke();
+  c.beginPath(); c.arc(W / 2, W / 2, r - 7, 0, Math.PI * 2); c.lineWidth = .5; c.globalAlpha = .4; c.stroke(); c.globalAlpha = 1;
+  c.beginPath(); c.arc(W / 2, W / 2, r * .14, 0, Math.PI * 2); c.fillStyle = card; c.fill(); c.lineWidth = 1.2; c.stroke();
+  c.beginPath(); c.arc(W / 2, W / 2, r * .05, 0, Math.PI * 2); c.fillStyle = blue; c.fill();
+}
+async function spin() {
+  if (!wheel || wheel.spinning || !me) return;
+  wheel.spinning = true; $("#wGo").disabled = true; $("#wSub").textContent = "La roue tourne…";
+  let room;
+  try {
+    room = await S.rpc("colo_draw", {p_name: me, p_hash: myHash});
+    if (room === -1) { wheel.spinning = false; $("#dlgWheel").close(); logout(); render(); showGate(); return toast(ERR.code); }
+  } catch (e) { wheel.spinning = false; $("#wGo").disabled = false; $("#wSub").textContent = errOf(e); await refresh(); return; }
+  await refresh(true);
+  // la roue montre les chambres qui étaient libres juste avant ce tirage
+  wheel.segs = ROOMS.map(r => r.num).filter(n => n === room || !R.draws.some(d => d.room === n));
+  if (!wheel.segs.includes(room)) wheel.segs.push(room);
+  drawWheel();
+  const n = wheel.segs.length, st = 2 * Math.PI / n, k = wheel.segs.indexOf(room), base = wheel.rot, TAU = Math.PI * 2;
+  const target = -k * st + (Math.random() - .5) * st * .6, delta = ((target - base) % TAU + TAU) % TAU;
+  const total = delta + TAU * (reduce ? 1 : 7), dur = reduce ? 1500 : 8500, t0 = performance.now(), ptr = $("#wPtr");
+  let lastIdx = Math.floor(base / st + .5);
+  await new Promise(done => {
+    const step = now => {
+      const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 4);
+      wheel.rot = base + total * e; drawWheel();
+      const idx = Math.floor(wheel.rot / st + .5);
+      if (idx !== lastIdx) { lastIdx = idx; ptr.classList.add("kick"); requestAnimationFrame(() => ptr.classList.remove("kick")); }
+      t < 1 ? requestAnimationFrame(step) : done();
+    };
+    requestAnimationFrame(step);
+  });
+  wheel.spinning = false; const r = roomOf(room);
+  $("#wGo").hidden = true; $("#wSub").textContent = "Le résultat est enregistré pour vous deux.";
+  $("#wRes").innerHTML = `<span class="mono mute">Votre chambre</span><h3>N° ${room}</h3><p class="serif" style="font-size:24px">${esc(r.name)}</p><button class="btn pri" type="button" data-room="${room}" style="margin-top:10px">Découvrir la chambre</button>`;
+  render();
+}
+
 /* ---------- événements ---------- */
 document.addEventListener("click", e => {
   const t = e.target.closest("button,[data-close]"); if (!t) return;
-  if (t.matches("[data-close]")) t.closest("dialog").close();
+  if (t.matches("[data-close]")) { if (!(t.closest("#dlgWheel") && wheel?.spinning)) t.closest("dialog").close(); }
   else if (t.id === "meBtn") openMe();
-  else if (t.dataset.name) askPin(t.dataset.name);
+  else if (t.id === "logoutBtn") { $("#dlgMe").close(); logout(); render(); showGate(); }
+  else if (t.dataset.gate) gateStep2(+t.dataset.gate);
+  else if (t.id === "gBack") gateStep1();
+  else if (t.dataset.mate) chooseMate(t.dataset.mate);
+  else if (t.dataset.wheel !== undefined) openWheel();
+  else if (t.id === "wGo") spin();
+  else if (t.dataset.room) gotoRoom(+t.dataset.room);
   else if (t.dataset.vote) toggleVote(t.dataset.vote, t.dataset.item);
   else if (t.dataset.p) openPerson(+t.dataset.p);
 });
-for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", e => { if (e.target === d) d.close(); });
+for (const d of document.querySelectorAll("dialog")) {
+  d.addEventListener("click", e => { if (e.target === d && !(d.id === "dlgWheel" && wheel?.spinning)) d.close(); });
+  d.addEventListener("cancel", e => { if (d.id === "dlgWheel" && wheel?.spinning) e.preventDefault(); });
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-closehref]")) e.target.closest("dialog")?.close(); });
 document.addEventListener("change", e => { if (e.target.dataset.up) upload(e.target); });
 $("#propAct").addEventListener("submit", async e => {
   e.preventDefault();
@@ -635,7 +1040,7 @@ $("#propAct").addEventListener("submit", async e => {
 });
 
 /* ---------- navigation ---------- */
-const routes = ["accueil", "la-bande", "activites", "le-film"];
+const routes = ["accueil", "la-bande", "activites", "le-film", "chambres"];
 function route() {
   const r = routes.includes(location.hash.slice(1)) ? location.hash.slice(1) : "accueil";
   for (const id of routes) $("#p-" + id).classList.toggle("on", id === r);
@@ -668,10 +1073,25 @@ const Chateau = (() => {
   const R = 0.45;
   const face = (o, du, n) => (u, y, d = 0) => [o[0] + du[0] * u + n[0] * d, y, o[2] + du[2] * u + n[2] * d];
   function win(f, u, y0, w, h, arch) {
-    const P = (a, b) => f(a, b, .04), pts = [P(u - w / 2, y0), P(u + w / 2, y0), P(u + w / 2, y0 + h)];
-    if (arch) for (let i = 1; i < 8; i++) { const a = i / 8 * Math.PI; pts.push(P(u + Math.cos(a) * w / 2, y0 + h + Math.sin(a) * w * .32)); }
-    pts.push(P(u - w / 2, y0 + h));
-    cur.sub.push({poly: pts, fill: "glass"}); loop("t", ...pts);
+    const P = (a, b) => f(a, b, .04), pts = [P(u - w / 2, y0), P(u - w / 2, y0 + h)];
+    if (arch) for (let i = 7; i >= 1; i--) { const a = i / 8 * Math.PI; pts.push(P(u + Math.cos(a) * w / 2, y0 + h + Math.sin(a) * w * .32)); }
+    pts.push(P(u + w / 2, y0 + h), P(u + w / 2, y0));
+    add("t", ...pts); if (y0 > .1) add("g", P(u - w / 2 - .25, y0 - .06), P(u + w / 2 + .25, y0 - .06));
+  }
+  // grande porte à deux battants, grande ouverte sur l'intérieur éclairé
+  function door(f, u) {
+    const w = 3, h = 4.5, op = [f(u - w / 2, 0, .05), f(u + w / 2, 0, .05), f(u + w / 2, h, .05)];
+    for (let i = 1; i < 10; i++) { const a = i / 10 * Math.PI; op.push(f(u + Math.cos(a) * w / 2, h + Math.sin(a) * w * .34, .05)); }
+    op.push(f(u - w / 2, h, .05));
+    cur.sub.push({poly: op, fill: "inside"}); add("l", op[op.length - 1], op[0]); add("l", op[1], op[2]); add("h", ...op.slice(2));
+    const th = 1.15; // battants ouverts vers l'extérieur
+    for (const sd of [-1, 1]) {
+      const hu = u + sd * w / 2, ou = hu + sd * Math.cos(th) * w / 2, od = Math.sin(th) * w / 2;
+      const q = [f(hu, 0, .06), f(ou, 0, od), f(ou, h, od), f(hu, h, .06)];
+      grp(q, "wall", 1.2); loop("t", ...q);
+      for (const [y0, y1] of [[.4, 2], [2.4, 4.1]]) { const m = (a, y) => f(hu + (ou - hu) * a, y, .06 + (od - .06) * a); add("g", m(.22, y0), m(.78, y0), m(.78, y1), m(.22, y1), m(.22, y0)); }
+    }
+    grp([f(u - 2.4, 0, 0), f(u + 2.4, 0, 0), f(u + 2.4, 0, 1.3), f(u - 2.4, 0, 1.3)], "none", 0, true); add("g", f(u - 2.4, 0, 1.3), f(u + 2.4, 0, 1.3)); add("g", f(u - 2.1, 0, .65), f(u + 2.1, 0, .65));
   }
   function wall(f, a, b, y0, y1, bias = 0) { const q = [f(a, y0), f(b, y0), f(b, y1), f(a, y1)]; grp(q, "wall", bias); loop("l", ...q); return q; }
   function box(x0, x1, y0, y1, z0, z1, fill = "wall", bias = 0, k = "t") {
@@ -683,18 +1103,18 @@ const Chateau = (() => {
   const ring = (c, r, n) => Array.from({length: n}, (_, i) => { const a = i / n * Math.PI * 2; return [c[0] + Math.cos(a) * r, c[1], c[2] + Math.sin(a) * r]; });
 
   // ---------- sol
-  grp(ring([0, 0, 4], 43, 120), "lawn", 0, true);
-  { const L = [], Rr = []; for (let i = 0; i <= 30; i++) { const t = i / 30, x = (1 - t) ** 2 * 15 + 2 * (1 - t) * t * 28 + t * t * 36, z = (1 - t) ** 2 * 0 + 2 * (1 - t) * t * 2 + t * t * -36; L.push([x - 1.1, 0, z - .6]); Rr.push([x + 1.1, 0, z + .6]); } grp([...L, ...Rr.reverse()], "gravel", 0, true); add("g", ...L); add("g", ...Rr); }
-  const shadowItem = grp(null, "none", 0, true); // rempli plus bas
-  // terrain de foot
+  grp(null, "none", 0, true); add("g", ...ring([0, 0, 4], 43, 120), [43, 0, 4]);
+  for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2, l = i % 6 ? .7 : 1.8; add("g", [Math.cos(a) * 43, 0, 4 + Math.sin(a) * 43], [Math.cos(a) * (43 + l), 0, 4 + Math.sin(a) * (43 + l)]); }
+  { const L = [], Rr = []; for (let i = 0; i <= 30; i++) { const t = i / 30, x = (1 - t) ** 2 * 15 + 2 * (1 - t) * t * 28 + t * t * 36, z = (1 - t) ** 2 * 0 + 2 * (1 - t) * t * 2 + t * t * -36; L.push([x - 1.1, 0, z - .6]); Rr.push([x + 1.1, 0, z + .6]); } grp(null, "none", 0, true); add("g", ...L); add("g", ...Rr); }
+    // terrain de foot
   grp(null, "none", 0, true); loop("g", [-10, 0, -35], [14, 0, -35], [14, 0, -16], [-10, 0, -16]); add("g", [2, 0, -35], [2, 0, -16]); add("g", ...ring([2, 0, -25.5], 3, 32), [5, 0, -25.5]);
   // terrasse et piscine, loin du château
   const px0 = -1, px1 = 6, pz0 = 26, pz1 = 42, tx0 = -5.5, tx1 = 10.5, tz0 = 23, tz1 = 46;
-  grp([[tx0, 0, tz0], [tx1, 0, tz0], [tx1, 0, tz1], [tx0, 0, tz1]], "stone", 0, true); loop("g", [tx0, 0, tz0], [tx1, 0, tz0], [tx1, 0, tz1], [tx0, 0, tz1]);
-  grp([[px0 - .8, 0, pz0 - .8], [px1 + .8, 0, pz0 - .8], [px1 + .8, 0, pz1 + .8], [px0 - .8, 0, pz1 + .8]], "coping", 0, true); loop("t", [px0 - .8, 0, pz0 - .8], [px1 + .8, 0, pz0 - .8], [px1 + .8, 0, pz1 + .8], [px0 - .8, 0, pz1 + .8]);
+  grp(null, "none", 0, true); loop("g", [tx0, 0, tz0], [tx1, 0, tz0], [tx1, 0, tz1], [tx0, 0, tz1]);
+   loop("t", [px0 - .8, 0, pz0 - .8], [px1 + .8, 0, pz0 - .8], [px1 + .8, 0, pz1 + .8], [px0 - .8, 0, pz1 + .8]);
   grp([[px0, 0, pz0], [px1, 0, pz0], [px1, 0, pz1], [px0, 0, pz1]], "water", 0, true); loop("t", [px0, 0, pz0], [px1, 0, pz0], [px1, 0, pz1], [px0, 0, pz1]);
-  { const st = []; for (let i = 0; i <= 14; i++) { const a = i / 14 * Math.PI; st.push([(px0 + px1) / 2 - Math.cos(a) * 2.4, 0, pz0 + Math.sin(a) * 1.8]); } add("h", ...st); }
-  for (let i = 0; i < 3; i++) { const x = px0 + 1.6 + i * 1.9, w = []; for (let z = pz0 + 4 + i; z < pz1 - 2; z += .5) w.push([x + Math.sin(z * 1.1 + i) * .15, 0, z]); add("h", ...w); }
+  { const st = []; for (let i = 0; i <= 14; i++) { const a = i / 14 * Math.PI; st.push([(px0 + px1) / 2 - Math.cos(a) * 2.4, 0, pz0 + Math.sin(a) * 1.8]); } add("w", ...st); }
+  for (let i = 0; i < 3; i++) { const x = px0 + 1.6 + i * 1.9, w = []; for (let z = pz0 + 4 + i; z < pz1 - 2; z += .5) w.push([x + Math.sin(z * 1.1 + i) * .15, 0, z]); add("w", ...w); }
 
   // ---------- corps de logis
   const X0 = -14, X1 = 14, Z0 = -9, Z1 = 9, H = 10;
@@ -705,17 +1125,24 @@ const Chateau = (() => {
     wall(f, a, b, 0, H);
     add("g", f(a, H - .45, .04), f(b, H - .45, .04));
     const bays = side === "S" || side === "N" ? longU.map(x => side === "S" ? x : -x) : side === "E" ? [-5, 0, 5] : [-3.1, 0, 3.1];
-    bays.forEach((u, i) => { const door = side === "S" && i === 2; win(f, u, door ? 0 : .45, door ? 2 : 1.6, door ? 4 : 3.5, true); win(f, u, 6.1, 1.6, 2.7); });
+    let isDoor = false;
+    bays.forEach((u, i) => { if (side === "S" && i === 2) isDoor = u; else win(f, u, .45, 1.6, 3.5, true); win(f, u, 6.1, 1.6, 2.7); });
+    if (isDoor !== false) door(f, isDoor);
   }
   // toit à croupes
   const E = [[X0 - R, H, Z0 - R], [X1 + R, H, Z0 - R], [X1 + R, H, Z1 + R], [X0 - R, H, Z1 + R]];
   const RY = 20.5, RX = 7, r1 = [-RX, RY, 0], r2 = [RX, RY, 0], runX = X1 + R - RX, runZ = Z1 + R;
   const slopeZ = y => runZ - (y - H) * runZ / (RY - H), slopeX = y => (X1 + R) - (y - H) * runX / (RY - H);
-  for (const q of [[E[3], E[2], r2, r1], [E[0], E[1], r2, r1], [E[1], E[2], r2], [E[0], E[3], r1]]) { grp(q, "roof", 1.5); loop("l", ...q); }
+  const lp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  for (const q of [[E[3], E[2], r2, r1], [E[0], E[1], r2, r1], [E[1], E[2], r2], [E[0], E[3], r1]]) {
+    grp(q, "roof", 1.5); loop("h", ...q);
+    const n = q.length === 4 ? 15 : 6;
+    for (let i = 1; i < n; i++) { const s0 = i / n, a = lp(q[0], q[1], s0), top = q.length === 4 ? lp(q[3], q[2], Math.min(1, Math.max(0, (s0 - .25) / .5))) : q[2]; add("r", a, lp(a, top, .18 + .22 * ((i * 7) % 5) / 4)); }
+  }
   function dormer(map, slope, u) {
     const w = 1.2, d0 = slope(H + .2) - .15, yb = H + .2, yt = H + 2.5, yp = H + 3.5;
     for (const s of [-1, 1]) { const q = [map(u + s * w, yb, d0), map(u + s * w, yt, d0), map(u + s * w, yt, slope(yt))]; grp(q, "wall", 2.8); loop("t", ...q); }
-    for (const s of [-1, 1]) { const q = [map(u + s * w, yt, d0), map(u, yp, d0), map(u, yp, slope(yp)), map(u + s * w, yt, slope(yt))]; grp(q, "roof", 3.1); loop("t", ...q); }
+    for (const s of [-1, 1]) { const q = [map(u + s * w, yt, d0), map(u, yp, d0), map(u, yp, slope(yp)), map(u + s * w, yt, slope(yt))]; grp(q, "roof", 3.1); loop("h", ...q); }
     const fr = [map(u - w, yb, d0), map(u + w, yb, d0), map(u + w, yt, d0), map(u, yp, d0), map(u - w, yt, d0)];
     grp(fr, "wall", 3.4); loop("t", ...fr);
     const g = [map(u - .6, yb + .35, d0 + .04), map(u + .6, yb + .35, d0 + .04), map(u + .6, yt - .15, d0 + .04), map(u - .6, yt - .15, d0 + .04)]; cur.sub.push({poly: g, fill: "glass"}); loop("t", ...g);
@@ -727,8 +1154,6 @@ const Chateau = (() => {
   box(1, 2.2, 14.6, 18, 3.4, 4.4, "wall", 3);
 
   // ---------- deux tours carrées à flèche évasée
-  const shadowPts = [];
-  for (const q of E) shadowPts.push(q); shadowPts.push(r1, r2, [X0, 0, Z0], [X1, 0, Z0], [X1, 0, Z1], [X0, 0, Z1]);
   function tower(cx, cz) {
     const a = 3, top = 15.2, b = a + .45, yc = top + 1, c = b - .05, ap = 13, kick = 1.1, ck = c - .5;
     const sides = {S: face([cx, 0, cz + a], [1, 0, 0], [0, 0, 1]), N: face([cx, 0, cz - a], [-1, 0, 0], [0, 0, -1]), E: face([cx + a, 0, cz], [0, 0, -1], [1, 0, 0]), W: face([cx - a, 0, cz], [0, 0, 1], [-1, 0, 0])};
@@ -738,19 +1163,34 @@ const Chateau = (() => {
       wall(f, -a, a, 0, top, .4);
       if (out.includes(k)) { win(f, 0, .6, 1.3, 3.2, true); win(f, 0, 6.2, 1.3, 2.6); win(f, 0, 11, .5, 1.8); }
       const band = [f(-b, top, b - a), f(b, top, b - a), f(b, yc, b - a), f(-b, yc, b - a)]; grp(band, "wall", .9); loop("t", ...band);
-      const kq = [f(-c, yc, c - a), f(c, yc, c - a), f(ck, yc + kick, ck - a), f(-ck, yc + kick, ck - a)]; grp(kq, "roof", 1.1); loop("l", ...kq);
-      const tri = [f(-ck, yc + kick, ck - a), f(ck, yc + kick, ck - a), f(0, yc + ap, -a)]; grp(tri, "roof", 1.2); loop("l", ...tri);
+      const kq = [f(-c, yc, c - a), f(c, yc, c - a), f(ck, yc + kick, ck - a), f(-ck, yc + kick, ck - a)]; grp(kq, "roof", 1.1); loop("h", ...kq);
+      const tri = [f(-ck, yc + kick, ck - a), f(ck, yc + kick, ck - a), f(0, yc + ap, -a)]; grp(tri, "roof", 1.2); loop("h", ...tri);
     }
-    grp(null, "none", 8); add("t", [cx, yc + ap, cz], [cx, yc + ap + 2.2, cz]);
-    shadowPts.push([cx - a, 0, cz - a], [cx + a, 0, cz - a], [cx + a, 0, cz + a], [cx - a, 0, cz + a], [cx - b, yc, cz - b], [cx + b, yc, cz - b], [cx + b, yc, cz + b], [cx - b, yc, cz + b], [cx, yc + ap, cz]);
+    grp(null, "none", 8); add("h", [cx, yc + ap, cz], [cx, yc + ap + 2.2, cz]);
   }
   tower(-14.4, 9.4); tower(-14.4, -9.4);
 
   // ---------- mobilier blanc
   function legs(x0, x1, z0, z1, y) { grp(null, "none", -.3); for (const [x, z] of [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]) add("t", [x, 0, z], [x, y, z]); }
   function chair(x, z, back) { box(x - .55, x + .55, .4, .7, z - .55, z + .55, "wall"); const zb = z + back * .55; box(x - .55, x + .55, .7, 1.7, Math.min(zb, zb - back * .18), Math.max(zb, zb - back * .18), "wall", .1); }
-  legs(-5.5, 9.5, 15.4, 16.6, .95); box(-6, 10, .95, 1.08, 15.1, 16.9, "cloth");
-  for (const x of [-4.5, -2.25, 0, 2.25, 4.5, 6.75, 9]) { chair(x, 13.9, -1); chair(x, 18.1, 1); }
+  legs(-1.5, 8.5, 15.4, 16.6, .95); box(-2, 9, .95, 1.08, 15.1, 16.9, "cloth");
+  for (const x of [-.8, 1.7, 4.2, 6.7]) { chair(x, 13.9, -1); chair(x, 18.1, 1); }
+  // petit salon à gauche de la table : deux canapés face à face, deux fauteuils, table basse, guirlande
+  { const cx = -10.2, cz = 16;
+    grp(null, "none", 0, true); add("g", ...ring([cx, 0, cz], 3.6, 48), [cx + 3.6, 0, cz]); add("g", ...ring([cx, 0, cz], 3.3, 48), [cx + 3.3, 0, cz]);
+    box(cx - .8, cx + .8, .35, .5, cz - .6, cz + .6, "wall"); legs(cx - .7, cx + .7, cz - .5, cz + .5, .35);
+    for (const sd of [-1, 1]) { const x = cx + sd * 2.6; // canapés
+      box(Math.min(x, x + sd * .9), Math.max(x, x + sd * .9), .25, .65, cz - 1.7, cz + 1.7, "wall", 0, "l");
+      box(Math.min(x + sd * .9, x + sd * 1.25), Math.max(x + sd * .9, x + sd * 1.25), .25, 1.45, cz - 1.7, cz + 1.7, "wall", .1, "l");
+      for (const z of [cz - 1.7, cz + 1.45]) box(Math.min(x, x + sd * 1.25), Math.max(x, x + sd * 1.25), .25, .95, z, z + .25, "wall", .2);
+      add("g", [x, .66, cz], [x + sd * .9, .66, cz]); }
+    for (const sd of [-1, 1]) { const z = cz + sd * 2.5; // fauteuils
+      box(cx - .65, cx + .65, .25, .6, Math.min(z, z + sd * .8), Math.max(z, z + sd * .8), "wall", 0, "l");
+      box(cx - .65, cx + .65, .25, 1.35, Math.min(z + sd * .8, z + sd * 1.05), Math.max(z + sd * .8, z + sd * 1.05), "wall", .1, "l"); }
+    grp(null, "none", -.2); const A = [-14.2, 0, 12.6], B = [-5.8, 0, 19.6];
+    add("t", A, [A[0], 4.2, A[2]]); add("t", B, [B[0], 4.2, B[2]]);
+    const gl = []; for (let i = 0; i <= 24; i++) { const t = i / 24; gl.push([A[0] + (B[0] - A[0]) * t, 4.1 - Math.sin(t * Math.PI) * 1.1, A[2] + (B[2] - A[2]) * t]); } add("w", ...gl);
+    cur.bulbs = gl.filter((_, i) => i % 2 === 1); }
   legs(-26.8, -25.2, -4.8, -3.2, .9); box(-27.1, -24.9, .9, 1, -5.1, -2.9, "cloth");
   for (const [x, z] of [[-26, -6.2], [-26, -1.8], [-28.2, -4], [-23.8, -4]]) box(x - .4, x + .4, .35, .75, z - .4, z + .4, "wall");
   for (const [x, z] of [[-4.2, 32], [9.2, 33]]) { box(x - .45, x + .45, .2, .42, z - 1.1, z + 1.1, "wall"); const q = [[x - .45, .42, z - 1.1], [x + .45, .42, z - 1.1], [x + .45, 1.15, z - 1.65], [x - .45, 1.15, z - 1.65]]; grp(q, "wall", .1); loop("t", ...q); }
@@ -763,19 +1203,13 @@ const Chateau = (() => {
 
   // ---------- arbres (dessinés à l'écran, plantés en 3D)
   const trees = [["round", 26, -16, 4.2], ["round", -27, -14, 4.8], ["round", 31, 10, 3.8], ["round", -22, -31, 4.4], ["round", 24, -31, 3.9], ["round", -31, 4, 3.6], ["round", 25, 28, 3.4], ["round", -14, 30, 3.6],
-    ["cone", -24, 17, 2.6], ["cone", -29, 22, 2.1], ["cone", 20, 22, 1.9], ["palm", -9, 12.5, 1]];
+    ["cone", -24, 17, 2.6], ["cone", -29, 22, 2.1], ["cone", 20, 22, 1.9], ["palm", -19.5, 13.5, 1]];
   for (const [kind, x, z, r] of trees) { grp(null, "none", 0); cur.tree = {kind, c: [x, 0, z], r}; }
 
-  // ---------- ombre portée des bâtiments (lumière fixe dans le monde)
   const LW = (() => { const v = [-.5, .78, .42], n = Math.hypot(...v); return v.map(x => x / n); })();
-  { const pts = shadowPts.map(p => [p[0] - LW[0] / LW[1] * p[1], p[2] - LW[2] / LW[1] * p[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); const lo = [], up = [];
-    for (const p of pts) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
-    for (const p of [...pts].reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
-    shadowItem.poly = [...lo.slice(0, -1), ...up.slice(0, -1)].map(([x, z]) => [x, 0, z]); shadowItem.fill = "shadow"; }
 
   // ---------- la bande (silhouettes illustrées, animées)
-  const SHIRT = ["#2F4BFF", "#F26B5B", "#F2B53A", "#3FB58F", "#7FB0F0", "#E98AAE", "#8E6CE8", "#F08A3C"];
+  const SHIRT = ["#F26B5B", "#F2B53A", "#3FB58F", "#7FB0F0", "#E98AAE", "#8E6CE8", "#F08A3C", "#2F4BFF"];
   const SKIN = ["#F3D3BA", "#E6B793", "#C98E66", "#8D5A3B"], HAIR = ["#2B2118", "#5A3A22", "#C99A55", "#1A1A1A", "#8A4B2A"], PANTS = ["#2B3352", "#6E86B8", "#3A3A3A", "#C9B48E"];
   const people = [
     {p: [-4, 0, -27], A: "kickPrep", B: "kick", sp: 2.4, mode: "burst"},
@@ -789,13 +1223,14 @@ const Chateau = (() => {
     {p: [-2.6, 0, 30], A: "stand", B: "cheer", sp: .5, mode: "gesture"},
     {p: [-4.2, .42, 32.3], A: "lie", B: "lie2", sp: .25, mode: "gesture"},
     {p: [9.2, .42, 33.3], A: "read", B: "read2", sp: .2, flip: 1, mode: "gesture", ph: 2},
-    {p: [-4.5, 0, 13.9], A: "sit", B: "sit2", sp: .31, mode: "gesture"},
-    {p: [0, 0, 13.9], A: "sit", B: "sit2", sp: .27, flip: 1, ph: 1.3, mode: "gesture"},
-    {p: [4.5, 0, 13.9], A: "sit", B: "sit2", sp: .35, ph: 2.6, mode: "gesture"},
-    {p: [-2.25, 0, 18.1], A: "sit", B: "sit2", sp: .29, flip: 1, ph: 3.9, mode: "gesture"},
-    {p: [2.25, 0, 18.1], A: "sit", B: "sit2", sp: .33, ph: 5.2, mode: "gesture"},
-    {p: [6.75, 0, 18.1], A: "sit", B: "sit2", sp: .25, flip: 1, ph: .7, mode: "gesture"},
-    {p: [1.5, 0, 11.6], A: "serve", B: "serve2", sp: 6, path: [8.5, 0, .09, 0], walk: 1},
+    {p: [-.8, 0, 13.9], A: "sit", B: "sit2", sp: .31, mode: "gesture"},
+    {p: [4.2, 0, 13.9], A: "sit", B: "sit2", sp: .35, ph: 2.6, mode: "gesture"},
+    {p: [1.7, 0, 18.1], A: "sit", B: "sit2", sp: .29, flip: 1, ph: 3.9, mode: "gesture"},
+    {p: [6.7, 0, 18.1], A: "sit", B: "sit2", sp: .25, flip: 1, ph: .7, mode: "gesture"},
+    {p: [-12.4, -.35, 15.3], A: "cards", B: "cards2", sp: .33, ph: 1.1, mode: "gesture"},
+    {p: [-8, -.35, 16.6], A: "sit", B: "sit2", sp: .27, flip: 1, ph: 4.2, mode: "gesture"},
+    {p: [-10.2, -.3, 18.9], A: "lie", B: "lie2", sp: .22, ph: 2.2, mode: "gesture"},
+    {p: [3.5, 0, 11.4], A: "serve", B: "serve2", sp: 6, path: [5, 0, .09, 0], walk: 1},
     {p: [-26, 0, -6.2], A: "cards", B: "cards2", sp: .45, mode: "gesture"},
     {p: [-26, 0, -1.8], A: "cards", B: "cards2", sp: .38, flip: 1, ph: 1.7, mode: "gesture"},
     {p: [-28.2, 0, -4], A: "cards", B: "cards2", sp: .52, ph: 3.1, mode: "gesture"},
@@ -809,6 +1244,18 @@ const Chateau = (() => {
 
   // ---------- préparation
   const T_DRAW = 4.6, DUR = .8;
+  // traits d'architecte : les arêtes principales débordent légèrement des angles
+  const EXT = {l: .55, h: .4};
+  for (const it of I) it.lines = it.lines.flatMap(g => {
+    const e = EXT[g.k]; if (!e) return [g];
+    const out = [];
+    for (let i = 1; i < g.p.length; i++) {
+      const a = g.p[i - 1], b = g.p[i], d = b.map((v, j) => v - a[j]), L = Math.hypot(...d); if (L < 1e-6) continue;
+      const u = d.map(v => v / L), ee = Math.min(e, L * .25);
+      out.push({k: g.k, p: [a.map((v, j) => v - u[j] * ee), b.map((v, j) => v + u[j] * ee)]});
+    }
+    return out;
+  });
   I.forEach((it, n) => {
     it.t0 = it.ground ? 0 : n / I.length * (T_DRAW - 1.6);
     it.lines.forEach((g, j) => { let L = 0; g.len = [0]; for (let i = 1; i < g.p.length; i++) { const a = g.p[i - 1], b = g.p[i]; L += Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); g.len.push(L); } g.L = L; g.t0 = it.t0 + j / Math.max(1, it.lines.length) * .7; });
@@ -882,41 +1329,38 @@ const Chateau = (() => {
     cv.width = W * dpr; cv.height = Hh * dpr; cv.style.height = Hh + "px";
     const probe = document.createElement("i"); probe.style.cssText = "position:absolute;visibility:hidden"; document.body.append(probe);
     for (const [k, v] of [["l", "--ink"], ["h", "--blue"], ["g", "--grey"], ["bg", "--bg"]]) { probe.style.color = `var(${v})`; C[k] = getComputedStyle(probe).color; RGB[k] = rgb(C[k]); }
-    C.t = C.l; probe.remove();
+    C.t = C.l; C.w = C.r = C.h; probe.remove();
     dark = RGB.bg.reduce((s, v) => s + v, 0) < 380;
   }
-  const WID = {l: .9, t: .6, h: .6, g: .6}, ALPHA = {l: .78, t: .5, h: .45, g: .35};
-  const PAL = {wall: [[255, 255, 255], [226, 231, 243]], cloth: [[255, 255, 255], [232, 236, 245]], canvas: [[255, 255, 255], [230, 234, 244]], roof: [[204, 213, 246], [146, 162, 224]], glass: [[222, 231, 250], [190, 205, 240]],
-    stone: [[252, 252, 251], [252, 252, 251]], coping: [[255, 255, 255], [255, 255, 255]], water: [[198, 220, 250], [198, 220, 250]], lawn: [[244, 248, 239], [244, 248, 239]], gravel: [[246, 244, 239], [246, 244, 239]]};
+  const WID = {l: .85, t: .55, h: .8, g: .55, w: .7, r: .55}, ALPHA = {l: .72, t: .45, h: .75, g: .32, w: .55, r: .35};
   function fillColor(fill, b) {
-    if (fill === "shadow") return dark ? "rgba(0,0,0,.25)" : "rgba(40,55,110,.07)";
-    const p = PAL[fill] || PAL.wall;
-    if (dark) { const base = fill === "roof" || fill === "water" || fill === "glass" ? RGB.h : RGB.l, amt = {roof: .35, water: .22, glass: .25, lawn: .04, gravel: .05, stone: .07, coping: .08}[fill] ?? .1; return mix(RGB.bg, base, amt * (.55 + .45 * b)); }
-    return mix(p[0], p[1], Math.pow(1 - b, 1.3));
+    if (fill === "inside") return mix(RGB.bg, dark ? [255, 196, 110] : [244, 170, 70], dark ? .22 : .26);
+    if (fill === "roof") return mix(RGB.bg, RGB.h, (dark ? .1 : .045) + .05 * (1 - b));
+    if (fill === "water") return mix(RGB.bg, RGB.h, dark ? .14 : .09);
+    return C.bg;
   }
   function drawTree(tr, cam, scr, F, fp) {
-    const [x, , z] = tr.c, base = cam([x, 0, z]), s = F / (CAM - base[2]), b = scr(base);
-    ctx.globalAlpha = fp;
-    ctx.fillStyle = dark ? "rgba(0,0,0,.2)" : "rgba(40,55,110,.045)"; ctx.beginPath(); ctx.ellipse(b[0] + tr.r * .4 * s, b[1] + 1, tr.r * .85 * s, tr.r * .28 * s, 0, 0, Math.PI * 2); ctx.fill();
-    const lite = dark ? "#3E5A44" : "#D9E8CF", shade = dark ? "#2F4636" : "#BFD6B1", line = dark ? "#5C7A62" : "#A8C29A", trunk = dark ? "#8A7A6A" : "#B59C83";
+    const [x, , z] = tr.c, base = cam([x, 0, z]), s = F / (CAM - base[2]), b = scr(base), sd = (x * 7.3 + z * 3.1) % 1;
+    ctx.globalAlpha = fp; ctx.strokeStyle = C.l; ctx.fillStyle = mix(RGB.bg, [120, 160, 110], dark ? .12 : .07);
+    const stroke = (al, w) => { ctx.globalAlpha = fp * al; ctx.lineWidth = w; ctx.stroke(); ctx.globalAlpha = fp; };
+    ctx.beginPath(); ctx.moveTo(b[0] - .9 * s, b[1]); ctx.lineTo(b[0] + .9 * s, b[1]); stroke(.3, .6);
     if (tr.kind === "round") {
       const r = tr.r * s, cy = b[1] - (4 + tr.r * .9) * s;
-      ctx.strokeStyle = trunk; ctx.lineWidth = Math.max(1, .28 * s); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(b[0], cy + r * .3); ctx.moveTo(b[0], cy + r * .7); ctx.lineTo(b[0] - r * .3, cy + r * .2); ctx.stroke();
-      const blobs = [[-.42, .12, .72], [.4, .18, .7], [0, -.3, .8], [.05, .25, .68]];
-      ctx.fillStyle = lite; ctx.strokeStyle = line; ctx.lineWidth = 1.4; ctx.beginPath(); for (const [dx, dy, rr] of blobs) { ctx.moveTo(b[0] + dx * r + rr * r, cy + dy * r); ctx.arc(b[0] + dx * r, cy + dy * r, rr * r, 0, Math.PI * 2); } ctx.stroke(); ctx.fill();
-      ctx.save(); ctx.clip(); ctx.fillStyle = shade; ctx.beginPath(); ctx.arc(b[0] + r * .75, cy + r * .55, r * 1.05, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(b[0], cy + r * .2); ctx.moveTo(b[0], cy + r * .75); ctx.lineTo(b[0] - r * .35, cy + r * .25); ctx.moveTo(b[0], cy + r * .55); ctx.lineTo(b[0] + r * .3, cy + r * .1); stroke(.5, .7);
+      ctx.beginPath(); ctx.ellipse(b[0], cy, r, r * .94, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(b[0] + r * .03, cy, r, r * .94, .2 + sd, .15, Math.PI * 2 - .05); stroke(.5, .8);
+      ctx.beginPath(); ctx.ellipse(b[0] - r * .05, cy + r * .04, r * .93, r * .99, -.4 - sd, 1.1, Math.PI * 2.25); stroke(.28, .6);
     } else if (tr.kind === "cone") {
       const w = tr.r * s, h = tr.r * 7 * s, y0 = b[1] - .8 * s;
-      ctx.strokeStyle = trunk; ctx.lineWidth = Math.max(1, .25 * s); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(b[0], y0); ctx.stroke();
-      ctx.fillStyle = lite; ctx.strokeStyle = line; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(b[0], y0 - h);
-      ctx.bezierCurveTo(b[0] + w * .9, y0 - h * .55, b[0] + w * 1.1, y0 - h * .15, b[0] + w * .6, y0); ctx.lineTo(b[0] - w * .6, y0); ctx.bezierCurveTo(b[0] - w * 1.1, y0 - h * .15, b[0] - w * .9, y0 - h * .55, b[0], y0 - h); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = shade; ctx.beginPath(); ctx.moveTo(b[0], y0 - h); ctx.bezierCurveTo(b[0] + w * .9, y0 - h * .55, b[0] + w * 1.1, y0 - h * .15, b[0] + w * .6, y0); ctx.lineTo(b[0] + w * .1, y0); ctx.bezierCurveTo(b[0] + w * .35, y0 - h * .4, b[0] + w * .2, y0 - h * .8, b[0], y0 - h); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(b[0], y0 - h * .55); stroke(.4, .6);
+      const flame = dx => { ctx.beginPath(); ctx.moveTo(b[0] + dx, y0 - h); ctx.bezierCurveTo(b[0] + w * .9 + dx, y0 - h * .55, b[0] + w * 1.1, y0 - h * .1, b[0] + w * .35, y0); ctx.lineTo(b[0] - w * .35, y0); ctx.bezierCurveTo(b[0] - w * 1.1, y0 - h * .1, b[0] - w * .9 + dx, y0 - h * .55, b[0] + dx, y0 - h); };
+      flame(0); ctx.fill(); ctx.stroke && stroke(.5, .8); flame(w * .12); stroke(.22, .6);
     } else {
       const hgt = 7.5 * s, top = [b[0] + .9 * s, b[1] - hgt];
-      ctx.strokeStyle = trunk; ctx.lineWidth = Math.max(1, .3 * s); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.quadraticCurveTo(b[0] + .1 * s, b[1] - hgt * .6, top[0], top[1]); ctx.stroke();
-      ctx.fillStyle = lite; ctx.strokeStyle = line; ctx.lineWidth = .7;
-      for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + .3, ex = top[0] + Math.cos(a) * 3.4 * s, ey = top[1] + Math.sin(a) * 1.1 * s + 1.1 * s; ctx.beginPath(); ctx.moveTo(top[0], top[1]); ctx.quadraticCurveTo((top[0] + ex) / 2 + Math.sin(a) * .5 * s, (top[1] + ey) / 2 - 1.1 * s, ex, ey); ctx.quadraticCurveTo((top[0] + ex) / 2, (top[1] + ey) / 2 - .2 * s, top[0], top[1]); ctx.fill(); ctx.stroke(); }
+      ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.quadraticCurveTo(b[0] + .1 * s, b[1] - hgt * .6, top[0], top[1]); stroke(.55, .9);
+      for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2 + .3, ex = top[0] + Math.cos(a) * 3.4 * s, ey = top[1] + Math.sin(a) * 1.1 * s + 1.2 * s; ctx.beginPath(); ctx.moveTo(top[0], top[1]); ctx.quadraticCurveTo((top[0] + ex) / 2 + Math.sin(a) * .4 * s, (top[1] + ey) / 2 - 1.2 * s, ex, ey); stroke(.5, .8); }
     }
+    ctx.globalAlpha = 1;
   }
   function drawFig(m, cam, scr, F, fp) {
     if (m.splash >= 0) { ctx.strokeStyle = C.h; ctx.lineWidth = .8; for (const r0 of [.7, 1.4, 2.2]) { const r = r0 * (.35 + m.splash), pts = ring([2.5, 0, 31], r, 24).map(p => scr(cam(p))); ctx.globalAlpha = fp * Math.max(0, 1 - m.splash) * .8; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.stroke(); } }
@@ -924,17 +1368,16 @@ const Chateau = (() => {
     const c = cam(m.cur), a = scr(c), k = 1.45 * F / (CAM - c[2]), fl = m.fl || 1;
     const X = x => a[0] + x * fl * k, Y = y => a[1] - y * k;
     ctx.globalAlpha = fp;
-    if (m.ball) { const g = scr(cam([m.cur[0], 0, m.cur[2]])); ctx.fillStyle = "rgba(40,55,110,.12)"; ctx.beginPath(); ctx.ellipse(g[0], g[1], .3 * k, .1 * k, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#fff"; ctx.strokeStyle = C.l; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(a[0], a[1] - .25 * k, .25 * k, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); return; }
+    if (m.ball) { ctx.fillStyle = C.bg; ctx.strokeStyle = C.l; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(a[0], a[1] - .25 * k, .25 * k, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); return; }
     const P = m.pose, path = (ln) => { ctx.beginPath(); ctx.moveTo(X(ln[0]), Y(ln[1])); for (let i = 2; i < ln.length; i += 2) ctx.lineTo(X(ln[i]), Y(ln[i + 1])); };
-    if (!m.swim && !m.jump || m.cur[1] === 0 && P !== POSE.jump && !(m.jump && P.t[1] < .2)) { if (a[1] > 0 && P.t[1] > .5) { ctx.fillStyle = "rgba(40,55,110,.08)"; ctx.beginPath(); ctx.ellipse(a[0], a[1], .45 * k, .12 * k, 0, 0, Math.PI * 2); ctx.fill(); } }
     ctx.lineCap = "round"; ctx.lineJoin = "round";
-    ctx.strokeStyle = m.col.p; ctx.lineWidth = Math.max(1.4, k * .14); for (const ln of P.g) { path(ln); ctx.stroke(); }
-    ctx.strokeStyle = m.col.s; ctx.lineWidth = Math.max(2, k * .24); path(P.t); ctx.stroke();
-    ctx.lineWidth = Math.max(1.1, k * .1); for (const ln of P.a) { path(ln); ctx.stroke(); }
-    if (P.x.length) { ctx.strokeStyle = C.l; ctx.lineWidth = Math.max(.7, k * .04); ctx.fillStyle = "#fff"; for (const ln of P.x) { path(ln); if (ln.length > 4) ctx.fill(); ctx.stroke(); } }
-    const hr = .21 * k, hx = X(P.h[0]), hy = Y(P.h[1]);
-    ctx.fillStyle = m.col.k; ctx.beginPath(); ctx.arc(hx, hy, hr, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = m.col.h; ctx.beginPath(); ctx.arc(hx, hy - hr * .08, hr * 1.04, Math.PI * (fl > 0 ? 1.05 : 1.15), Math.PI * (fl > 0 ? 1.85 : 1.95)); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = C.h; ctx.lineWidth = Math.max(1, k * .075); for (const ln of P.g) { path(ln); ctx.stroke(); }
+    ctx.strokeStyle = m.col.s; ctx.lineWidth = Math.max(1.8, k * .17); path(P.t); ctx.stroke();
+    ctx.strokeStyle = C.h; ctx.lineWidth = Math.max(.9, k * .065); for (const ln of P.a) { path(ln); ctx.stroke(); }
+    if (P.x.length) { ctx.strokeStyle = C.l; ctx.lineWidth = Math.max(.6, k * .035); ctx.fillStyle = C.bg; for (const ln of P.x) { path(ln); if (ln.length > 4) ctx.fill(); ctx.stroke(); } }
+    const hr = .2 * k, hx = X(P.h[0]), hy = Y(P.h[1]);
+    ctx.fillStyle = C.bg; ctx.strokeStyle = C.h; ctx.lineWidth = Math.max(.9, k * .06); ctx.beginPath(); ctx.arc(hx, hy, hr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = C.h; ctx.beginPath(); ctx.arc(hx, hy - hr * .05, hr * 1.02, Math.PI * (fl > 0 ? 1.05 : 1.15), Math.PI * (fl > 0 ? 1.85 : 1.95)); ctx.closePath(); ctx.fill();
   }
 
   const STILL = /still=([\d.]+),(-?[\d.]+)/.exec(location.search)?.slice(1).map(Number);
@@ -965,7 +1408,7 @@ const Chateau = (() => {
     const fillPoly = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach((c, i) => { const s = scr(c); i ? ctx.lineTo(s[0], s[1]) : ctx.moveTo(s[0], s[1]); }); ctx.closePath(); ctx.fill(); };
     for (const [, it] of list) {
       const fp = it.ground ? ease(prog / 1.2) : ease((prog - it.t0 - .35) / 1);
-      if (it.poly && fp > 0) {
+      if (it.poly && fp > 0 && it.fill !== "none") {
         const cs = it.poly.map(cam);
         let b = 1;
         if (!it.ground) {
@@ -992,6 +1435,7 @@ const Chateau = (() => {
       }
       for (const k in B) { const a = B[k]; ctx.beginPath(); for (let i = 0; i < a.length; i += 4) { ctx.moveTo(a[i], a[i + 1]); ctx.lineTo(a[i + 2], a[i + 3]); } ctx.globalAlpha = ALPHA[k]; ctx.strokeStyle = C[k]; ctx.lineWidth = WID[k]; ctx.stroke(); }
       if (it.tree && fp > 0) drawTree(it.tree, cam, scr, F, fp);
+      if (it.bulbs && fp > 0) for (const [i, q] of it.bulbs.entries()) { const p = scr(cam(q)), tw = .55 + .45 * Math.sin(tt * 1.3 + i * 2.1); ctx.globalAlpha = fp * tw; ctx.fillStyle = "#F2B53A"; ctx.beginPath(); ctx.arc(p[0], p[1] + 2, 2.2, 0, Math.PI * 2); ctx.fill(); }
       if (it.fig && fp > 0) drawFig(it.fig, cam, scr, F, fp);
     }
     ctx.globalAlpha = 1;
@@ -1012,13 +1456,20 @@ const Chateau = (() => {
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { size(); req(); });
   new MutationObserver(() => { size(); req(); }).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
   vel = reduce ? 0 : .07;
-  return {wake() { size(); req(); }};
+  return {wake() { size(); req(); }, restart() { t0 = performance.now(); size(); req(); }};
 })();
 
 route();
 render();
-refresh();
-if (S.shared) setInterval(() => { if (!document.hidden && !document.querySelector("[data-up-busy]")) refresh(); }, 12000);
+if (!me || !myHash) showGate();
+refresh().then(async () => {
+  if (!me || !myHash) return;
+  try { if (await login(me, myHash) === "bad") { logout(); render(); showGate(); } } catch {}
+});
+{ let n = 0; setInterval(() => { // synchronisation : toutes les 4 s sur les chambres, 12 s ailleurs
+  n++; if (document.hidden || document.querySelector("[data-up-busy]") || wheel?.spinning || !$("#gate").hidden) return;
+  if ($("#p-chambres").classList.contains("on") || n % 3 === 0) refresh();
+}, 4000); }
 }
 </script>
 </body>
