@@ -467,10 +467,23 @@ const MEMORIES = Array.from({length: 10}, (_, i) => ({
   photo: "",            // ex. "souvenirs/piscine.jpg"
   caption: ["La première soirée", "Le plongeon", "Le match retour", "La grande tablée", "Le réveil difficile", "La partie de cartes", "Le coucher de soleil", "La photo de groupe", "Le barbecue", "Le dernier matin"][i]
 }));
+// Portraits (dossier photos/).
+const PHOTOS = {
+  "Aymeric Boré": "photos/bore.jpg",
+  "Matthieu Doucet": "photos/doucet.jpg",
+  "Gustave Dumas": "photos/dumas.jpg",
+  "Rayan Hakkakian": "photos/hakkakian.jpg",
+  "Louis Palau": "photos/palau.jpg",
+  "Nicolas Parnet": "photos/parnet.jpg",
+  "Gauthier Rioublanc": "photos/rioublanc.jpg",
+  "Quentin Sachot": "photos/sachot.jpg",
+  "Dimitri Samson": "photos/samson.jpg",
+  "Samih Zoubeiri": "photos/zoubeiri.jpg"
+};
 // Triés par nom de famille. Le nom complet sert d'identifiant : ne pas le modifier une fois le site partagé.
 const PEOPLE = ["Victoria Barry", "Constance Bigot", "Aymeric Boré", "Charlotte Cipriani", "Juliette Claeys", "Matthieu Doucet", "Gustave Dumas", "Isaure de Grandcourt", "Rayan Hakkakian", "Charlotte Laplanche", "Clara Letouzé", "Raphaelle Levy", "Louis Palau", "Nicolas Parnet", "Félix Piéto", "Gauthier Rioublanc", "Quentin Sachot", "Dimitri Samson", "Mathilde Santus", "Jérémy Vignola", "Thomas Vyskoc", "Samih Zoubeiri"].map(name => ({
   name,
-  photo: "",            // ex. "photos/prenom.jpg"
+  photo: PHOTOS[name] || "",
   room: "",
   then: "",             // il y a dix ans
   now: ""               // aujourd'hui
