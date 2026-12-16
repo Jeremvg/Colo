@@ -405,7 +405,7 @@ body.gated{overflow:hidden}
     <div class="carnet" id="carnet">
       <div class="carnet-h"><h2>Le carnet des chambres</h2><p class="mute">Toutes les chambres du château, à découvrir avant le tirage. La roue décide, le carnet garde la trace.</p></div>
       <div class="rooms" id="rooms"></div>
-      <p class="note" style="margin-top:22px">Noms, descriptions et photos d'exemple, en attendant les vrais.</p>
+      <p class="note" style="margin-top:22px">Photos à venir.</p>
     </div>
   </div>
 </section>
@@ -509,18 +509,16 @@ const SCENARIOS = [
     {id:"prod", name:"Le producteur", desc:"Pense déjà au prochain week-end.", lines:["On garde le château pour 2037, je pose une option dès ce soir.","Le budget ? Il est dans le pastis."]}
    ]}
 ];
-// Le carnet des chambres. Les numéros doivent être ceux de la table "rooms" de la base (1 à 10 par défaut).
+// Le carnet des chambres. Numéros et places = ceux de la table "rooms" de la base.
+// places : nombre de binômes que la chambre peut accueillir. photo : ex. "chambres/1.jpg"
 const ROOMS = [
-  {num: 1, name: "La tour nord", desc: "Tout en haut de l'escalier en colimaçon, vue sur le parc et les cèdres.", beds: "Lit double", photo: ""},
-  {num: 2, name: "La tour sud", desc: "La jumelle de la tour nord, avec le soleil du soir sur la piscine.", beds: "Lit double", photo: ""},
-  {num: 3, name: "La chambre bleue", desc: "Papier peint d'époque, parquet qui craque, cheminée en marbre.", beds: "Lit double", photo: ""},
-  {num: 4, name: "Les combles", desc: "Sous la charpente, poutres apparentes et lucarne sur les toits.", beds: "Deux lits simples", photo: ""},
-  {num: 5, name: "La chambre du cèdre", desc: "Les fenêtres donnent directement sur le grand cèdre.", beds: "Lit double", photo: ""},
-  {num: 6, name: "La bibliothèque", desc: "Des étagères pleines de vieux livres, idéal pour les insomniaques.", beds: "Deux lits simples", photo: ""},
-  {num: 7, name: "La chambre piscine", desc: "Au rez-de-chaussée, à dix pas du plongeoir.", beds: "Lit double", photo: ""},
-  {num: 8, name: "Le grand salon", desc: "La plus vaste, avec un canapé pour les siestes de l'après-midi.", beds: "Lit double", photo: ""},
-  {num: 9, name: "La chambre d'angle", desc: "Deux fenêtres, deux vues, le lever et le coucher du soleil.", beds: "Deux lits simples", photo: ""},
-  {num: 10, name: "La petite verte", desc: "Petite mais douillette, au calme au bout du couloir.", beds: "Deux lits simples", photo: ""}
+  {num: 1, name: "Lit king size", desc: "Une chambre pour un binôme.", beds: "1 lit king size", places: 1, photo: ""},
+  {num: 2, name: "Deux lits simples", desc: "Une chambre pour un binôme, chacun son lit.", beds: "2 lits simples", places: 1, photo: ""},
+  {num: 3, name: "Lit king size", desc: "Une chambre pour un binôme.", beds: "1 lit king size", places: 1, photo: ""},
+  {num: 4, name: "Lit king size", desc: "Une chambre pour un binôme.", beds: "1 lit king size", places: 1, photo: ""},
+  {num: 5, name: "Lit king size", desc: "Une chambre pour un binôme.", beds: "1 lit king size", places: 1, photo: ""},
+  {num: 6, name: "Le dortoir", desc: "La grande chambre partagée : deux binômes, ambiance colo garantie.", beds: "3 lits simples, 1 matelas au sol", places: 2, photo: ""},
+  {num: 7, name: "Le second dortoir", desc: "Même formule que la 6 : deux binômes sous le même toit.", beds: "3 lits simples, 1 matelas au sol", places: 2, photo: ""}
 ];
 /* ===== fin du contenu ===== */
 
@@ -565,8 +563,8 @@ const S = CONFIG.supabaseUrl && CONFIG.supabaseKey ? (() => {
     },
     async rooms() {
       const g = tb => fetch(`${u}/rest/v1/${tb}?select=*`, {headers: h}).then(ok).then(r => r.json());
-      const [c, d] = await Promise.all([g("room_choices"), g("room_draws")]);
-      return {choices: c, draws: d};
+      const [c, d, r] = await Promise.all([g("room_choices"), g("room_draws"), g("rooms").catch(() => [])]);
+      return {choices: c, draws: d, rooms: r};
     }
   };
 })() : (() => {
@@ -594,7 +592,7 @@ const S = CONFIG.supabaseUrl && CONFIG.supabaseKey ? (() => {
         if (x) out = x.room;
         else {
           const p = d.choices[a.p_name]; if (!p || d.choices[p] !== a.p_name) E("pas_de_binome");
-          const free = ROOMS.map(r => r.num).filter(n => !d.draws.some(y => y.room === n)); if (!free.length) E("plus_de_chambre");
+          const free = ROOMS.filter(r => d.draws.filter(y => y.room === r.num).length < (r.places || 1)).map(r => r.num); if (!free.length) E("plus_de_chambre");
           out = free[Math.floor(Math.random() * free.length)]; const [pa, pb] = [a.p_name, p].sort();
           d.draws.push({room: out, a: pa, b: pb, drawn_at: new Date().toISOString()});
         }
@@ -853,6 +851,9 @@ const choiceOf = n => R.choices.find(c => c.name === n)?.partner || "";
 const mutual = (a, b) => !!a && !!b && choiceOf(a) === b && choiceOf(b) === a;
 const roomOf = num => ROOMS.find(r => r.num === num) || {num, name: "Chambre " + num, desc: "", beds: "", photo: ""};
 const other = (d, n) => d.a === n ? d.b : d.a;
+const placesOf = num => R.rooms?.find(r => r.num === num)?.places ?? roomOf(num).places ?? 1;
+const freeRooms = (extra) => ROOMS.map(r => r.num).filter(n => n === extra || R.draws.filter(d => d.room === n).length < placesOf(n));
+const totalPlaces = () => ROOMS.reduce((t, r) => t + placesOf(r.num), 0);
 function roomLine(n) {
   const d = drawOf(n); if (d) return `N° ${d.room}, ${roomOf(d.room).name}, avec ${other(d, n)}`;
   const c = choiceOf(n); if (mutual(n, c)) return `Binôme avec ${c}, tirage à faire`;
@@ -861,18 +862,19 @@ function roomLine(n) {
 const av = (n, cls = "") => n ? `<span class="av ${cls}">${face(personOf(n))}</span>` : `<span class="av empty">?</span>`;
 const bedSvg = `<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M10 64V22M110 64V40M10 50h100M10 40h100"/><rect x="18" y="30" width="22" height="10" rx="4"/><rect x="44" y="30" width="22" height="10" rx="4"/><path d="M70 40c10-8 26-8 40 0M10 64h8M102 64h8"/><path d="M84 12h18v12H84zM93 24v16" stroke-dasharray="2 3"/></svg>`;
 function renderRooms() {
-  const free = ROOMS.filter(r => !R.draws.some(d => d.room === r.num)).length;
-  $("#tRooms").textContent = `${R.draws.length}/${ROOMS.length}`;
-  $("#tRoomsTxt").textContent = R.draws.length ? `chambres tirées au sort, ${free} encore libre${free > 1 ? "s" : ""}.` : "chambres tirées pour l'instant. Choisis ton binôme.";
+  const free = freeRooms().length;
+  $("#tRooms").textContent = `${R.draws.length}/${totalPlaces()}`;
+  $("#tRoomsTxt").textContent = R.draws.length ? `binômes logés par la roue, ${free} chambre${free > 1 ? "s" : ""} encore disponible${free > 1 ? "s" : ""}.` : "binômes logés pour l'instant. Choisis ton binôme.";
   // carnet (visible par tous, indépendant du tirage)
   $("#rooms").innerHTML = ROOMS.map(r => {
-    const d = R.draws.find(x => x.room === r.num), mine = d && (d.a === me || d.b === me);
+    const ds = R.draws.filter(x => x.room === r.num), mine = ds.some(d => d.a === me || d.b === me), left = placesOf(r.num) - ds.length;
     return `<article class="room${mine ? " mine" : ""}" id="room-${r.num}">
       <div class="rpic"><div>${r.photo ? `<img src="${esc(r.photo)}" alt="Chambre ${r.num}" loading="lazy">` : bedSvg}</div><small>${esc(r.beds || "")}</small></div>
       <div class="rnum"><span class="mono mute">Chambre</span><b>N° ${r.num}</b></div>
       <h3>${esc(r.name)}</h3>
       ${r.desc ? `<p class="mute">${esc(r.desc)}</p>` : ""}
-      ${d ? `<span class="stamp">${mine ? "Ta chambre · " : ""}${esc(d.a)} &amp; ${esc(d.b)}</span>` : `<span class="free">Encore libre</span>`}
+      ${ds.map(d => `<span class="stamp">${d.a === me || d.b === me ? "Ta chambre · " : ""}${esc(d.a)} &amp; ${esc(d.b)}</span>`).join("")}
+      ${left > 0 ? `<span class="free">${placesOf(r.num) > 1 ? `${left} place${left > 1 ? "s" : ""} de binôme libre${left > 1 ? "s" : ""}` : "Encore libre"}</span>` : ""}
     </article>`;
   }).join("");
   // binômes
@@ -945,10 +947,10 @@ let wheel = null;
 function cssColor(v) { const i = document.createElement("i"); i.style.color = `var(${v})`; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; }
 function openWheel() {
   if (!need()) return;
-  const free = ROOMS.map(r => r.num).filter(n => !R.draws.some(d => d.room === n));
+  const free = freeRooms();
   wheel = {segs: free, rot: 0, spinning: false};
   $("#wRes").innerHTML = ""; $("#wGo").hidden = false; $("#wGo").disabled = !free.length;
-  $("#wSub").textContent = free.length ? `${free.length} chambre${free.length > 1 ? "s" : ""} encore libre${free.length > 1 ? "s" : ""}, chacune avec exactement la même chance. Un seul lancer pour vous deux.` : "Toutes les chambres sont déjà attribuées.";
+  $("#wSub").textContent = free.length ? `${free.length} chambre${free.length > 1 ? "s" : ""} encore disponible${free.length > 1 ? "s" : ""}, chacune avec exactement la même chance. Un seul lancer pour vous deux.` : "Toutes les chambres sont déjà attribuées.";
   $("#dlgWheel").showModal(); drawWheel();
 }
 function drawWheel() {
@@ -985,7 +987,7 @@ async function spin() {
   } catch (e) { wheel.spinning = false; $("#wGo").disabled = false; $("#wSub").textContent = errOf(e); await refresh(); return; }
   await refresh(true);
   // la roue montre les chambres qui étaient libres juste avant ce tirage
-  wheel.segs = ROOMS.map(r => r.num).filter(n => n === room || !R.draws.some(d => d.room === n));
+  wheel.segs = freeRooms(room);
   if (!wheel.segs.includes(room)) wheel.segs.push(room);
   drawWheel();
   const n = wheel.segs.length, st = 2 * Math.PI / n, k = wheel.segs.indexOf(room), base = wheel.rot, TAU = Math.PI * 2;
