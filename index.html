@@ -1491,10 +1491,10 @@ const Chateau = (() => {
   // ---------- mobilier blanc
   function legs(x0, x1, z0, z1, y) { grp(null, "none", -.3); for (const [x, z] of [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]) add("t", [x, 0, z], [x, y, z]); }
   function chair(x, z, back) { box(x - .55, x + .55, .4, .7, z - .55, z + .55, "wall"); const zb = z + back * .55; box(x - .55, x + .55, .7, 1.7, Math.min(zb, zb - back * .18), Math.max(zb, zb - back * .18), "wall", .1); }
-  legs(-9.5, .5, 15.4, 16.6, .95); box(-10, 1, .95, 1.08, 15.1, 16.9, "cloth");
-  for (const x of [-8.8, -6.3, -3.8, -1.3]) { chair(x, 13.9, -1); chair(x, 18.1, 1); }
-  // petit salon à gauche de la table : deux canapés face à face, deux fauteuils, table basse, guirlande
-  { const cx = -18.2, cz = 16;
+  legs(-2, 8, 15.4, 16.6, .95); box(-2.5, 8.5, .95, 1.08, 15.1, 16.9, "cloth");
+  for (const x of [-1.3, 1.2, 3.7, 6.2]) { chair(x, 13.9, -1); chair(x, 18.1, 1); }
+  // petit salon à gauche, devant la partie gauche du logis : deux canapés face à face, deux fauteuils, table basse, guirlande
+  { const cx = -8.5, cz = 16;
     grp(null, "none", 0, true); add("g", ...ring([cx, 0, cz], 3.6, 48), [cx + 3.6, 0, cz]); add("g", ...ring([cx, 0, cz], 3.3, 48), [cx + 3.3, 0, cz]);
     box(cx - .8, cx + .8, .35, .5, cz - .6, cz + .6, "wall"); legs(cx - .7, cx + .7, cz - .5, cz + .5, .35);
     for (const sd of [-1, 1]) { const x = cx + sd * 2.6; // canapés
@@ -1505,7 +1505,7 @@ const Chateau = (() => {
     for (const sd of [-1, 1]) { const z = cz + sd * 2.5; // fauteuils
       box(cx - .65, cx + .65, .25, .6, Math.min(z, z + sd * .8), Math.max(z, z + sd * .8), "wall", 0, "l");
       box(cx - .65, cx + .65, .25, 1.35, Math.min(z + sd * .8, z + sd * 1.05), Math.max(z + sd * .8, z + sd * 1.05), "wall", .1, "l"); }
-    grp(null, "none", -.2); const A = [-22.2, 0, 12.6], B = [-13.8, 0, 19.6];
+    grp(null, "none", -.2); const A = [-12.5, 0, 12.6], B = [-4.5, 0, 19.6];
     add("t", A, [A[0], 4.2, A[2]]); add("t", B, [B[0], 4.2, B[2]]);
     const gl = []; for (let i = 0; i <= 24; i++) { const t = i / 24; gl.push([A[0] + (B[0] - A[0]) * t, 4.1 - Math.sin(t * Math.PI) * 1.1, A[2] + (B[2] - A[2]) * t]); } add("w", ...gl);
     cur.bulbs = gl.filter((_, i) => i % 2 === 1); }
@@ -1520,7 +1520,7 @@ const Chateau = (() => {
   for (const gx of [-10, 14]) { grp(null, "none", 0); const d = gx < 0 ? -1.1 : 1.1; add("t", [gx, 0, -27.5], [gx, 2.1, -27.5], [gx, 2.1, -23.5], [gx, 0, -23.5]); add("g", [gx, 2.1, -27.5], [gx + d, 0, -27.5]); add("g", [gx, 2.1, -23.5], [gx + d, 0, -23.5]); add("g", [gx + d, 0, -27.5], [gx + d, 0, -23.5]); }
 
   // ---------- arbres (dessinés à l'écran, plantés en 3D)
-  const trees = [["round", 26, -16, 4.2], ["round", -27, -14, 4.8], ["round", 31, 10, 3.8], ["round", -22, -31, 4.4], ["round", 24, -31, 3.9], ["round", -31, 4, 3.6], ["round", 25, 28, 3.4], ["round", -14, 30, 3.6],
+  const trees = [["round", 26, -16, 4.2], ["round", -27, -14, 4.8], ["round", 31, 10, 3.8], ["round", -22, -31, 4.4], ["round", 24, -31, 3.9], ["round", -31, 4, 3.6], ["round", 25, 28, 3.4], ["round", -20, 29, 3.6],
     ["cone", -27, 24, 2.6], ["cone", -31, 19, 2.1], ["cone", 22, 22, 1.9], ["palm", 22, 13.5, 1]];
   for (const [kind, x, z, r] of trees) { grp(null, "none", 0); cur.tree = {kind, c: [x, 0, z], r}; }
 
@@ -1563,7 +1563,7 @@ const Chateau = (() => {
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const pick = a => a[Math.floor(rnd() * a.length)];
   // obstacles au sol (x0, x1, z0, z1) : logis, tours, table, salon, piscine, table de cartes
-  const OBS = [[-12.5, 8.5, -7, 7], [7.5, 18.5, -8.5, 8.5], [15.5, 22.7, -12.3, 12.3], [-10.4, 1.4, 13, 19], [-22, -14.4, 12.2, 19.8], [-2, 7, 25.2, 42.8], [-28.8, -23.2, -6.8, -1.2]];
+  const OBS = [[-12.5, 8.5, -7, 7], [7.5, 18.5, -8.5, 8.5], [15.5, 22.7, -12.3, 12.3], [-2.9, 8.9, 13, 19], [-12.3, -4.7, 12.2, 19.8], [-2, 7, 25.2, 42.8], [-28.8, -23.2, -6.8, -1.2]];
   const inBox = (x, z, o, m = 0) => x > o[0] - m && x < o[1] + m && z > o[2] - m && z < o[3] + m;
   const free = (x, z) => Math.hypot(x, z - 4) < 37 && !OBS.some(o => inBox(x, z, o, .6));
   const hits = (a, b, o) => {
@@ -1588,10 +1588,10 @@ const Chateau = (() => {
     const out = []; for (let v = n - 1; v > 0; v = pr[v]) out.unshift(N[v].slice()); return out;
   };
   const spot = (c, r) => { for (let i = 0; i < 60; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * r, x = c[0] + Math.cos(a) * d, z = c[2] + Math.sin(a) * d; if (free(x, z)) return [x, 0, z]; } return [0, 0, 22]; };
-  const TABLE = [-4.5, 0, 16], LOUNGE = [-18.2, 0, 16], CARDS = [-26, 0, -4];
+  const TABLE = [3, 0, 16], LOUNGE = [-8.5, 0, 16], CARDS = [-26, 0, -4];
   const SEATS = [
-    ...[-8.8, -6.3, -3.8, -1.3].flatMap(x => [{p: [x, 0, 13.9], k: "sit", look: TABLE}, {p: [x, 0, 18.1], k: "sit", look: TABLE}]),
-    ...[[-20.6, 15.2], [-20.6, 16.8], [-15.8, 15.2], [-15.8, 16.8], [-18.2, 13.3], [-18.2, 18.7]].map(([x, z]) => ({p: [x, -.35, z], k: "sit", look: LOUNGE})),
+    ...[-1.3, 1.2, 3.7, 6.2].flatMap(x => [{p: [x, 0, 13.9], k: "sit", look: TABLE}, {p: [x, 0, 18.1], k: "sit", look: TABLE}]),
+    ...[[-10.9, 15.2], [-10.9, 16.8], [-6.1, 15.2], [-6.1, 16.8], [-8.5, 13.3], [-8.5, 18.7]].map(([x, z]) => ({p: [x, -.35, z], k: "sit", look: LOUNGE})),
     ...[[-26, -6.2], [-26, -1.8], [-28.2, -4], [-23.8, -4]].map(([x, z]) => ({p: [x, 0, z], k: "cards", look: CARDS})),
     {p: [-4.2, .42, 32.3], k: "lie"}, {p: [9.2, .42, 33.3], k: "read"}
   ];
@@ -1604,7 +1604,7 @@ const Chateau = (() => {
       const A = t.k === "cards" ? ["cards", "cards2"] : ["sit", "sit2"];
       return [{type: "go", to: [t.p[0], 0, t.p[2]]}, {type: "act", A: A[0], B: A[1], sp: .25 + rnd() * .2, dur: 14 + rnd() * 26, at: t.p, look: t.look}, {type: "free", slot: t}]; }],
     lounger: [1, m => { const s = SEATS.filter(s => !s.who && (s.k === "lie" || s.k === "read")); if (!s.length) return null; const t = pick(s); t.who = m;
-      return [{type: "go", to: [t.p[0] + .6, 0, t.p[2]]}, {type: "act", A: t.k, B: t.k + "2", sp: .2, dur: 18 + rnd() * 30, at: t.p}, {type: "free", slot: t}]; }],
+      return [{type: "go", to: [t.p[0] + .6, 0, t.p[2]]}, {type: "act", A: t.k, B: t.k + "2", sp: .2, dur: 18 + rnd() * 30, at: t.p, lay: 1}, {type: "free", slot: t}]; }],
     chat: [2.6, m => { const to = spot(pick(HOT), 4.5); return [{type: "go", to}, {type: "act", A: "stand", B: rnd() < .25 ? "cheer" : "stand2", sp: .4 + rnd() * .5, dur: 6 + rnd() * 14, at: to, look: "near", stand: 1}]; }],
     stroll: [2, m => { const to = spot([0, 0, 4], 36); return [{type: "go", to}, {type: "act", A: "stand", B: "stand2", sp: .3, dur: 1.5 + rnd() * 3, at: to, stand: 1}]; }],
     foot: [1.7, m => agents.filter(a => a.q[0]?.type === "foot" || a.q[1]?.type === "foot").length >= 6 ? null : [{type: "go", to: fieldPt()}, {type: "foot", dur: 20 + rnd() * 30}]],
@@ -1639,7 +1639,7 @@ const Chateau = (() => {
   function stepAgent(m, dt, t) {
     if (!m.q.length) m.q = choose(m);
     const s = m.q[0];
-    m.show = 1; m.look = null; m.swim = 0; m.shadow = 0;
+    m.show = 1; m.look = null; m.swim = 0; m.shadow = 0; m.lay = 0;
     if (s.type === "go") {
       s.path ||= wayTo(m.cur, s.to);
       const run = s.gait === "run", mv = (s.sp || m.walk) * dt;
@@ -1649,7 +1649,7 @@ const Chateau = (() => {
       s.el = (s.el || 0) + dt; m.cur = s.at.slice(); m.dir = null;
       let f; if (s.mode === "strum") f = (Math.sin(t * s.sp) + 1) / 2 * sm(Math.sin(t * .4 + m.ph0) * 2 + .6);
       else f = sm(Math.sin(t * s.sp + m.ph0) * 1.6 - .5) * (.85 + .15 * Math.sin(t * 2.3 + m.ph0));
-      m.pose = lerp(POSE[s.A], POSE[s.B], f); m.look = s.look === "near" ? nearest(m) : s.look || null; m.shadow = s.stand;
+      m.pose = lerp(POSE[s.A], POSE[s.B], f); m.lay = s.lay || 0; m.look = s.look === "near" ? nearest(m) : s.look || null; m.shadow = s.stand;
       if (s.el >= s.dur) m.q.shift();
     } else if (s.type === "hide") { s.el = (s.el || 0) + dt; m.show = 0; if (s.el >= s.dur) m.q.shift(); }
     else if (s.type === "free") { s.slot.who = null; m.q.shift(); }
@@ -1765,8 +1765,11 @@ const Chateau = (() => {
     const sx = p => scr(cam(p))[0];
     if (m.look) { const d = sx(m.look) - a[0]; if (Math.abs(d) > 1) m.fl = Math.sign(d); }
     else if (m.dir) { const d = sx([m.cur[0] + m.dir[0] * .5, m.cur[1], m.cur[2] + m.dir[1] * .5]) - a[0]; if (Math.abs(d) > .05) m.fl = Math.sign(d) * (m.swim ? -1 : 1); }
-    const fl = m.fl || 1, X = x => a[0] + x * fl * k, Y = y => a[1] - y * k, P = m.pose;
-    const path = ln => { ctx.beginPath(); ctx.moveTo(X(ln[0]), Y(ln[1])); for (let i = 2; i < ln.length; i += 2) ctx.lineTo(X(ln[i]), Y(ln[i + 1])); };
+    // allongé sur un transat : le corps suit l'axe du transat (tête vers le dossier), projeté en 3D
+    if (m.lay) m.fl = 1;
+    const fl = m.fl || 1, P = m.pose, LS = 1.25;
+    const Pt = m.lay ? (x, y) => scr(cam([m.cur[0], m.cur[1] + y * LS, m.cur[2] + x * LS])) : (x, y) => [a[0] + x * fl * k, a[1] - y * k];
+    const path = ln => { ctx.beginPath(); ctx.moveTo(...Pt(ln[0], ln[1])); for (let i = 2; i < ln.length; i += 2) ctx.lineTo(...Pt(ln[i], ln[i + 1])); };
     ctx.lineCap = ctx.lineJoin = "round";
     if (m.shadow) { const g = scr(cam([m.cur[0], 0, m.cur[2]])); ctx.globalAlpha = fp * .45; ctx.strokeStyle = C.g; ctx.lineWidth = .6; ctx.beginPath(); ctx.ellipse(g[0], g[1], .5 * k, .11 * k, 0, 0, Math.PI * 2); ctx.stroke(); }
     ctx.globalAlpha = fp * .9; ctx.strokeStyle = C.l;
@@ -1775,12 +1778,12 @@ const Chateau = (() => {
     if (P.a[1]) { ctx.lineWidth = lw * .85; path(P.a[1]); ctx.stroke(); }
     // buste : fuseau papier cerné d'encre (certains teintés du bleu du toit)
     const [x1, y1, x2, y2] = P.t, ddx = x2 - x1, ddy = y2 - y1, L = Math.hypot(ddx, ddy) || 1, nx = -ddy / L, ny = ddx / L, sw = .17, hw = .12;
-    ctx.beginPath(); ctx.moveTo(X(x1 + nx * sw), Y(y1 + ny * sw)); ctx.quadraticCurveTo(X(x1 - ddx * .12), Y(y1 - ddy * .12), X(x1 - nx * sw), Y(y1 - ny * sw));
-    ctx.lineTo(X(x2 - nx * hw), Y(y2 - ny * hw)); ctx.lineTo(X(x2 + nx * hw), Y(y2 + ny * hw)); ctx.closePath();
+    ctx.beginPath(); ctx.moveTo(...Pt(x1 + nx * sw, y1 + ny * sw)); ctx.quadraticCurveTo(...Pt(x1 - ddx * .12, y1 - ddy * .12), ...Pt(x1 - nx * sw, y1 - ny * sw));
+    ctx.lineTo(...Pt(x2 - nx * hw, y2 - ny * hw)); ctx.lineTo(...Pt(x2 + nx * hw, y2 + ny * hw)); ctx.closePath();
     ctx.fillStyle = m.tint ? mix(RGB.bg, RGB.h, dark ? .3 : .2) : C.bg; ctx.fill(); ctx.lineWidth = Math.max(.7, k * .035); ctx.stroke();
     ctx.lineWidth = lw * .85; if (P.a[0]) { path(P.a[0]); ctx.stroke(); }
     if (P.x.length) { ctx.lineWidth = Math.max(.6, k * .03); ctx.fillStyle = C.bg; for (const ln of P.x) { path(ln); if (ln.length > 4) ctx.fill(); ctx.stroke(); } }
-    const hr = .19 * k, hx = X(P.h[0]), hy = Y(P.h[1]);
+    const hr = .19 * k * (m.lay ? .8 : 1), [hx, hy] = Pt(P.h[0], P.h[1]);
     if (m.long) { ctx.fillStyle = C.h; ctx.globalAlpha = fp * .75; ctx.beginPath(); ctx.moveTo(hx - fl * hr * .2, hy - hr); ctx.quadraticCurveTo(hx - fl * hr * 1.6, hy - hr * .2, hx - fl * hr * 1.1, hy + hr * 1.9); ctx.lineTo(hx - fl * hr * .3, hy + hr * 1.2); ctx.closePath(); ctx.fill(); ctx.globalAlpha = fp * .9; }
     ctx.fillStyle = C.bg; ctx.strokeStyle = C.l; ctx.lineWidth = Math.max(.75, k * .04); ctx.beginPath(); ctx.arc(hx, hy, hr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = C.h; ctx.globalAlpha = fp * .8; ctx.beginPath(); ctx.arc(hx, hy - hr * .02, hr * 1.04, Math.PI * (fl > 0 ? 1.02 : 1.12), Math.PI * (fl > 0 ? 1.88 : 1.98)); ctx.closePath(); ctx.fill();
