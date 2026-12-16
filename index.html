@@ -688,8 +688,9 @@ const S = CONFIG.supabaseUrl && CONFIG.supabaseKey ? (() => {
   return {
     shared: true,
     async load() {
-      const [v, i, t] = await Promise.all(["votes","ideas","takes"].map(tb => fetch(`${u}/rest/v1/${tb}?select=*&order=created_at.asc`, {headers: h}).then(ok).then(r => r.json())));
-      return {votes: v, ideas: i, takes: t};
+      const [v, i, t] = await Promise.all(["votes","ideas?kind=neq.visit&","takes"].map(tb => fetch(`${u}/rest/v1/${tb}${tb.includes("?") ? "" : "?"}select=*&order=created_at.asc`, {headers: h}).then(ok).then(r => r.json())));
+      const vis = me === ADMIN ? await fetch(`${u}/rest/v1/ideas?kind=eq.visit&select=*&order=created_at.desc&limit=3000`, {headers: h}).then(ok).then(r => r.json()).catch(() => []) : [];
+      return {votes: v, ideas: i, takes: t, visits: vis};
     },
     async put(tb, row) { await fetch(`${u}/rest/v1/${tb}`, {method: "POST", headers: {...j, Prefer: "resolution=ignore-duplicates"}, body: JSON.stringify(row)}).then(ok); },
     async del(tb, id) { await fetch(`${u}/rest/v1/${tb}?id=eq.${encodeURIComponent(id)}`, {method: "DELETE", headers: h}).then(ok); },
@@ -1074,7 +1075,7 @@ async function submitCode(code) {
     if (r === "bad") { const was = gMode; setMode("enter"); gErr(was === "confirm" ? "Quelqu'un vient de créer un code pour ce prénom. Entre le bon code." : "Ce n'est pas le bon code."); }
     else {
       me = gName; myHash = h; ls.set("colo-me", me); ls.set("colo-key", h);
-      hideGate(); toast(r === "created" ? `Bienvenue ${me}, ton code est enregistré.` : `Salut ${me} !`);
+      hideGate(); logVisit(); toast(r === "created" ? `Bienvenue ${me}, ton code est enregistré.` : `Salut ${me} !`);
       if (location.hash === "#chambres") route(); else location.hash = "#chambres";
       render(); refresh(); Chateau.restart();
     }
@@ -1335,7 +1336,7 @@ function renderAdmin(soft) {
   <div class="adm-list">${mems.length ? mems.map(i => `<div class="adm-row"><img class="av" src="${esc(S.url(String(i.descr || "").split("|")[0]))}" alt="" style="object-fit:cover;border-radius:10px">
       <div class="adm-main"><b>${esc(i.title)}</b><span class="mono mute">ajoutée par ${esc(i.name || "?")}</span></div>
       <div class="adm-acts"><button class="btn sm danger" type="button" data-adelmem="${esc(i.id)}">Supprimer</button></div></div>`).join("") : `<p class="mute">Aucune photo ajoutée pour l'instant.</p>`}</div></div>
-  <div class="adm-sec" data-sec="la-bande"><div class="sec" id="adm-p"><h3>Participants</h3><span class="note">${PEOPLE.length} personnes · triées par nom de famille</span></div>
+  <div class="adm-sec" data-sec="la-bande">${visitsHtml()}<div class="sec" id="adm-p"><h3>Participants</h3><span class="note">${PEOPLE.length} personnes · triées par nom de famille</span></div>
   <div class="adm-add" style="margin:0 0 12px"><button class="btn" type="button" id="aCodes">${Object.keys(CODES).length ? "Codes affichés" : "Voir les codes"}</button><span class="note">Visibles par toi seul. Un appareil ne peut créer qu'un code : « Réinitialiser le code » libère aussi l'appareil.</span></div>
   <div class="adm-list">${PEOPLE.map(p => `<div class="adm-row">
       ${av(p.name)}<div class="adm-main"><b>${esc(p.name)}</b><span class="mono mute">${p.name in CODES ? (CODES[p.name] ? `<b class="code">Code ${esc(CODES[p.name])}</b>` : `<b class="code none">Pas encore de code</b>`) + "<br>" : ""}${esc(roomLine(p.name) || (choiceOf(p.name) ? "a choisi " + choiceOf(p.name) : "pas encore de binôme"))}</span></div>
@@ -2038,7 +2039,29 @@ const Chateau = (() => {
 route();
 render();
 if (!me || !myHash) showGate();
+function visitsHtml() {
+  const vs = D.visits || [], when = t => { const d = new Date(t); return d.toLocaleDateString("fr-FR", {day: "numeric", month: "short"}) + " à " + d.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"}); };
+  const devs = new Map();
+  for (const v of vs) { const k = String(v.id).split(":")[1] || v.id; const o = devs.get(k) || {names: new Set(), type: v.title, last: "", days: new Set()}; if (v.name) o.names.add(v.name); o.days.add(v.descr); if (String(v.created_at) > o.last) o.last = String(v.created_at); devs.set(k, o); }
+  const people = new Map();
+  for (const v of vs) if (v.name && String(v.created_at) > (people.get(v.name) || "")) people.set(v.name, String(v.created_at));
+  const anon = [...devs.values()].filter(o => !o.names.size);
+  const absent = PEOPLE.map(p => p.name).filter(n => !people.has(n));
+  return `<div class="sec"><h3>Visites</h3><span class="note">${devs.size} appareil${devs.size > 1 ? "s" : ""} · ${people.size} personne${people.size > 1 ? "s" : ""} identifiée${people.size > 1 ? "s" : ""} · ${anon.length} visiteur${anon.length > 1 ? "s" : ""} pas encore identifié${anon.length > 1 ? "s" : ""}</span></div>
+  <div class="adm-list" style="margin-bottom:12px">${people.size ? [...people].sort((a, b) => b[1].localeCompare(a[1])).map(([n, t]) => `<div class="adm-row">${av(n)}<div class="adm-main"><b>${esc(n)}</b><span class="mono mute">dernière visite le ${esc(when(t))}</span></div></div>`).join("") : `<p class="mute">Personne ne s'est encore identifié sur le site.</p>`}
+  ${anon.length ? `<p class="mute" style="margin-top:8px">Sans code : ${anon.sort((a, b) => b.last.localeCompare(a.last)).map(o => `${esc(o.type)} (${esc(when(o.last))})`).join(" · ")}</p>` : ""}
+  ${absent.length ? `<p class="mute" style="margin-top:8px">Pas encore venus avec leur code : ${absent.map(esc).join(", ")}</p>` : ""}</div>`;
+}
+async function logVisit() {
+  if (!S.shared) return;
+  const ua = navigator.userAgent, day = new Date().toISOString().slice(0, 10);
+  const dtype = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : "Ordinateur";
+  const id = `visit:${DEV}:${day}:${me ? slug(me) : "anon"}`;
+  if (sessionStorage.getItem("colo-v") === id) return;
+  try { await S.put("ideas", {id, kind: "visit", title: dtype, descr: day, name: me || ""}); sessionStorage.setItem("colo-v", id); } catch {}
+}
 refresh().then(async () => {
+  logVisit();
   if (!me || !myHash) return;
   try { if (await login(me, myHash) === "bad") { logout(); render(); showGate(); } } catch {}
 });
