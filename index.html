@@ -343,7 +343,7 @@ body.gated{overflow:hidden}
       <p>Vingt-deux têtes, une fiche chacune. Clique sur quelqu'un pour voir sa chambre, ses votes et ses castings.</p>
     </div>
     <div class="people" id="people"></div>
-    <p class="note" style="margin-top:14px">Prénoms et photos d'exemple, en attendant ceux de Jerem.</p>
+    <p class="note" style="margin-top:14px">Photos à venir.</p>
   </div>
 </section>
 
@@ -467,8 +467,9 @@ const MEMORIES = Array.from({length: 10}, (_, i) => ({
   photo: "",            // ex. "souvenirs/piscine.jpg"
   caption: ["La première soirée", "Le plongeon", "Le match retour", "La grande tablée", "Le réveil difficile", "La partie de cartes", "Le coucher de soleil", "La photo de groupe", "Le barbecue", "Le dernier matin"][i]
 }));
-const PEOPLE = Array.from({length: 22}, (_, i) => ({
-  name: "Prénom " + String(i + 1).padStart(2, "0"),
+// Triés par nom de famille. Le nom complet sert d'identifiant : ne pas le modifier une fois le site partagé.
+const PEOPLE = ["Victoria Barry", "Constance Bigot", "Aymeric Boré", "Charlotte Cipriani", "Juliette Claeys", "Matthieu Doucet", "Gustave Dumas", "Isaure de Grandcourt", "Rayan Hakkakian", "Charlotte Laplanche", "Clara Letouzé", "Raphaelle Levy", "Louis Palau", "Nicolas Parnet", "Félix Piéto", "Gauthier Rioublanc", "Quentin Sachot", "Dimitri Samson", "Mathilde Santus", "Jérémy Vignola", "Thomas Vyskoc", "Samih Zoubeiri"].map(name => ({
+  name,
   photo: "",            // ex. "photos/prenom.jpg"
   room: "",
   then: "",             // il y a dix ans
