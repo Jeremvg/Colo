@@ -180,7 +180,9 @@ textarea{min-height:80px;resize:vertical}
 .sc.lead{box-shadow:6px 6px 0 var(--blue);border-color:var(--blue)}
 .sc .meta{display:flex;justify-content:space-between;gap:10px;color:var(--mute)}
 .sc h3{font-size:28px}
-.sc .short{font-family:'Instrument Serif',serif;font-style:italic;font-size:21px;line-height:1.2;color:var(--blue)}
+.sc .long summary{cursor:pointer;color:var(--blue);font-size:15px;list-style:none}.sc .long summary::-webkit-details-marker{display:none}
+.sc .long summary::before{content:'+ '}.sc .long[open] summary::before{content:'− '}
+.sc .long p{margin-top:8px;font-size:15px;line-height:1.55;color:var(--mute)}
 .sc .roles{display:flex;flex-wrap:wrap;gap:6px}
 .sc .roles span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
 .sc .foot{margin-top:auto;display:grid;gap:10px}
@@ -455,7 +457,6 @@ body.gated{overflow:hidden}
     <div class="adm-zone adm-inline" id="ai-le-film" hidden></div>
     <div class="steps" id="filmSteps"><span>1 · Vote du scénario</span><span>2 · Casting filmé</span><span>3 · Tournage au château</span></div>
     <div class="scen" id="scen"></div>
-    <p class="note" style="margin-top:12px">Trois scénarios d'exemple, à remplacer par les vôtres.</p>
     <div class="casting" id="casting"></div>
   </div>
 </section>
@@ -883,8 +884,7 @@ function render() {
     return `<article class="sc${isLead ? " lead" : ""}">
       <div class="meta mono"><span>${esc(s.genre)}</span><span>${esc(s.dur)}</span></div>
       <h3 class="serif">${esc(s.title)}</h3>
-      ${s.short ? `<p class="short">${esc(s.short)}</p>` : ""}
-      <p>${esc(s.pitch)}</p>
+      ${s.short ? `<p>${esc(s.short)}</p><details class="long"><summary>Lire le scénario détaillé</summary><p>${esc(s.pitch)}</p></details>` : `<p>${esc(s.pitch)}</p>`}
       <div class="roles">${s.roles.map(r => `<span>${esc(r.name)}</span>`).join("")}</div>
       <div class="foot">
         <div class="bar"><div class="tr"><span style="width:${vs.length / Math.max(1, PEOPLE.length) * 100}%"></span></div><span class="mono">${vs.length} vote${vs.length > 1 ? "s" : ""}</span></div>
