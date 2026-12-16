@@ -908,6 +908,7 @@ function render() {
       ${s.short ? `<p>${esc(s.short)}</p><details class="long"><summary>Lire le scénario détaillé</summary><p>${esc(s.pitch)}</p></details>` : `<p>${esc(s.pitch)}</p>`}
       <div class="roles">${s.roles.map(r => `<span>${esc(r.name)}</span>`).join("")}</div>
       <div class="foot">
+        ${vs.length ? `<div class="vfaces">${vs.map(v => `<span class="vf" title="${esc(v.name)}">${face(personOf(v.name))}</span>`).join("")}</div>` : ""}
         <div class="bar"><div class="tr"><span style="width:${vs.length / Math.max(1, PEOPLE.length) * 100}%"></span></div><span class="mono">${vs.length} vote${vs.length > 1 ? "s" : ""}</span></div>
         ${CONFIG.filmChosen ? (isLead ? `<span class="btn pri" aria-disabled="true">Scénario retenu</span>` : "") : `<button class="btn vbtn" type="button" data-vote="film" data-item="${esc(s.id)}" aria-pressed="${mine}">${mine ? "Mon choix" : "Je vote pour celui-là"}</button>`}
       </div>
@@ -1400,6 +1401,7 @@ document.addEventListener("click", async e => {
   else if (t.id === "aFilmSave") await adm("set", {key: "config", data: {...(C.config || {}), filmChosen: $("#aFilm").value || null}}, "Choix du film enregistré");
   else if (t.id === "aScenSave") {
     const list = [...$("#aScen").children].map(c => ({id: c.dataset.id || "s-" + slug(c.querySelector(".t").value) + "-" + Date.now().toString(36), title: c.querySelector(".t").value.trim(), genre: c.querySelector(".g").value.trim(), dur: c.querySelector(".du").value.trim(), short: (c.querySelector(".sh")?.value || "").trim(), pitch: c.querySelector(".p").value.trim(), roles: parseRoles(c.querySelector(".r").value)})).filter(s => s.title);
+    if (list.some(x => x.roles.some(r => r.name.length > 60))) return toast("La case des rôles contient un long texte : un rôle par ligne (Nom | description | répliques). Le scénario détaillé va dans sa propre case.");
     const gone = SCENARIOS.filter(s => !list.some(x => x.id === s.id));
     if (gone.length && !confirm(`Supprimer ${gone.map(s => s.title).join(", ")} ?`)) return;
     await adm("set", {key: "scenarios", data: list}, "Scénarios enregistrés");
