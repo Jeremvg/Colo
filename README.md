@@ -1,4 +1,4 @@
-# Colo X
+# Colo covid
 
 Site du week-end des dix ans au Domaine de Monciaux (4-10 octobre 2027).
 

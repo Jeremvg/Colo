@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colo X</title>
+<title>Colo covid</title>
 <meta name="claude:search" content="Site d'un week-end d'anniversaire entre amis dans un château du Périgord. On y voit le château dessiné en 3D au trait fin, les fiches des participants, des activités à voter et un court-métrage dont on vote le scénario puis on envoie ses castings filmés. Style plan d'architecte, papier quadrillé et encre bleu cobalt.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -52,7 +52,7 @@ section.page.on{display:block}
 
 /* home */
 .hero-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 32px}
-.hero-top h1{font-size:clamp(72px,13vw,148px);line-height:.88;letter-spacing:-.055em}
+.hero-top h1{font-size:clamp(56px,12vw,140px);line-height:.88;letter-spacing:-.055em}
 .hero-top h1 i{font-family:'Instrument Serif',serif;font-weight:400;color:var(--blue);letter-spacing:-.02em}
 .hero-top .lead{max-width:380px;display:grid;gap:8px;padding-bottom:10px}
 .hero-top .lead p{font-size:18px}
@@ -161,7 +161,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 <body>
 <header>
   <div class="wrap">
-    <a class="brand" href="#accueil">Colo <i>X</i></a>
+    <a class="brand" href="#accueil">Colo <i>covid</i></a>
     <nav aria-label="Pages">
       <a href="#accueil">Accueil</a>
       <a href="#la-bande">La bande</a>
@@ -177,15 +177,14 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 <section class="page" id="p-accueil">
   <div class="wrap">
     <div class="hero-top">
-      <h1>Colo <i>X</i></h1>
+      <h1>Colo <i>covid</i></h1>
       <div class="lead">
-        <span class="mono mute">Domaine de Monciaux · 04 → 10.10.2027</span>
-        <p>Dix ans après, la même bande revient au même château. Il se redessine trait par trait, comme nos souvenirs.</p>
+        <span class="mono">Domaine de Monciaux · 24110 Bourrou, Dordogne</span>
+        <span class="mono" style="color:var(--blue)">Du lundi 4 au dimanche 10 octobre 2027</span>
+        <p>Même château, mêmes têtes, un peu moins de cheveux. Six nuits, une piscine, un court-métrage à tourner et aucune excuse valable pour partir avant dimanche.</p>
       </div>
     </div>
     <div class="stage" id="stage">
-      <div class="fig l mono"><span>Fig. 01</span><span>Le château, élévation 3D</span></div>
-      <div class="fig r mono"><span>45.05° N · 0.60° E</span><span>Glisser pour tourner</span></div>
       <canvas id="chateau" aria-label="Le château de Monciaux dessiné en 3D au trait fin, avec ses deux tours à flèche et la piscine" role="img"></canvas>
     </div>
     <div class="chips mono">
@@ -283,7 +282,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 </main>
 
 <p class="mode wrap" id="mode"></p>
-<footer><div class="wrap mono mute"><span>Colo X · 2017 → 2027</span><span>Domaine de Monciaux, Bourrou</span></div></footer>
+<footer><div class="wrap mono mute"><span>Colo covid</span><span>Domaine de Monciaux, Bourrou</span></div></footer>
 
 <dialog id="dlgMe" aria-labelledby="dlgMeT">
   <div class="dlg-top"><h3 id="dlgMeT">Qui es-tu ?</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
@@ -331,24 +330,24 @@ const ACTIVITIES = [
   {id:"gala", title:"Dîner de gala au château", desc:"Tenue de soirée, grande table dehors si la météo suit, discours des dix ans."},
   {id:"sarlat", title:"Marché de Sarlat", desc:"Samedi matin, foie gras, noix et cèpes. Une heure de route."},
   {id:"lascaux", title:"Lascaux IV", desc:"La réplique de la grotte à Montignac, visite guidée d'environ deux heures."},
-  {id:"revival", title:"Soirée revival 2017", desc:"Playlist, tenues et photos de la première colo, projetées sur la façade."},
+  {id:"revival", title:"Soirée revival", desc:"Playlist, tenues et photos de la première colo, projetées sur la façade."},
   {id:"bergerac", title:"Dégustation à Bergerac", desc:"Visite d'un domaine viticole, avec un conducteur désigné."}
 ];
 const SCENARIOS = [
   {id:"capsule", title:"La capsule", genre:"Policier en huis clos", dur:"8 min",
-   pitch:"En 2017, la bande a enterré une capsule temporelle dans le parc. Dix ans plus tard, on la déterre : elle est vide. Personne ne quitte le château avant d'avoir trouvé le coupable.",
+   pitch:"À la première colo, la bande a enterré une capsule temporelle dans le parc. Des années plus tard, on la déterre : elle est vide. Personne ne quitte le château avant d'avoir trouvé le coupable.",
    roles:[
-    {id:"enqueteur", name:"L'enquêteur", desc:"Se prend très au sérieux, carnet à la main.", lines:["Personne ne sort de ce château tant que je n'ai pas compris qui a ouvert cette boîte.","Dix ans. Dix ans que quelqu'un ici ment à tout le monde."]},
+    {id:"enqueteur", name:"L'enquêteur", desc:"Se prend très au sérieux, carnet à la main.", lines:["Personne ne sort de ce château tant que je n'ai pas compris qui a ouvert cette boîte.","Des années que quelqu'un ici ment à tout le monde."]},
     {id:"suspect", name:"Le suspect idéal", desc:"Tout l'accuse, il nie tout.", lines:["J'étais à la piscine, demande à n'importe qui.","Si j'avais voulu la voler, j'aurais au moins laissé un mot."]},
     {id:"gardienne", name:"La gardienne du domaine", desc:"Connaît chaque recoin du parc.", lines:["Ce trou-là, il a été rebouché bien avant votre arrivée.","Dans la tour, on entend tout. Même ce qu'on ne devrait pas."]},
     {id:"narrateur", name:"Le narrateur", desc:"Voix off, ton documentaire animalier.", lines:["Octobre 2027. Le groupe revient sur son territoire d'origine.","Chez cette espèce, l'alibi est une notion très souple."]}
    ]},
   {id:"tour", title:"La tour nord", genre:"Comédie d'horreur", dur:"6 min",
-   pitch:"Il reste une chambre libre : celle en haut de la tour nord. Celui qui y a dormi en 2017 n'en parle jamais. Cette année, il faut tirer au sort.",
+   pitch:"Il reste une chambre libre : celle en haut de la tour nord. Celui qui y a dormi la dernière fois n'en parle jamais. Cette année, il faut tirer au sort.",
    roles:[
     {id:"sceptique", name:"Le sceptique", desc:"Ne croit à rien, dort avec la lumière allumée.", lines:["Un fantôme ? Dans un Airbnb ? Il paie la taxe de séjour, au moins ?","Je dors là-haut. Mais je garde la porte ouverte. Et vous restez éveillés."]},
-    {id:"medium", name:"La médium", desc:"A apporté de l'encens et un pendule.", lines:["L'énergie de cette pièce est très, très mécontente.","Il dit qu'il veut récupérer son pull de 2017."]},
-    {id:"fantome", name:"Le fantôme de 2017", desc:"Un ancien invité qui n'est jamais reparti.", lines:["Vous aviez dit que vous reviendriez l'année suivante.","Qui a fini le pastis ? Je repose ma question : qui a fini le pastis ?"]}
+    {id:"medium", name:"La médium", desc:"A apporté de l'encens et un pendule.", lines:["L'énergie de cette pièce est très, très mécontente.","Il dit qu'il veut récupérer son pull de la dernière fois."]},
+    {id:"fantome", name:"Le fantôme de la première colo", desc:"Un ancien invité qui n'est jamais reparti.", lines:["Vous aviez dit que vous reviendriez l'année suivante.","Qui a fini le pastis ? Je repose ma question : qui a fini le pastis ?"]}
    ]},
   {id:"making", title:"Colo, le making-of", genre:"Faux documentaire", dur:"10 min",
    pitch:"La bande décide de tourner un film pour ses dix ans. Rien ne se passe comme prévu : la star fait un caprice, le son est raté, le producteur veut une suite.",
@@ -587,8 +586,8 @@ function openPerson(i) {
   $("#pdet").innerHTML = `<div class="ph">${p.photo ? `<img src="${esc(p.photo)}" alt="Photo de ${esc(p.name)}" style="filter:none">` : silhouette}</div>
     <dl>
       <div><dt>Chambre</dt><dd>${esc(p.room || "À attribuer")}</dd></div>
-      ${p.then ? `<div><dt>En 2017</dt><dd>${esc(p.then)}</dd></div>` : ""}
-      ${p.now ? `<div><dt>En 2027</dt><dd>${esc(p.now)}</dd></div>` : ""}
+      ${p.then ? `<div><dt>À la première colo</dt><dd>${esc(p.then)}</dd></div>` : ""}
+      ${p.now ? `<div><dt>Aujourd'hui</dt><dd>${esc(p.now)}</dd></div>` : ""}
       <div><dt>Ses votes d'activités</dt><dd>${va.length ? esc(va.join(", ")) : "Pas encore voté"}</dd></div>
       <div><dt>Son scénario</dt><dd>${vf ? esc(SCENARIOS.find(s => s.id === vf.item)?.title || "") : "Pas encore voté"}</dd></div>
       <div><dt>Ses castings</dt><dd>${tk.length ? esc(tk.join(", ")) : "Aucune prise"}</dd></div>
@@ -682,7 +681,7 @@ const Chateau = (() => {
   for (let a = 0; a < 360; a += 10) { const r = a % 90 ? 1.2 : 3, t = a * Math.PI / 180; add("g", [Math.cos(t) * 50, 0, 6 + Math.sin(t) * 50], [Math.cos(t) * (50 + r), 0, 6 + Math.sin(t) * (50 + r)]); }
   for (const o of [-1.5, 1.5]) { const p = []; for (let i = 0; i <= 30; i++) { const t = i / 30, x = (1 - t) ** 2 * 16 + 2 * (1 - t) * t * 28 + t * t * 34, z = (1 - t) ** 2 * o + 2 * (1 - t) * t * (o * 1.5) + t * t * (-34 + o); p.push([x + o * .5, 0, z]); } add("g", ...p); }
   // piscine dans la longueur, perpendiculaire à la façade sud
-  const px0 = -1, px1 = 6, pz0 = 15, pz1 = 31, tx0 = -5.5, tx1 = 10.5, tz0 = 12, tz1 = 35;
+  const px0 = -1, px1 = 6, pz0 = 25, pz1 = 41, tx0 = -5.5, tx1 = 10.5, tz0 = 22, tz1 = 45;
   grp([[tx0, 0, tz0], [tx1, 0, tz0], [tx1, 0, tz1], [tx0, 0, tz1]], "stone", 0, true);
   loop("t", [tx0, 0, tz0], [tx1, 0, tz0], [tx1, 0, tz1], [tx0, 0, tz1]);
   for (let x = tx0 + 2; x < tx1; x += 2) { if (x > px0 - 1 && x < px1 + 1) { add("g", [x, 0, tz0], [x, 0, pz0 - .9]); add("g", [x, 0, pz1 + .9], [x, 0, tz1]); } else add("g", [x, 0, tz0], [x, 0, tz1]); }
@@ -776,7 +775,7 @@ const Chateau = (() => {
   tower(-14.6, 9.6); tower(-14.6, -9.6);
 
   // ---------- jardin : parasols, cèdre, palmier, arbres
-  for (const [x, z] of [[-3.8, 18], [8.8, 20], [8.8, 28], [-3.8, 30]]) {
+  for (const [x, z] of [[-3.8, 27], [8.8, 29], [8.8, 38], [-3.8, 40]]) {
     grp(null, "none", -.5); add("t", [x, 0, z], [x, 2.4, z]);
     const o = []; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; o.push([x + Math.cos(a) * 1.8, 2.4, z + Math.sin(a) * 1.8]); }
     for (let i = 0; i < 8; i++) { const q = [o[i], o[(i + 1) % 8], [x, 3.1, z]]; grp(q, "canvas", 0); add("t", o[i], o[(i + 1) % 8]); add("h", o[i], [x, 3.1, z]); }
@@ -793,7 +792,49 @@ const Chateau = (() => {
   }
   function tree(x, z, r) { grp(null, "none", 0); cur.tree = {c: [x, 4 + r, z], r}; add("t", [x, 0, z], [x, 4 + r * .6, z]); }
   cedar(-24, 17, 21); palm(-9, 12.5);
-  tree(26, -16, 4); tree(-27, -14, 4.6); tree(30, 10, 3.6); tree(-4, -24, 4.2); tree(14, -25, 3.8); tree(-30, 4, 3.4); tree(24, 27, 3);
+  tree(26, -16, 4); tree(-27, -14, 4.6); tree(30, 10, 3.6); tree(-22, -30, 4.2); tree(24, -30, 3.8); tree(-30, 4, 3.4); tree(24, 27, 3);
+
+  // ---------- mobilier : longue table et fauteuils, table de cartes, transats
+  function box2(x0, x1, y0, y1, z0, z1, fill, bias = 0, k = "t") {
+    const sides = [face([0, 0, z1], [1, 0, 0], [0, 0, 1]), face([0, 0, z0], [-1, 0, 0], [0, 0, -1]), face([x1, 0, 0], [0, 0, -1], [1, 0, 0]), face([x0, 0, 0], [0, 0, 1], [-1, 0, 0])];
+    const span = [[x0, x1], [-x1, -x0], [-z1, -z0], [z0, z1]];
+    sides.forEach((f, i) => { const [a, b] = span[i]; const q = [f(a, y0), f(b, y0), f(b, y1), f(a, y1)]; grp(q, fill, bias); loop(k, ...q); });
+    const t = [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]]; grp(t, fill, bias + .15); loop(k, ...t);
+  }
+  function legs(x0, x1, z0, z1, y) { grp(null, "none", -.3); for (const [x, z] of [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]) add("t", [x, 0, z], [x, y, z]); }
+  function armchair(x, z, back) { // back = -1 dossier au nord, 1 au sud
+    const w = .65, zb = z + back * .65;
+    box2(x - w, x + w, .35, .75, z - .65, z + .65, "wood");
+    box2(x - w, x + w, .75, 1.85, Math.min(zb, zb - back * .22), Math.max(zb, zb - back * .22), "wood", .1);
+    for (const sx of [-1, 1]) box2(x + sx * w - (sx > 0 ? .18 : 0), x + sx * w + (sx < 0 ? .18 : 0), .75, 1.2, z - .65, z + .65, "wood", .05);
+  }
+  legs(-5.5, 9.5, 15.4, 16.6, .95); box2(-6, 10, .95, 1.12, 15.2, 16.8, "wood", 0);
+  const seatsN = [-4.5, -2.25, 0, 2.25, 4.5, 6.75, 9], seatsS = seatsN;
+  for (const x of seatsN) armchair(x, 13.9, -1);
+  for (const x of seatsS) armchair(x, 18.1, 1);
+  legs(-26.8, -25.2, -4.8, -3.2, .9); box2(-27.1, -24.9, .9, 1.02, -5.1, -2.9, "wood");
+  for (const [x, z] of [[-26, -6.2], [-26, -1.8], [-28.2, -4], [-23.8, -4]]) box2(x - .45, x + .45, .35, .8, z - .45, z + .45, "wood");
+  for (const [x, z] of [[-4.2, 32], [9.2, 33]]) { box2(x - .45, x + .45, .2, .45, z - 1.1, z + 1.1, "canvas"); const q = [[x - .45, .45, z - 1.1], [x + .45, .45, z - 1.1], [x + .45, 1.2, z - 1.7], [x - .45, 1.2, z - 1.7]]; grp(q, "canvas", .1); loop("t", ...q); }
+  // terrain de foot et cages
+  grp(null, "none", 0, true);
+  loop("g", [-10, 0, -34], [14, 0, -34], [14, 0, -16], [-10, 0, -16]); add("g", [2, 0, -34], [2, 0, -16]); circ([2, 0, -25], 3, 32, "g");
+  for (const gx of [-10, 14]) { grp(null, "none", 0); const d = gx < 0 ? -1.2 : 1.2; add("t", [gx, 0, -27], [gx, 2.2, -27], [gx, 2.2, -23], [gx, 0, -23]); add("g", [gx, 2.2, -27], [gx + d, 0, -27]); add("g", [gx, 2.2, -23], [gx + d, 0, -23]); add("g", [gx + d, 0, -27], [gx + d, 0, -23]); for (let z = -26.5; z < -23; z += .8) add("g", [gx, 2.2, z], [gx + d, 0, z]); }
+  // éclaboussure sous le plongeur
+  grp(null, "none", 0, true); circ([2.5, 0, 31], 1.2, 20, "h"); circ([2.5, 0, 31], 2, 24, "h");
+  // pétanque
+  grp(null, "none", 0, true); for (const [x, z] of [[24.5, 3], [25.2, 3.6], [24.1, 4.1], [25, 2.4]]) circ([x, 0, z], .15, 8, "t");
+
+  // ---------- la bande : une vingtaine de silhouettes en action (billboards)
+  const people = [
+    [-4, 0, -27, "kick"], [2, 0, -22, "run", 1], [6, 0, -29, "run"], [9, 0, -23, "stand", 1], [13.3, 0, -25, "goal", 1], [-3.2, 0, -26.6, "ball"],
+    [2.5, 3.4, 31, "jump"], [4.2, 0, 36.5, "swim"], [-2.7, 0, 30.5, "cheer"],
+    [-4.2, .45, 32.3, "lie"], [9.2, .45, 33.3, "lie", 1],
+    [-4.5, 0, 13.9, "sit"], [0, 0, 13.9, "sit", 1], [4.5, 0, 13.9, "sit"], [-2.25, 0, 18.1, "sit", 1], [2.25, 0, 18.1, "sit"], [6.75, 0, 18.1, "sit", 1], [-7.4, 0, 16, "serve"],
+    [-26, 0, -6.2, "cards"], [-26, 0, -1.8, "cards", 1], [-28.2, 0, -4, "cards"], [-23.8, 0, -4, "cards", 1],
+    [21, 0, 5.5, "throw"], [22.8, 0, 7.2, "stand", 1],
+    [-20.5, 0, 14, "guitar"], [27, 0, 16, "read"]
+  ];
+  for (const [x, y, z, pose, flip] of people) { grp(null, "none", .2); cur.fig = {p: [x, y, z], pose, flip: flip ? -1 : 1}; }
 
   // ---------- préparation : longueurs et temps d'apparition
   const T_DRAW = 4.6, DUR = .8;
@@ -816,16 +857,42 @@ const Chateau = (() => {
     dark = RGB.bg.reduce((s, v) => s + v, 0) < 380;
   }
   const WID = {l: 1.2, t: .8, h: .55, g: .7};
+  const POSE = {
+    stand: {h: [0, 1.93], l: [[0, 1.66, 0, .95], [-.2, 0, 0, .95, .2, 0], [-.36, 1.05, 0, 1.52, .36, 1.05]]},
+    run: {h: [.02, 1.92], l: [[.04, 1.66, .12, .95], [.12, .95, -.2, .55, -.48, .25], [.12, .95, .48, .62, .42, .1], [.04, 1.5, -.3, 1.25, -.25, 1], [.04, 1.5, .35, 1.38, .5, 1.62]]},
+    kick: {h: [.02, 1.93], l: [[0, 1.66, -.05, .95], [-.05, .95, -.15, .5, -.1, 0], [-.05, .95, .4, .6, .82, .72], [-.5, 1.55, 0, 1.5, .35, 1.2]]},
+    goal: {h: [0, 1.93], l: [[0, 1.66, 0, .95], [-.42, 0, 0, .95, .42, 0], [-.72, 1.95, 0, 1.52, .72, 1.95]]},
+    cheer: {h: [0, 1.93], l: [[0, 1.66, 0, .95], [-.2, 0, 0, .95, .2, 0], [-.45, 2.15, 0, 1.52, .45, 2.15]]},
+    jump: {h: [0, 1.86], l: [[0, 1.6, 0, 1], [0, 1, -.35, .75, -.1, .45], [0, 1, .35, .75, .1, .45], [0, 1.45, -.32, 1, -.15, .7], [0, 1.45, .32, 1, .15, .7]]},
+    swim: {h: [0, .14], l: [[-.75, .02, -.45, .38, -.18, .1], [.25, 0, .95, 0], [.35, -.12, .8, -.12]]},
+    lie: {h: [-.95, .26], l: [[-.72, .18, .05, .12], [.05, .12, .45, .46, .88, .12], [.05, .12, .95, .1], [-.55, .2, -.75, .5, -.95, .42]]},
+    read: {h: [-.95, .26], l: [[-.72, .18, .05, .12], [.05, .12, .45, .46, .88, .12], [.05, .12, .95, .1], [-.6, .2, -.55, .55], [-.75, .55, -.45, .75]]},
+    sit: {h: [0, 1.8], l: [[0, 1.53, 0, .8], [0, .8, .45, .8, .45, 0], [0, 1.38, .38, 1.08, .6, 1.12]]},
+    cards: {h: [0, 1.8], l: [[0, 1.53, 0, .8], [0, .8, .45, .8, .45, 0], [0, 1.38, .3, 1.2, .32, 1.42], [.28, 1.42, .44, 1.42, .44, 1.62, .28, 1.62, .28, 1.42]]},
+    serve: {h: [0, 1.93], l: [[0, 1.66, 0, .95], [-.2, 0, 0, .95, .2, 0], [0, 1.52, -.35, 1.05], [0, 1.52, .36, 1.8, .42, 2.02], [.08, 2.02, .78, 2.02], [.6, 2.02, .6, 2.3]]},
+    throw: {h: [.4, 1.62], l: [[.28, 1.38, 0, .88], [0, .88, -.25, 0], [0, .88, .25, .45, .35, 0], [.25, 1.3, .55, .85, .8, .6], [.25, 1.3, -.1, 1.1]]},
+    guitar: {h: [0, 1.42], l: [[0, 1.15, 0, .45], [0, .45, .55, .15, -.15, .05], [.05, .38, .4, .42, .55, .62, .42, .78, .12, .72, .05, .38], [.45, .66, 1, 1.02], [0, 1.02, .32, .6], [0, 1.05, .62, .86, .86, .96]]},
+    ball: {b: [0, .3]}
+  };
+
   const LW = (() => { const v = [-.5, .78, .42], n = Math.hypot(...v); return v.map(x => x / n); })();
   const STILL = /still=([\d.]+),(-?[\d.]+)/.exec(location.search)?.slice(1).map(Number);
   let yaw = STILL ? STILL[1] : .55, pitch = .36, vel = 0, drag = null, t0 = performance.now(), running = false, last = 0, visible = true;
-  const CEN = [0, 9, 7], CAM = 170;
+  const CEN = [0, 8, 12], CAM = 180;
   const ease = x => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3);
+  const CREAM = [255, 253, 247], SAND = [228, 217, 194], STONE = [241, 235, 222], BRICK = [236, 205, 186], BRICK2 = [205, 160, 136], WOOD = [233, 220, 196], WOOD2 = [196, 176, 144];
   function fillColor(fill, b) {
     const k = dark ? .05 + .16 * b : .03 + .17 * (1 - b);
-    if (fill === "wall") return mix(RGB.bg, RGB.l, k);
-    if (fill === "stone") return mix(RGB.bg, RGB.l, dark ? .06 : .05);
-    if (fill === "brick") return mix(RGB.bg, RGB.l, k + .06);
+    if (dark) {
+      if (fill === "wall" || fill === "wood") return mix(RGB.bg, RGB.l, k);
+      if (fill === "stone") return mix(RGB.bg, RGB.l, .06);
+      if (fill === "brick") return mix(RGB.bg, BRICK2, .25 + .2 * b);
+    } else {
+      if (fill === "wall") return mix(CREAM, SAND, Math.pow(1 - b, 1.3) * .95);
+      if (fill === "stone") return mix(STONE, CREAM, .25);
+      if (fill === "brick") return mix(BRICK, BRICK2, (1 - b) * .8);
+      if (fill === "wood") return mix(WOOD, WOOD2, (1 - b) * .8);
+    }
     if (fill === "roof" || fill === "canvas") return mix(RGB.bg, RGB.h, (fill === "roof" ? .1 : .05) + (dark ? .14 * b : .16 * (1 - b)));
     if (fill === "water") return mix(RGB.bg, RGB.h, .2);
     return C.bg;
@@ -836,7 +903,7 @@ const Chateau = (() => {
     if (!drag && !STILL) { yaw += vel * dt; vel *= Math.pow(.05, dt); if (Math.abs(vel) < .12 && !reduce) vel += (.12 * Math.sign(vel || 1) - vel) * Math.min(1, dt * .8); }
     const prog = STILL ? STILL[0] : reduce ? 99 : el;
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-    const F = Math.min(W * (W < 600 ? 2.7 : 1.9), Hh * 2.9), ox = W / 2, oy = Hh * .54;
+    const F = Math.min(W * (W < 600 ? 2.7 : 2), Hh * 3), ox = W / 2, oy = Hh * .56;
     const rot = (x, y, z) => { const X = x * cy - z * sy, Z = x * sy + z * cy; return [X, y * cp - Z * sp, y * sp + Z * cp]; };
     const cam = q => rot(q[0] - CEN[0], q[1] - CEN[1], q[2] - CEN[2]);
     const scr = c => { const s = F / (CAM - c[2]); return [ox + c[0] * s, oy - c[1] * s]; };
@@ -847,7 +914,7 @@ const Chateau = (() => {
       if (prog < it.t0) continue;
       let dz = 0;
       if (!it.ground) {
-        const pts = it.poly || (it.tree ? [it.tree.c] : it.lines.map(l => l.p[0]));
+        const pts = it.poly || (it.tree ? [it.tree.c] : it.fig ? [it.fig.p] : it.lines.map(l => l.p[0]));
         for (const p of pts) dz += cam(p)[2]; dz = dz / pts.length + it.bias;
       }
       list.push([it.ground ? -1e9 + list.length : dz, it]);
@@ -880,9 +947,19 @@ const Chateau = (() => {
       for (const k in B) { const a = B[k]; ctx.beginPath(); for (let i = 0; i < a.length; i += 4) { ctx.moveTo(a[i], a[i + 1]); ctx.lineTo(a[i + 2], a[i + 3]); } ctx.globalAlpha = k === "g" ? .85 : 1; ctx.strokeStyle = C[k]; ctx.lineWidth = WID[k]; ctx.stroke(); }
       if (it.tree && fp > 0) {
         const c = cam(it.tree.c), s = scr(c), r = it.tree.r * .85 * F / (CAM - c[2]);
-        ctx.globalAlpha = fp * .82; ctx.fillStyle = mix(RGB.bg, RGB.l, dark ? .07 : .04); ctx.beginPath(); ctx.arc(s[0], s[1], r, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = fp * .82; ctx.fillStyle = dark ? mix(RGB.bg, [120, 150, 110], .22) : 'rgb(232,238,220)'; ctx.beginPath(); ctx.arc(s[0], s[1], r, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = C.g; ctx.lineWidth = .8; ctx.stroke();
         ctx.beginPath(); ctx.arc(s[0] - r * .15, s[1] - r * .1, r * .62, Math.PI * .9, Math.PI * 1.6); ctx.moveTo(s[0] + r * .55, s[1] + r * .1); ctx.arc(s[0] + r * .2, s[1] + r * .2, r * .35, 0, Math.PI * .7); ctx.lineWidth = .6; ctx.stroke();
+      }
+      if (it.fig && fp > 0) {
+        const c = cam(it.fig.p), a = scr(c), k = 1.6 * F / (CAM - c[2]), fl = it.fig.flip, P = POSE[it.fig.pose];
+        const X = x => a[0] + x * fl * k, Y = y => a[1] - y * k;
+        ctx.globalAlpha = fp; ctx.strokeStyle = C.h; ctx.lineWidth = Math.max(.9, Math.min(2, k * .085));
+        if (P.b) { ctx.beginPath(); ctx.arc(X(P.b[0]), Y(P.b[1]), .3 * k, 0, Math.PI * 2); ctx.fillStyle = C.bg; ctx.fill(); ctx.stroke(); continue; }
+        ctx.beginPath();
+        for (const ln of P.l) { ctx.moveTo(X(ln[0]), Y(ln[1])); for (let i = 2; i < ln.length; i += 2) ctx.lineTo(X(ln[i]), Y(ln[i + 1])); }
+        ctx.stroke();
+        ctx.beginPath(); ctx.arc(X(P.h[0]), Y(P.h[1]), .25 * k, 0, Math.PI * 2); ctx.fillStyle = C.h; ctx.fill();
       }
     }
     ctx.globalAlpha = 1;
