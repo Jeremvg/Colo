@@ -511,7 +511,7 @@ body.gated{overflow:hidden}
     <div class="adm-zone adm-inline" id="ai-chambres" hidden></div>
     <div class="rsteps" id="rSteps"><span>1 · Je choisis</span><span>2 · Choix réciproque</span><span>3 · Tirage de la chambre</span></div>
     <div class="duo" id="duo"></div>
-    <div class="sec"><h3>Avec qui veux-tu dormir ?</h3><span class="note">Clique sur une photo. Tu peux changer d'avis tant que la roue n'a pas tourné.</span></div>
+    <div class="sec" id="matesSec"><h3>Avec qui veux-tu dormir ?</h3><span class="note">Clique sur une photo. Tu peux changer d'avis tant que la roue n'a pas tourné.</span></div>
     <div class="mates" id="mates"></div>
     <div class="sec"><h3>Les binômes</h3><span class="note" id="pairsNote"></span></div>
     <div class="pairs" id="pairs"></div>
@@ -1192,6 +1192,7 @@ function renderRooms() {
   $("#pairs").innerHTML = pairs.length ? pairs.map(([ns, n]) => `<span>${ns.map(esc).join(" &amp; ")} · ${n ? `<b>${esc(roomNo(n))}</b>` : "tirage à faire"}</span>`).join("") : `<p class="mute">Aucun binôme confirmé pour l'instant.</p>`;
   $("#pairsNote").textContent = `${pairs.length} binôme${pairs.length > 1 ? "s" : ""} confirmé${pairs.length > 1 ? "s" : ""} · ${R.draws.length} chambre${R.draws.length > 1 ? "s" : ""} tirée${R.draws.length > 1 ? "s" : ""}`;
   const steps = $("#rSteps").children, duo = $("#duo");
+  $("#matesSec").hidden = $("#mates").hidden = false;
   if (!R.ready) {
     duo.innerHTML = `<div class="pairv">${av(me)}<span class="lnk"></span>${av("")}</div><div><h3>Bientôt ouvert</h3><p class="mute">Le tirage des chambres n'est pas encore activé sur la base. Reviens dans un moment.</p></div>`;
     $("#mates").innerHTML = ""; return;
@@ -1225,6 +1226,8 @@ function renderRooms() {
   }
   if (fans.length && !dr) h = h.replace(/<\/div>$/, `<div class="fans"><span>${fans.length > 1 ? "Ont" : "A"} choisi de dormir avec toi :</span>${fans.map(f => `<button class="btn" type="button" data-mate="${esc(f)}">Choisir ${esc(f)}</button>`).join("")}</div></div>`);
   duo.innerHTML = h;
+  $("#matesSec").hidden = $("#mates").hidden = !!dr;
+  if (dr) { $("#mates").innerHTML = ""; return; }
   $("#mates").innerHTML = PEOPLE.filter(p => p.name !== me).map(p => {
     const n = p.name, d = drawOf(n), pc = choiceOf(n), paired = !d && mutual(n, pc);
     let bd = "Libre", cls = "", dis = !!dr || !!d || paired;
