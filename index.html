@@ -717,9 +717,9 @@ const ROOMS = [
   {num: 3, name: "La chambre turquoise", desc: "Grand lit aux coussins turquoise, lustre à pampilles, parquet clair et une banquette pour lire au calme.", beds: "1 lit king size", places: 1, photo: "chambres/3.jpg"},
   {num: 4, name: "La chambre soleil", desc: "Grand lit aux coussins jaunes, lustre en laiton, murs taupe et salle de bain juste à côté.", beds: "1 lit king size", places: 1, photo: "chambres/4.jpg"},
   {num: 5, name: "La chambre corail", desc: "Murs en pierre blonde, deux hautes fenêtres sur le parc, coussins corail et salle de bain attenante.", beds: "1 lit king size", places: 1, photo: "chambres/5.jpg"},
-  {num: 6, name: "Le dortoir des combles", desc: "Sous les toits, plafond mansardé et rideaux bleu-gris : la grande chambre partagée pour deux binômes, ambiance colo garantie.", beds: "3 lits simples, 1 matelas au sol", places: 2, photo: "chambres/6.jpg"},
-  {num: 8, label: "TBD", name: "To be discussed", desc: "Canapé du grand salon, matelas gonflable, transat au bord de la piscine ou belle étoile : on en discute sur place. Deux binômes, zéro garantie, souvenirs assurés.", beds: "Couchage à négocier", places: 2, photo: ""},
-  {num: 7, name: "Le dortoir rose", desc: "L'autre chambre sous les toits : voilages roses, coussins vichy et ventilateur au plafond. Deux binômes, même ambiance colo.", beds: "3 lits simples, 1 matelas au sol", places: 2, photo: "chambres/7.jpg"}
+  {num: 6, name: "Le dortoir des combles", desc: "Sous les toits, plafond mansardé et rideaux bleu-gris : la grande chambre réservée à un trinôme, ambiance colo garantie.", beds: "3 lits simples, 1 matelas au sol", places: 2, photo: "chambres/6.jpg"},
+  {num: 8, label: "TBD", name: "To be discussed", desc: "Canapé du grand salon, matelas gonflable, transat au bord de la piscine ou belle étoile : on en discute sur place. Trois binômes, zéro garantie, souvenirs assurés.", beds: "Couchage à négocier", places: 3, photo: ""},
+  {num: 7, name: "Le dortoir rose", desc: "L'autre chambre sous les toits : voilages roses, coussins vichy et ventilateur au plafond. Réservée à un trinôme, même ambiance colo.", beds: "3 lits simples, 1 matelas au sol", places: 2, photo: "chambres/7.jpg"}
 ];
 ROOMS.sort((a, b) => a.num - b.num);
 /* ===== fin du contenu ===== */
@@ -805,7 +805,7 @@ const S = CONFIG.supabaseUrl && CONFIG.supabaseKey ? (() => {
         else {
           const g = grpL(d, a.p_name); if (!g) E("pas_de_binome");
           if (g.some(inDraw)) E("partenaire_pris");
-          const usedL = n => d.draws.filter(y => y.room === n).reduce((t, y) => t + (y.c ? 2 : 1), 0); const free = g.length === 3 ? [6, 7].filter(n => usedL(n) === 0) : ROOMS.flatMap(r => Array(Math.max(0, cap(r.num) - usedL(r.num))).fill(r.num)); if (!free.length) E(g.length === 3 ? "plus_de_chambre_trio" : "plus_de_chambre");
+          const usedL = n => d.draws.filter(y => y.room === n).reduce((t, y) => t + (y.c ? 2 : 1), 0); const free = g.length === 3 ? [6, 7].filter(n => usedL(n) === 0) : ROOMS.filter(r => ![6, 7].includes(r.num)).flatMap(r => Array(Math.max(0, cap(r.num) - usedL(r.num))).fill(r.num)); if (!free.length) E(g.length === 3 ? "plus_de_chambre_trio" : "plus_de_chambre");
           out = free[Math.floor(Math.random() * free.length)];
           d.draws.push({room: out, slot: Math.max(0, ...d.draws.filter(y => y.room === out).map(y => y.slot || 1)) + 1, a: g[0], b: g[1], c: g[2] || null, drawn_at: new Date().toISOString()});
         }
@@ -1179,6 +1179,7 @@ const placesOf = num => R.rooms?.find(r => r.num === num)?.places ?? roomOf(num)
 const TRIO_ROOMS = [6, 7];
 const usedOf = n => R.draws.filter(d => d.room === n).reduce((t, d) => t + (d.c ? 2 : 1), 0); // un trinôme occupe toute la chambre
 const freeRooms = (extra) => ROOMS.map(r => r.num).filter(n => n === extra || usedOf(n) < placesOf(n));
+const pairRooms = (extra) => freeRooms(extra).filter(n => n === extra || !TRIO_ROOMS.includes(n)); // 6 et 7 réservées aux trinômes
 const totalPlaces = () => ROOMS.reduce((t, r) => t + placesOf(r.num), 0);
 function roomLine(n) {
   const d = drawOf(n); if (d) return `${roomNo(d.room)}, ${roomOf(d.room).name}, avec ${other(d, n)}`;
@@ -1303,7 +1304,7 @@ let wheel = null;
 function cssColor(v) { const i = document.createElement("i"); i.style.color = `var(${v})`; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; }
 function openWheel() {
   if (!need()) return;
-  const trio = (groupOf(me) || []).length === 3, left = n => placesOf(n) - usedOf(n), free = trio ? TRIO_ROOMS.filter(n => usedOf(n) === 0 && placesOf(n) > 0) : freeRooms(), segs = trio ? free : [...free, ...free.filter(n => left(n) > 1)]; // une case par place libre, doublons espacés
+  const trio = (groupOf(me) || []).length === 3, left = n => placesOf(n) - usedOf(n), free = trio ? TRIO_ROOMS.filter(n => usedOf(n) === 0 && placesOf(n) > 0) : pairRooms(), segs = trio ? free : [...free, ...free.filter(n => left(n) > 1)]; // une case par place libre, doublons espacés
   wheel = {segs, rot: 0, spinning: false, looping: wheel?.looping};
   $("#wRes").innerHTML = ""; $("#wGo").hidden = false; $("#wGo").disabled = !free.length;
   $("#wSub").textContent = trio ? (free.length ? `Trinôme : la roue choisit entre les chambres ${free.join(" et ")}, que vous aurez pour vous trois. Un seul lancer.` : "Les chambres 6 et 7 sont déjà prises : demande à Jérémy.") : free.length ? `${free.length} chambre${free.length > 1 ? "s" : ""} encore disponible${free.length > 1 ? "s" : ""}, une case par place libre : chaque place a exactement la même chance. Un seul lancer pour vous deux.` : "Toutes les chambres sont déjà attribuées.";
@@ -1368,7 +1369,7 @@ async function spin() {
   } catch (e) { wheel.spinning = false; $("#wGo").disabled = false; $("#wSub").textContent = errOf(e); await refresh(); return; }
   await refresh(true);
   // la roue montre les chambres qui étaient libres juste avant ce tirage
-  wheel.segs = freeRooms(room);
+  wheel.segs = (groupOf(me) || []).length === 3 ? TRIO_ROOMS.filter(n => n === room || usedOf(n) === 0) : pairRooms(room);
   if (!wheel.segs.includes(room)) wheel.segs.push(room);
   drawWheel();
   const n = wheel.segs.length, st = 2 * Math.PI / n, ks = wheel.segs.map((x, i) => x === room ? i : -1).filter(i => i >= 0), k = ks[Math.floor(Math.random() * ks.length)] ?? 0, base = wheel.rot, TAU = Math.PI * 2;
