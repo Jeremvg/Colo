@@ -301,6 +301,11 @@ body.gated{overflow:hidden}
 .mate .bd{font:11.5px 'Geist Mono',monospace;color:var(--mute)}
 .mate[aria-pressed=true]{border-color:var(--blue);box-shadow:4px 4px 0 var(--blue)}
 .mate[aria-pressed=true] .bd,.mate.fan .bd{color:var(--blue)}
+.segs{display:inline-flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden;margin-left:12px;vertical-align:middle}
+.segs .seg{font:inherit;font-size:13px;padding:5px 12px;background:none;border:0;cursor:pointer;color:var(--ink)}
+.segs .seg.on{background:var(--blue);color:#fff}
+.pairv .av+.av{margin-left:-20px}
+@media(max-width:680px){.pairv:has(.av+.av) .av{width:88px}.pairv:has(.av+.av) .lnk{width:28px}}
 .mate.fan{border:2px solid var(--blue);background:color-mix(in srgb,var(--blue) 7%,var(--card))}
 .mate.fan .bd{font-weight:600}
 .fans{background:color-mix(in srgb,var(--blue) 8%,transparent);border:1px solid color-mix(in srgb,var(--blue) 40%,var(--line))!important;border-radius:14px;padding:12px 14px!important;color:var(--blue)}
@@ -513,7 +518,7 @@ body.gated{overflow:hidden}
     <div class="adm-zone adm-inline" id="ai-chambres" hidden></div>
     <div class="rsteps" id="rSteps"><span>1 · Je choisis</span><span>2 · Choix réciproque</span><span>3 · Tirage de la chambre</span></div>
     <div class="duo" id="duo"></div>
-    <div class="sec" id="matesSec"><h3>Avec qui veux-tu dormir ?</h3><span class="note">Clique sur une photo. Tu peux changer d'avis tant que la roue n'a pas tourné.</span></div>
+    <div class="sec" id="matesSec"><h3>Avec qui veux-tu dormir ? <span class="segs" id="mode2"></span></h3><span class="note">Clique sur une photo. Tu peux changer d'avis tant que la roue n'a pas tourné.</span></div>
     <div class="mates" id="mates"></div>
     <div class="sec"><h3>Les binômes</h3><span class="note" id="pairsNote"></span></div>
     <div class="pairs" id="pairs"></div>
@@ -780,6 +785,7 @@ const S = CONFIG.supabaseUrl && CONFIG.supabaseKey ? (() => {
     async upload(path, file, onp) { blobs[path] = URL.createObjectURL(file); for (let i = 1; i <= 10; i++) { onp(i / 10); await new Promise(r => setTimeout(r, 60)); } },
     url: p => blobs[p] || "",
     async rpc(fn, a) { // mêmes règles que la base, sur cet appareil
+      const grpL = (d, n) => { const pk = x => [].concat(d.choices[x] || []), key = l => [...new Set(l)].sort().join("|"), g = key([n, ...pk(n)]).split("|"); return g.length > 1 && g.every(m => key([m, ...pk(m)]) === g.join("|")) ? g : null; };
       const d = db(); d.pins ||= {}; d.choices ||= {}; d.draws ||= [];
       const E = m => { throw new Error(m); }, check = () => d.pins[a.p_name] === a.p_hash, inDraw = n => d.draws.find(x => x.a === n || x.b === n || x.c === n);
       d.places ||= {}; const cap = num => d.places[num] ?? ROOMS.find(r => r.num === num)?.places ?? 1;
@@ -790,17 +796,18 @@ const S = CONFIG.supabaseUrl && CONFIG.supabaseKey ? (() => {
         out = !d.pins[a.p_name] ? (d.pins[a.p_name] = a.p_hash, a.p_device && (d.devs[a.p_name] = a.p_device), "created") : check() ? "ok" : "bad"; }
       else if (fn === "colo_choose") {
         if (!check()) return "code"; if (inDraw(a.p_name)) E("deja_tire");
-        if (!a.p_partner) { delete d.choices[a.p_name]; out = "retire"; }
-        else { if (a.p_partner === a.p_name) E("soi_meme"); if (inDraw(a.p_partner)) E("partenaire_pris"); d.choices[a.p_name] = a.p_partner; out = d.choices[a.p_partner] === a.p_name ? "binome" : "attente"; }
+        const ps = [a.p_partner, a.p_partner2].filter(Boolean);
+        if (!ps.length) { delete d.choices[a.p_name]; out = "retire"; }
+        else { if (ps.includes(a.p_name)) E("soi_meme"); if (ps.some(inDraw)) E("partenaire_pris"); d.choices[a.p_name] = [...new Set(ps)]; const g = grpL(d, a.p_name); out = !g ? "attente" : g.length === 3 ? "trinome" : "binome"; }
       } else if (fn === "colo_draw") {
         if (!check()) return -1; const x = inDraw(a.p_name);
         if (x) out = x.room;
         else {
-          const p = d.choices[a.p_name]; if (!p || d.choices[p] !== a.p_name) E("pas_de_binome");
-          if (inDraw(p)) E("partenaire_pris");
-          const free = ROOMS.filter(r => d.draws.filter(y => y.room === r.num).length < cap(r.num)).map(r => r.num); if (!free.length) E("plus_de_chambre");
-          out = free[Math.floor(Math.random() * free.length)]; const [pa, pb] = [a.p_name, p].sort();
-          d.draws.push({room: out, slot: Math.max(0, ...d.draws.filter(y => y.room === out).map(y => y.slot || 1)) + 1, a: pa, b: pb, drawn_at: new Date().toISOString()});
+          const g = grpL(d, a.p_name); if (!g) E("pas_de_binome");
+          if (g.some(inDraw)) E("partenaire_pris");
+          const free = ROOMS.flatMap(r => Array(Math.max(0, cap(r.num) - d.draws.filter(y => y.room === r.num).length)).fill(r.num)); if (!free.length) E("plus_de_chambre");
+          out = free[Math.floor(Math.random() * free.length)];
+          d.draws.push({room: out, slot: Math.max(0, ...d.draws.filter(y => y.room === out).map(y => y.slot || 1)) + 1, a: g[0], b: g[1], c: g[2] || null, drawn_at: new Date().toISOString()});
         }
       } else if (fn === "colo_admin") {
         if (d.pins["Jérémy Vignola"] !== a.p_hash && d.pins["Mathilde Santus"] !== a.p_hash) E("pas_admin");
@@ -818,14 +825,14 @@ const S = CONFIG.supabaseUrl && CONFIG.supabaseKey ? (() => {
         else if (act === "choice_del") delete d.choices[p.name];
         else if (act === "room_places") d.places[p.room] = Math.max(1, p.places);
         else if (act === "pin_reset") delete d.pins[p.name];
-        else if (act === "person_del") { d.draws = d.draws.filter(x => ![x.a, x.b, x.c].includes(p.name)); for (const k in d.choices) if (k === p.name || d.choices[k] === p.name) delete d.choices[k]; }
+        else if (act === "person_del") { d.draws = d.draws.filter(x => ![x.a, x.b, x.c].includes(p.name)); for (const k in d.choices) if (k === p.name || [].concat(d.choices[k]).includes(p.name)) delete d.choices[k]; }
         else if (act === "row_del") d[p.table] = d[p.table].filter(r => r.id !== p.id);
         else if (act === "votes_clear") d.votes = d.votes.filter(v => !(v.kind === p.kind && v.item === p.item));
         out = "ok";
       }
       ls.set("colo-preview", d); return out;
     },
-    async rooms() { const d = db(); return {choices: Object.entries(d.choices || {}).map(([name, partner]) => ({name, partner})), draws: d.draws || [], rooms: ROOMS.map(r => ({num: r.num, places: d.places?.[r.num] ?? r.places ?? 1}))}; },
+    async rooms() { const d = db(); return {choices: Object.entries(d.choices || {}).map(([name, v]) => ({name, partner: [].concat(v)[0], partner2: [].concat(v)[1] || null})), draws: d.draws || [], rooms: ROOMS.map(r => ({num: r.num, places: d.places?.[r.num] ?? r.places ?? 1}))}; },
     async content() { return db().content || {}; }
   };
 })();
@@ -1153,8 +1160,18 @@ async function submitCode(code) {
 /* ---------- binômes et chambres ---------- */
 const inDrawOf = (d, n) => d.a === n || d.b === n || d.c === n;
 const drawOf = n => R.draws.find(d => inDrawOf(d, n));
-const choiceOf = n => R.choices.find(c => c.name === n)?.partner || "";
-const mutual = (a, b) => !!a && !!b && choiceOf(a) === b && choiceOf(b) === a;
+const picks = n => { const c = R.choices.find(c => c.name === n); return c ? [c.partner, c.partner2].filter(Boolean) : []; };
+const choiceOf = n => picks(n)[0] || "";
+const joinNames = (l, f = x => x) => l.length > 1 ? l.slice(0, -1).map(f).join(", ") + " et " + f(l[l.length - 1]) : l.map(f).join("");
+function groupOf(n) { // binôme ou trinôme réciproque, sinon null
+  if (!n) return null;
+  const key = l => [...new Set(l)].sort().join("|"), g = key([n, ...picks(n)]).split("|");
+  if (g.length < 2) return null;
+  return g.every(m => key([m, ...picks(m)]) === g.join("|")) ? g : null;
+}
+const mutual = (a, b) => !!groupOf(a)?.includes(b) && a !== b;
+const unit = g => g && g.length === 3 ? "trinôme" : "binôme";
+let TRIO = null;
 const roomNo = num => roomOf(num).label || "N° " + num;
 const roomOf = num => ROOMS.find(r => r.num === num) || {num, name: "Chambre " + num, desc: "", beds: "", photo: ""};
 const other = (d, n) => [d.a, d.b, d.c].filter(x => x && x !== n).join(" et ");
@@ -1163,7 +1180,7 @@ const freeRooms = (extra) => ROOMS.map(r => r.num).filter(n => n === extra || R.
 const totalPlaces = () => ROOMS.reduce((t, r) => t + placesOf(r.num), 0);
 function roomLine(n) {
   const d = drawOf(n); if (d) return `${roomNo(d.room)}, ${roomOf(d.room).name}, avec ${other(d, n)}`;
-  const c = choiceOf(n); if (mutual(n, c)) return `Binôme avec ${c}, tirage à faire`;
+  const g = groupOf(n); if (g) return `${unit(g) === "trinôme" ? "Trinôme" : "Binôme"} avec ${joinNames(g.filter(x => x !== n))}, tirage à faire`;
   return "";
 }
 const av = (n, cls = "") => n ? `<span class="av ${cls}">${face(personOf(n))}</span>` : `<span class="av empty">?</span>`;
@@ -1182,12 +1199,13 @@ function renderRooms() {
       <h3>${esc(r.name)}</h3>
       ${r.desc ? `<p class="mute">${esc(r.desc)}</p>` : ""}
       ${ds.map(d => `<span class="stamp">${inDrawOf(d, me) ? "Ta chambre · " : ""}${[d.a, d.b, d.c].filter(Boolean).map(esc).join(" &amp; ")}</span>`).join("")}
-      ${left > 0 ? `<span class="free">${placesOf(r.num) > 1 ? `${left} place${left > 1 ? "s" : ""} de binôme libre${left > 1 ? "s" : ""}` : "Encore libre"}</span>` : ""}
+      ${left > 0 ? `<span class="free">${placesOf(r.num) > 1 ? `${left} place${left > 1 ? "s" : ""} libre${left > 1 ? "s" : ""}` : "Encore libre"}</span>` : ""}
     </article>`;
   }).join("");
   // binômes
   const pairs = R.draws.map(d => [[d.a, d.b, d.c].filter(Boolean), d.room]);
-  for (const c of R.choices) if (c.name < c.partner && mutual(c.name, c.partner) && !drawOf(c.name)) pairs.push([[c.name, c.partner], 0]);
+  const seen = new Set();
+  for (const c of R.choices) { const g = groupOf(c.name); if (g && !drawOf(c.name) && !seen.has(g.join("|"))) { seen.add(g.join("|")); pairs.push([g, 0]); } }
   $("#pairs").innerHTML = pairs.length ? pairs.map(([ns, n]) => `<span>${ns.map(esc).join(" &amp; ")} · ${n ? `<b>${esc(roomNo(n))}</b>` : "tirage à faire"}</span>`).join("") : `<p class="mute">Aucun binôme confirmé pour l'instant.</p>`;
   $("#pairsNote").textContent = `${pairs.length} binôme${pairs.length > 1 ? "s" : ""} confirmé${pairs.length > 1 ? "s" : ""} · ${R.draws.length} chambre${R.draws.length > 1 ? "s" : ""} tirée${R.draws.length > 1 ? "s" : ""}`;
   const steps = $("#rSteps").children, duo = $("#duo");
@@ -1197,56 +1215,79 @@ function renderRooms() {
     $("#mates").innerHTML = ""; return;
   }
   if (!me) { duo.innerHTML = `<div><h3>Qui es-tu ?</h3><p class="mute">Identifie-toi pour choisir ton binôme.</p><div class="acts2"><button class="btn pri" type="button" id="meBtn2">M'identifier</button></div></div>`; $("#mates").innerHTML = ""; $("#meBtn2").onclick = showGate; return; }
-  const mine = choiceOf(me), dr = drawOf(me), mu = mutual(me, mine);
-  const fans = R.choices.filter(c => c.partner === me && c.name !== mine && !drawOf(c.name)).map(c => c.name);
+  const sel = picks(me), mine = sel[0] || "", dr = drawOf(me), grp = groupOf(me), mu = !!grp;
+  if (TRIO === null || sel.length === 2) TRIO = sel.length === 2 || !!TRIO;
+  const fans = R.choices.filter(c => picks(c.name).includes(me) && !sel.includes(c.name) && !drawOf(c.name)).map(c => c.name);
   const st = dr ? 4 : mu ? 3 : mine ? 2 : 1;
   [...steps].forEach((el, i) => { el.classList.toggle("done", i + 1 < st); el.classList.toggle("on", i + 1 === st); });
   let h;
   if (dr) {
-    const p = other(dr, me), r = roomOf(dr.room);
-    h = `<div class="pairv">${av(me)}<span class="lnk ok"><b>&amp;</b></span>${av(p)}</div>
+    const p = other(dr, me), r = roomOf(dr.room), os = [dr.a, dr.b, dr.c].filter(x => x && x !== me);
+    h = `<div class="pairv">${av(me)}<span class="lnk ok"><b>&amp;</b></span>${os.map(o => av(o)).join("")}</div>
       <div><span class="mono mute">Tirage définitif</span><h3 class="serif" style="color:var(--blue)">${roomOf(dr.room).label ? "Chambre " + esc(roomOf(dr.room).label) : "Chambre n° " + dr.room}</h3>
-      <p><b style="font-weight:500">${esc(r.name)}</b>, avec ${esc(p)}. La roue a parlé, le résultat est enregistré pour vous deux.</p>
+      <p><b style="font-weight:500">${esc(r.name)}</b>, avec ${esc(p)}. La roue a parlé, le résultat est enregistré pour vous ${os.length > 1 ? "trois" : "deux"}.</p>
       <div class="acts2"><button class="btn pri" type="button" data-room="${dr.room}">Voir la chambre dans le carnet</button></div></div>`;
   } else if (mu) {
-    h = `<div class="pairv">${av(me)}<span class="lnk ok"><b>&amp;</b></span>${av(mine)}</div>
-      <div><span class="mono" style="color:var(--blue)">Binôme confirmé</span><h3>${esc(me)} &amp; ${esc(mine)}</h3>
-      <p>Le choix est réciproque. Lancez la roue quand vous êtes prêts : un seul tirage pour vous deux, chaque chambre libre a la même chance, et le résultat est définitif.</p>
-      <div class="acts2"><button class="btn pri" type="button" data-wheel>Lancer la roue</button><button class="btn ghost" type="button" data-mate="${esc(mine)}">Annuler mon choix</button></div></div>`;
+    const os = grp.filter(x => x !== me), U = unit(grp);
+    h = `<div class="pairv">${av(me)}<span class="lnk ok"><b>&amp;</b></span>${os.map(o => av(o)).join("")}</div>
+      <div><span class="mono" style="color:var(--blue)">${U === "trinôme" ? "Trinôme" : "Binôme"} confirmé</span><h3>${[me, ...os].map(esc).join(" &amp; ")}</h3>
+      <p>Le choix est réciproque. Lancez la roue quand vous êtes prêts : un seul tirage pour vous ${os.length > 1 ? "trois" : "deux"}, chaque place libre a la même chance, et le résultat est définitif.</p>
+      <div class="acts2"><button class="btn pri" type="button" data-wheel>Lancer la roue</button><button class="btn ghost" type="button" data-mateclear>Annuler mon choix</button></div></div>`;
+  } else if (sel.length === 2) {
+    const full = [me, ...sel].sort().join("|"), waiting = sel.filter(x => [...new Set([x, ...picks(x)])].sort().join("|") !== full);
+    h = `<div class="pairv">${av(me)}<span class="lnk"></span>${sel.map(o => av(o)).join("")}</div>
+      <div><span class="mono mute">Trinôme proposé</span><h3>En attente de ${joinNames(waiting.length ? waiting : sel, esc)}</h3>
+      <p class="mute">Le trinôme est confirmé quand chacun des trois a choisi les deux autres (mode « Trinôme » au-dessus des photos).</p>
+      <div class="acts2"><button class="btn ghost" type="button" data-mateclear>Annuler mes choix</button></div></div>`;
   } else if (mine) {
     const pc = choiceOf(mine), taken = drawOf(mine);
     h = `<div class="pairv">${av(me)}<span class="lnk"></span>${av(mine)}</div>
       <div><span class="mono mute">Choix envoyé</span><h3>En attente de ${esc(mine)}</h3>
       <p class="mute">${taken ? `${esc(mine)} a déjà sa chambre avec ${esc(other(taken, mine))}. Choisis quelqu'un d'autre.` : pc ? `Pour l'instant, ${esc(mine)} a choisi quelqu'un d'autre. Tu peux attendre ou changer d'avis.` : `${esc(mine)} n'a pas encore fait son choix. Dès que ${esc(mine)} te choisit aussi, le binôme est confirmé.`}</p>
-      <div class="acts2"><button class="btn ghost" type="button" data-mate="${esc(mine)}">Annuler mon choix</button></div></div>`;
+      <div class="acts2"><button class="btn ghost" type="button" data-mateclear>Annuler mon choix</button></div></div>`;
   } else {
     h = `<div class="pairv">${av(me)}<span class="lnk"></span>${av("")}</div>
-      <div><span class="mono mute">Étape 1</span><h3>Pas encore de binôme</h3><p class="mute">Choisis ci-dessous la personne avec qui tu veux partager ta chambre. Le binôme n'est confirmé que si elle te choisit aussi.</p></div>`;
+      <div><span class="mono mute">Étape 1</span><h3>Pas encore de binôme</h3><p class="mute">Choisis ci-dessous la personne avec qui tu veux partager ta chambre, ou deux personnes en mode « Trinôme ». C'est confirmé seulement si le choix est réciproque.</p></div>`;
   }
-  if (fans.length && !dr) h = h.replace(/<\/div>$/, `<div class="fans"><span>${fans.length > 1 ? "Ont" : "A"} choisi de dormir avec toi :</span>${fans.map(f => `<button class="btn" type="button" data-mate="${esc(f)}">Choisir ${esc(f)}</button>`).join("")}</div></div>`);
+  if (fans.length && !dr) h = h.replace(/<\/div>$/, `<div class="fans"><span>${fans.length > 1 ? "Ont" : "A"} choisi de dormir avec toi :</span>${fans.map(f => `<button class="btn" type="button" data-mate="${esc(f)}">Choisir ${esc(f)}${picks(f).length > 1 ? ` (trinôme avec ${esc(joinNames(picks(f).filter(x => x !== me)))})` : ""}</button>`).join("")}</div></div>`);
   duo.innerHTML = h;
   $("#matesSec").hidden = $("#mates").hidden = !!dr;
   if (dr) { $("#mates").innerHTML = ""; return; }
   const first = n => n.split(" ")[0];
-  const ppl = PEOPLE.filter(p => p.name !== me).sort((a, b) => (choiceOf(b.name) === me && !drawOf(b.name)) - (choiceOf(a.name) === me && !drawOf(a.name)));
+  const choseMe = n => picks(n).includes(me) && !drawOf(n);
+  const ppl = PEOPLE.filter(p => p.name !== me).sort((a, b) => choseMe(b.name) - choseMe(a.name));
+  $("#mode2").innerHTML = `<button type="button" class="seg${TRIO ? "" : " on"}" data-trio="0">Binôme</button><button type="button" class="seg${TRIO ? " on" : ""}" data-trio="1">Trinôme</button>`;
   $("#mates").innerHTML = ppl.map(p => {
-    const n = p.name, d = drawOf(n), pc = choiceOf(n), paired = !d && mutual(n, pc);
-    let bd = "Libre", cls = "", dis = !!dr || !!d || paired;
-    if (d) bd = roomOf(d.room).label ? "Chambre " + roomOf(d.room).label : `Chambre n° ${d.room}`; else if (paired) bd = `En binôme avec ${first(pc)}`; else if (pc === me) { bd = n === mine ? "Vous vous êtes choisis" : "♥ T'a choisi(e)"; cls = "fan"; } else if (n === mine) bd = pc ? `Ton choix · a choisi ${first(pc)}` : "Ton choix"; else if (pc) bd = `A choisi ${first(pc)}`;
-    return `<button class="mate ${cls}" type="button" data-mate="${esc(n)}" aria-pressed="${n === mine}" ${dis ? "disabled" : ""}>${av(n)}<span class="nm"><span>${esc(n)}</span><span class="bd">${bd}</span></span></button>`;
+    const n = p.name, d = drawOf(n), pk = picks(n), g = !d && groupOf(n), paired = g && !g.includes(me);
+    let bd = "Libre", cls = "", dis = !!dr || !!d || !!paired;
+    const fp = joinNames(pk, first);
+    if (d) bd = roomOf(d.room).label ? "Chambre " + roomOf(d.room).label : `Chambre n° ${d.room}`;
+    else if (paired) bd = `En ${unit(g)} avec ${joinNames(g.filter(x => x !== n), first)}`;
+    else if (pk.includes(me)) { bd = sel.includes(n) ? "Vous vous êtes choisis" : "♥ T'a choisi(e)" + (pk.length > 1 ? ` (avec ${first(pk.find(x => x !== me))})` : ""); cls = "fan"; }
+    else if (sel.includes(n)) bd = pk.length ? `Ton choix · a choisi ${fp}` : "Ton choix";
+    else if (pk.length) bd = `A choisi ${fp}`;
+    return `<button class="mate ${cls}" type="button" data-mate="${esc(n)}" aria-pressed="${sel.includes(n)}" ${dis ? "disabled" : ""}>${av(n)}<span class="nm"><span>${esc(n)}</span><span class="bd">${bd}</span></span></button>`;
   }).join("");
 }
-async function chooseMate(n) {
+async function chooseMate(n, clear) {
   if (!need() || busy.has("mate")) return;
   if (drawOf(me)) return toast(ERR.deja_tire);
-  const mine = choiceOf(me), target = n === mine ? "" : n;
-  if (mutual(me, mine) && target !== mine && !confirm(`Tu es en binôme confirmé avec ${mine}. Changer de choix annule ce binôme. On continue ?`)) return;
+  let sel = picks(me);
+  if (clear) sel = [];
+  else if (sel.includes(n)) sel = sel.filter(x => x !== n);
+  else if (!TRIO) sel = [n];
+  else if (sel.length < 2) sel = [...sel, n];
+  else return toast("Trinôme : deux personnes maximum. Retire d'abord l'une des deux.");
+  const g = groupOf(me);
+  if (g && !(sel.length === g.length - 1 && sel.every(x => g.includes(x))) && !confirm(`Tu es en ${unit(g)} confirmé avec ${joinNames(g.filter(x => x !== me))}. Changer de choix l'annule. On continue ?`)) return;
   busy.add("mate");
   try {
-    const r = await S.rpc("colo_choose", {p_name: me, p_hash: myHash, p_partner: target});
+    const args = {p_name: me, p_hash: myHash, p_partner: sel[0] || ""};
+    if (sel.length === 2) args.p_partner2 = sel[1];
+    const r = await S.rpc("colo_choose", args);
     if (r === "code") { logout(); render(); showGate(); toast(ERR.code); }
-    else toast(r === "binome" ? `Binôme confirmé avec ${n} ! Vous pouvez lancer la roue.` : r === "retire" ? "Choix retiré." : `Choix enregistré. Le binôme sera confirmé quand ${n} te choisira aussi.`);
-  } catch (e) { toast(errOf(e)); }
+    else toast(r === "binome" ? `Binôme confirmé avec ${sel[0]} ! Vous pouvez lancer la roue.` : r === "trinome" ? `Trinôme confirmé avec ${joinNames(sel)} ! Vous pouvez lancer la roue.` : !sel.length || r === "retire" ? "Choix retiré." : sel.length === 2 ? `Choix enregistré. Le trinôme sera confirmé quand ${joinNames(sel)} auront choisi les deux autres.` : `Choix enregistré. Le binôme sera confirmé quand ${sel[0]} te choisira aussi.`);
+  } catch (e) { toast(e.status === 404 ? "Les trinômes ne sont pas encore activés sur la base." : errOf(e)); }
   busy.delete("mate"); await refresh();
 }
 function gotoRoom(n) {
@@ -1260,10 +1301,10 @@ let wheel = null;
 function cssColor(v) { const i = document.createElement("i"); i.style.color = `var(${v})`; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; }
 function openWheel() {
   if (!need()) return;
-  const free = freeRooms();
-  wheel = {segs: free, rot: 0, spinning: false, looping: wheel?.looping};
+  const free = freeRooms(), left = n => placesOf(n) - R.draws.filter(d => d.room === n).length, segs = [...free, ...free.filter(n => left(n) > 1)]; // une case par place libre, doublons espacés
+  wheel = {segs, rot: 0, spinning: false, looping: wheel?.looping};
   $("#wRes").innerHTML = ""; $("#wGo").hidden = false; $("#wGo").disabled = !free.length;
-  $("#wSub").textContent = free.length ? `${free.length} chambre${free.length > 1 ? "s" : ""} encore disponible${free.length > 1 ? "s" : ""}, chacune avec exactement la même chance. Un seul lancer pour vous deux.` : "Toutes les chambres sont déjà attribuées.";
+  $("#wSub").textContent = free.length ? `${free.length} chambre${free.length > 1 ? "s" : ""} encore disponible${free.length > 1 ? "s" : ""}, une case par place libre : chaque place a exactement la même chance. Un seul lancer pour vous deux.` : "Toutes les chambres sont déjà attribuées.";
   $("#dlgWheel").showModal(); if (!wheel.looping) wheelLoop();
 }
 const TONE = {1: "#7A3E6A", 2: "#9EA3AB", 3: "#1FA595", 4: "#F2B53A", 5: "#F26B5B", 6: "#2F4BFF", 7: "#E98AAE"};
@@ -1328,7 +1369,7 @@ async function spin() {
   wheel.segs = freeRooms(room);
   if (!wheel.segs.includes(room)) wheel.segs.push(room);
   drawWheel();
-  const n = wheel.segs.length, st = 2 * Math.PI / n, k = wheel.segs.indexOf(room), base = wheel.rot, TAU = Math.PI * 2;
+  const n = wheel.segs.length, st = 2 * Math.PI / n, ks = wheel.segs.map((x, i) => x === room ? i : -1).filter(i => i >= 0), k = ks[Math.floor(Math.random() * ks.length)] ?? 0, base = wheel.rot, TAU = Math.PI * 2;
   const target = -k * st + (Math.random() - .5) * st * .6, delta = ((target - base) % TAU + TAU) % TAU;
   const total = delta + TAU * (reduce ? 1 : 7), dur = reduce ? 1500 : 8500, t0 = performance.now(), ptr = $("#wPtr");
   let lastIdx = Math.floor(base / st + .5);
@@ -1343,7 +1384,7 @@ async function spin() {
     requestAnimationFrame(step);
   });
   wheel.spinning = false; wheel.win = k; const r = roomOf(room);
-  $("#wGo").hidden = true; $("#wSub").textContent = "Le résultat est enregistré pour vous deux.";
+  $("#wGo").hidden = true; $("#wSub").textContent = `Le résultat est enregistré pour vous ${(groupOf(me) || [1, 2]).length > 2 ? "trois" : "deux"}.`;
   $("#wRes").innerHTML = `<span class="mono mute">Votre chambre</span><h3>${esc(roomNo(room))}</h3><p class="serif" style="font-size:24px">${esc(r.name)}</p><button class="btn pri" type="button" data-room="${room}" style="margin-top:10px">Découvrir la chambre</button>`;
   render();
 }
@@ -1411,7 +1452,7 @@ function renderAdmin(soft) {
   <div class="adm-sec" data-sec="la-bande">${visitsHtml()}<div class="sec" id="adm-p"><h3>Participants</h3><span class="note">${PEOPLE.length} personnes · triées par nom de famille</span></div>
   <div class="adm-add" style="margin:0 0 12px"><button class="btn" type="button" id="aCodes">${Object.keys(CODES).length ? "Codes affichés" : "Voir les codes"}</button><span class="note">Visibles par toi seul. Un appareil ne peut créer qu'un code : « Réinitialiser le code » libère aussi l'appareil.</span></div>
   <div class="adm-list">${PEOPLE.map(p => `<div class="adm-row">
-      ${av(p.name)}<div class="adm-main"><b>${esc(p.name)}</b><span class="mono mute">${p.name in CODES ? (CODES[p.name] ? `<b class="code">Code ${esc(CODES[p.name])}</b>` : `<b class="code none">Pas encore de code</b>`) + "<br>" : ""}${esc(roomLine(p.name) || (choiceOf(p.name) ? "a choisi " + choiceOf(p.name) : "pas encore de binôme"))}</span></div>
+      ${av(p.name)}<div class="adm-main"><b>${esc(p.name)}</b><span class="mono mute">${p.name in CODES ? (CODES[p.name] ? `<b class="code">Code ${esc(CODES[p.name])}</b>` : `<b class="code none">Pas encore de code</b>`) + "<br>" : ""}${esc(roomLine(p.name) || (picks(p.name).length ? "a choisi " + joinNames(picks(p.name)) : "pas encore de binôme"))}</span></div>
       <div class="adm-acts"><label class="btn sm">Photo<input type="file" accept="image/*" hidden data-aphoto="${esc(p.name)}"></label>
       <button class="btn sm" type="button" data-areset="${esc(p.name)}">Réinitialiser le code</button>
       ${ADMINS.includes(p.name) ? "" : `<button class="btn sm danger" type="button" data-adelp="${esc(p.name)}">Retirer</button>`}</div></div>`).join("")}</div>
@@ -1449,7 +1490,7 @@ function renderAdmin(soft) {
     <select name="a" required>${opts("", '<option value="">Personne 1</option>')}</select><select name="b" required>${opts("", '<option value="">Personne 2</option>')}</select><select name="c">${opts("", '<option value="">Personne 3 (facultatif)</option>')}</select>
     <button class="btn pri" type="submit">Loger dans cette chambre</button></form>
   <p class="note">Loger quelqu'un le retire de son ancienne chambre et efface ses choix en cours.</p>
-  ${pend.length ? `<h4 class="adm-h4">Choix en attente</h4><div class="adm-list">${pend.map(c => `<div class="adm-row"><div class="adm-main"><b>${esc(c.name)} → ${esc(c.partner)}</b><span class="mono mute">${mutual(c.name, c.partner) ? "réciproque, tirage à faire" : "pas encore réciproque"}</span></div><div class="adm-acts"><button class="btn sm danger" type="button" data-adelchoice="${esc(c.name)}">Effacer</button></div></div>`).join("")}</div>` : ""}</div>`;
+  ${pend.length ? `<h4 class="adm-h4">Choix en attente</h4><div class="adm-list">${pend.map(c => `<div class="adm-row"><div class="adm-main"><b>${esc(c.name)} → ${esc(joinNames(picks(c.name)))}</b><span class="mono mute">${groupOf(c.name) ? "réciproque, tirage à faire" : "pas encore réciproque"}</span></div><div class="adm-acts"><button class="btn sm danger" type="button" data-adelchoice="${esc(c.name)}">Effacer</button></div></div>`).join("")}</div>` : ""}</div>`;
   if (r !== "admin") {
     const sec = el.querySelector(`.adm-sec[data-sec="${r}"]`); if (!sec) return;
     inl.innerHTML = `<details class="ai"${AIOPEN[r] ? " open" : ""}><summary class="ai-head"><span class="mono">✎ Modifier cette page · visible par toi seul</span><a class="mono" href="#admin">Tout l'admin →</a></summary></details>`;
@@ -1520,6 +1561,8 @@ document.addEventListener("click", e => {
   else if (t.dataset.gate) gateStep2(+t.dataset.gate);
   else if (t.id === "gBack" || t.id === "gArrow") gateStep1();
   else if (t.dataset.mate) chooseMate(t.dataset.mate);
+  else if (t.hasAttribute("data-mateclear")) chooseMate("", true);
+  else if (t.dataset.trio) { TRIO = t.dataset.trio === "1"; if (!TRIO && picks(me).length === 2) toast("Tu as choisi deux personnes : retire-en une pour revenir en binôme."); renderRooms(); }
   else if (t.dataset.wheel !== undefined) openWheel();
   else if (t.id === "wGo") spin();
   else if (t.dataset.room) gotoRoom(+t.dataset.room);
