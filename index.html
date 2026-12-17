@@ -151,6 +151,15 @@ section.page.on{display:block}
 .vlist{display:grid;gap:12px}
 .vrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 14px 18px}
 .vrow,.scen .sc{cursor:pointer}
+.crew{margin:12px 0 4px;border-top:1px dashed var(--line);padding-top:10px}
+.crew summary{cursor:pointer;color:var(--blue);font-size:15px}
+.crew h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute,#777);margin:12px 0 6px;font-weight:500}
+.crow{display:grid;grid-template-columns:minmax(90px,38%) 1fr;gap:8px;align-items:center;padding:4px 0}
+.crole{font-size:14px}
+.cwho{display:flex;flex-wrap:wrap;gap:6px}
+.cp{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:2px 10px 2px 2px;font-size:13px;background:var(--card)}
+.cp .av{width:24px;height:24px}
+#crewForm textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);resize:vertical}
 .sc .by{font-size:12px;color:var(--blue);margin:-4px 0 8px}
 .scen-add{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:18px}
 .vlist{display:grid;gap:10px;margin-top:14px;max-height:60vh;overflow:auto}
@@ -528,6 +537,16 @@ body.gated{overflow:hidden}
 <p class="mode wrap" id="mode"></p>
 <footer><div class="wrap mono mute"><span>Colo covid</span><span>Près de Bergerac · 9 → 12.09.2027</span></div></footer>
 
+<dialog id="dlgCrew" aria-labelledby="dlgCrT">
+  <div class="dlg-top"><h3 id="dlgCrT">Distribution & équipe</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
+  <form id="crewForm" class="prop" style="margin-top:12px">
+    <p class="note">Les prénoms suffisent quand ils sont uniques (ex. « Félix »). Plusieurs personnes : sépare par des virgules.</p>
+    <label class="note" for="crC">Casting : un rôle par ligne, « Rôle | Personne »</label><textarea id="crC" name="c" rows="6" maxlength="3000"></textarea>
+    <label class="note" for="crT">Équipe : un poste par ligne, « Poste | Personne » (réalisation, caméra, son, maquillage…)</label><textarea id="crT" name="t" rows="5" maxlength="2000" placeholder="Réalisation | Mathilde&#10;Caméra | Félix"></textarea>
+    <label class="note" for="crS">Aussi sur le plateau (figurants, renforts…) : séparés par des virgules</label><textarea id="crS" name="s" rows="2" maxlength="1000"></textarea>
+    <button class="btn pri" type="submit">Enregistrer</button>
+  </form>
+</dialog>
 <dialog id="dlgVoters" aria-labelledby="dlgVT">
   <div class="dlg-top"><h3 id="dlgVT">Les votes</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
   <div id="dlgVL" class="vlist"></div>
@@ -714,7 +733,7 @@ const S = CONFIG.supabaseUrl && CONFIG.supabaseKey ? (() => {
     shared: true,
     async load() {
       const [v, i, t] = await Promise.all(["votes","ideas?kind=neq.visit&","takes"].map(tb => fetch(`${u}/rest/v1/${tb}${tb.includes("?") ? "" : "?"}select=*&order=created_at.asc`, {headers: h}).then(ok).then(r => r.json())));
-      const vis = me === ADMIN ? await fetch(`${u}/rest/v1/ideas?kind=eq.visit&select=*&order=created_at.desc&limit=3000`, {headers: h}).then(ok).then(r => r.json()).catch(() => []) : [];
+      const vis = ADMINS.includes(me) ? await fetch(`${u}/rest/v1/ideas?kind=eq.visit&select=*&order=created_at.desc&limit=3000`, {headers: h}).then(ok).then(r => r.json()).catch(() => []) : [];
       return {votes: v, ideas: i, takes: t, visits: vis};
     },
     async put(tb, row) { await fetch(`${u}/rest/v1/${tb}`, {method: "POST", headers: {...j, Prefer: "resolution=ignore-duplicates"}, body: JSON.stringify(row)}).then(ok); },
@@ -782,7 +801,7 @@ const S = CONFIG.supabaseUrl && CONFIG.supabaseKey ? (() => {
           d.draws.push({room: out, slot: Math.max(0, ...d.draws.filter(y => y.room === out).map(y => y.slot || 1)) + 1, a: pa, b: pb, drawn_at: new Date().toISOString()});
         }
       } else if (fn === "colo_admin") {
-        if (d.pins["Jérémy Vignola"] !== a.p_hash) E("pas_admin");
+        if (d.pins["Jérémy Vignola"] !== a.p_hash && d.pins["Mathilde Santus"] !== a.p_hash) E("pas_admin");
         const p = a.p || {}, act = a.p_action; d.content ||= {};
         if (act === "pins") return Object.entries(d.pins).map(([name, hash]) => ({name, hash, device: !!d.devs?.[name]}));
         if (act === "set") d.content[p.key] = p.data;
@@ -821,6 +840,7 @@ function applyContent(c) {
   ACTIVITIES.splice(0, ACTIVITIES.length, ...(Array.isArray(C.activities) ? C.activities : BASE.activities));
   SCENARIOS.splice(0, SCENARIOS.length, ...(Array.isArray(C.scenarios) ? C.scenarios : BASE.scenarios));
   CONFIG.filmChosen = C.config && "filmChosen" in C.config ? C.config.filmChosen : BASE.filmChosen;
+  CREW = (C.config && C.config.crew) || {};
 }
 let me = ls.get("colo-me", ""), myHash = ls.get("colo-key", "");
 let R = {ready: false, choices: [], draws: []};
@@ -933,6 +953,7 @@ function render() {
       <h3 class="serif">${esc(s.title)}</h3>${s.by ? `<p class="by mono">Proposé par ${esc(s.by)}</p>` : ""}
       ${s.short ? `<p>${esc(s.short)}</p><details class="long"><summary>Lire le scénario détaillé</summary><p>${esc(s.pitch)}</p></details>` : `<p>${esc(s.pitch)}</p>`}
       <div class="roles">${s.roles.map(r => `<span>${esc(r.name)}</span>`).join("")}</div>
+      ${crewHtml(s)}
       <div class="foot">
         ${vs.length ? `<div class="vfaces">${vs.map(v => `<span class="vf" title="${esc(v.name)}">${face(personOf(v.name))}</span>`).join("")}</div>` : ""}
         <div class="bar"><div class="tr"><span style="width:${vs.length / Math.max(1, PEOPLE.length) * 100}%"></span></div><span class="mono">${vs.length} vote${vs.length > 1 ? "s" : ""}</span></div>
@@ -1053,6 +1074,18 @@ function openPerson(i) {
 /* ---------- identification : galerie de portraits + code ---------- */
 const face = p => p && p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy">` : silhouette;
 const personOf = n => PEOPLE.find(p => p.name === n);
+let CREW = {};
+const norm = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+function whoIs(t) { const n = norm(t); if (!n) return null; const full = PEOPLE.find(p => norm(p.name) === n); if (full) return full.name; const f = PEOPLE.filter(p => norm(p.name.split(" ")[0]) === n); return f.length === 1 ? f[0].name : null; }
+const crewNames = v => String(v || "").split(/,| et /).map(x => x.trim()).filter(Boolean);
+function crewPeople(list) { return list.map(x => { const n = whoIs(x); return `<span class="cp">${n ? av(n) : `<span class="av empty">?</span>`}<span>${esc(n || x)}</span></span>`; }).join(""); }
+function crewHtml(s) {
+  const c = CREW[s.id] || {}, cast = c.cast || [], team = c.team || [], set = c.set || [];
+  const edit = isAdmin() ? `<button class="btn sm" type="button" data-crew="${esc(s.id)}">✎ Distribution & équipe</button>` : "";
+  if (!cast.length && !team.length && !set.length) return edit ? `<div class="crew">${edit}</div>` : "";
+  const rows = (t, l) => l.length ? `<h4 class="mono">${t}</h4>` + l.map(r => `<div class="crow"><span class="crole">${esc(r.role)}</span><span class="cwho">${crewPeople(crewNames(r.who))}</span></div>`).join("") : "";
+  return `<details class="crew" open><summary>Distribution & équipe</summary>${rows("Casting", cast)}${rows("Équipe", team)}${set.length ? `<h4 class="mono">Aussi sur le plateau</h4><div class="cwho">${crewPeople(set)}</div>` : ""}${edit ? `<div style="margin-top:10px">${edit}</div>` : ""}</details>`;
+}
 function userScen() {
   const last = new Map();
   for (const i of D.ideas.filter(i => i.kind === "scen")) if (!last.has(i.name) || String(i.created_at) > String(last.get(i.name).created_at)) last.set(i.name, i);
@@ -1312,8 +1345,8 @@ async function spin() {
 }
 
 /* ---------- administration (Jérémy uniquement, vérifié par la base) ---------- */
-const ADMIN = "Jérémy Vignola";
-const isAdmin = () => me === ADMIN && !!myHash;
+const ADMIN = "Jérémy Vignola", ADMINS = ["Jérémy Vignola", "Mathilde Santus"];
+const isAdmin = () => ADMINS.includes(me) && !!myHash;
 const AERR = {pas_admin: "Action refusée : reconnecte-toi avec ton code.", deux_noms: "Il faut au moins deux personnes.", doublon: "La même personne apparaît deux fois.", chambre_pleine: "Cette chambre est déjà pleine. Retire d'abord un binôme ou ajoute une place.", chambre_occupee: "Des personnes y sont logées.", chambre_inconnue: "Chambre inconnue."};
 let CODES = {}; // codes retrouvés pour l'admin (jamais stockés)
 async function revealCodes(btn) {
@@ -1358,7 +1391,7 @@ function renderAdmin(soft) {
   if (soft) { const z = r === "admin" ? $("#adminBody") : $("#ai-" + r); if (z && (z.contains(document.activeElement) || z.dataset.dirty)) return; }
   for (const z of zones) if (z.id !== "ai-" + r || !isAdmin()) { z.innerHTML = ""; z.hidden = true; delete z.dataset.dirty; }
   const el0 = $("#adminBody"); if (r !== "admin") el0.innerHTML = "";
-  if (!isAdmin()) { if (r === "admin") el0.innerHTML = `<p class="mute" style="font-size:18px">Cet espace est réservé à l'organisateur.</p>`; return; }
+  if (!isAdmin()) { if (r === "admin") el0.innerHTML = `<p class="mute" style="font-size:18px">Cet espace est réservé aux organisateurs.</p>`; return; }
   const inl = $("#ai-" + r); if (r !== "admin" && !inl) return;
   const el = r === "admin" ? el0 : document.createElement("div"); delete (inl || el0).dataset.dirty;
   const opts = (sel, extra = "") => extra + PEOPLE.map(p => `<option${p.name === sel ? " selected" : ""}>${esc(p.name)}</option>`).join("");
@@ -1377,7 +1410,7 @@ function renderAdmin(soft) {
       ${av(p.name)}<div class="adm-main"><b>${esc(p.name)}</b><span class="mono mute">${p.name in CODES ? (CODES[p.name] ? `<b class="code">Code ${esc(CODES[p.name])}</b>` : `<b class="code none">Pas encore de code</b>`) + "<br>" : ""}${esc(roomLine(p.name) || (choiceOf(p.name) ? "a choisi " + choiceOf(p.name) : "pas encore de binôme"))}</span></div>
       <div class="adm-acts"><label class="btn sm">Photo<input type="file" accept="image/*" hidden data-aphoto="${esc(p.name)}"></label>
       <button class="btn sm" type="button" data-areset="${esc(p.name)}">Réinitialiser le code</button>
-      ${p.name === ADMIN ? "" : `<button class="btn sm danger" type="button" data-adelp="${esc(p.name)}">Retirer</button>`}</div></div>`).join("")}</div>
+      ${ADMINS.includes(p.name) ? "" : `<button class="btn sm danger" type="button" data-adelp="${esc(p.name)}">Retirer</button>`}</div></div>`).join("")}</div>
   <form class="adm-add" id="aAddP"><input type="text" name="n" required maxlength="60" placeholder="Prénom Nom"><label class="btn">Photo (facultatif)<input type="file" name="f" accept="image/*" hidden></label><button class="btn pri" type="submit">Ajouter la personne</button></form>
 
   </div><div class="adm-sec" data-sec="activites"><div class="sec" id="adm-a"><h3>Activités</h3><span class="note">Modifie, supprime ou ajoute, puis enregistre</span></div>
@@ -1496,6 +1529,23 @@ for (const d of document.querySelectorAll("dialog")) {
 document.addEventListener("click", e => { if (e.target.closest("[data-closehref]")) e.target.closest("dialog")?.close(); });
 document.addEventListener("change", e => { if (e.target.dataset.up) upload(e.target); });
 /* ---------- ajouter un souvenir (ouvert à toute la bande) ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-crew]"); if (!b || !isAdmin()) return;
+  const id = b.dataset.crew, sc = ALLS().find(x => x.id === id), c = CREW[id] || {}, f = $("#crewForm");
+  f.dataset.id = id; $("#dlgCrT").textContent = "Distribution · " + (sc?.title || "");
+  f.c.value = (c.cast && c.cast.length ? c.cast : (sc?.roles || []).map(r => ({role: r.name, who: ""}))).map(r => `${r.role} | ${r.who || ""}`).join("\n");
+  f.t.value = (c.team || []).map(r => `${r.role} | ${r.who || ""}`).join("\n");
+  f.s.value = (c.set || []).join(", ");
+  $("#dlgCrew").showModal();
+});
+$("#crewForm").addEventListener("submit", async e => {
+  e.preventDefault(); if (!isAdmin()) return;
+  const f = e.target, id = f.dataset.id;
+  const lines = v => v.split("\n").map(l => l.trim()).filter(Boolean).map(l => { const [r, ...w] = l.split("|"); return {role: r.trim().slice(0, 60), who: w.join("|").trim().slice(0, 200)}; }).filter(r => r.role);
+  const entry = {cast: lines(f.c.value), team: lines(f.t.value), set: crewNames(f.s.value.replace(/\n/g, ","))};
+  const crew = {...CREW, [id]: entry};
+  if (await adm("set", {key: "config", data: {...(C.config || {}), crew}}, "Distribution enregistrée")) $("#dlgCrew").close();
+});
 document.addEventListener("click", e => {
   const card = e.target.closest("[data-voters]");
   if (!card || e.target.closest("button,a,summary,details,input,label")) return;
