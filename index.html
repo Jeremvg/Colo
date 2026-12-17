@@ -805,7 +805,7 @@ const S = CONFIG.supabaseUrl && CONFIG.supabaseKey ? (() => {
         else {
           const g = grpL(d, a.p_name); if (!g) E("pas_de_binome");
           if (g.some(inDraw)) E("partenaire_pris");
-          const free = ROOMS.flatMap(r => Array(Math.max(0, cap(r.num) - d.draws.filter(y => y.room === r.num).length)).fill(r.num)); if (!free.length) E("plus_de_chambre");
+          const usedL = n => d.draws.filter(y => y.room === n).reduce((t, y) => t + (y.c ? 2 : 1), 0); const free = g.length === 3 ? [6, 7].filter(n => usedL(n) === 0) : ROOMS.flatMap(r => Array(Math.max(0, cap(r.num) - usedL(r.num))).fill(r.num)); if (!free.length) E(g.length === 3 ? "plus_de_chambre_trio" : "plus_de_chambre");
           out = free[Math.floor(Math.random() * free.length)];
           d.draws.push({room: out, slot: Math.max(0, ...d.draws.filter(y => y.room === out).map(y => y.slot || 1)) + 1, a: g[0], b: g[1], c: g[2] || null, drawn_at: new Date().toISOString()});
         }
@@ -865,7 +865,7 @@ const busy = new Set();
 
 function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2600); }
 function need() { if (me) return true; showGate(); return false; }
-const ERR = {appareil: "Cet appareil a déjà servi à créer le code de quelqu'un d'autre. Un seul code par appareil : utilise ton propre téléphone, ou demande à Jérémy si c'est une erreur.", code: "Ton code n'est plus valable, reconnecte-toi.", trop_essais: "Trop d'essais ratés. Attends 10 minutes avant de réessayer.", deja_tire: "Ta chambre est déjà tirée : ton binôme est définitif.", partenaire_pris: "Cette personne a déjà sa chambre avec quelqu'un d'autre.", pas_de_binome: "Le binôme n'est pas encore réciproque.", plus_de_chambre: "Il n'y a plus de chambre libre.", soi_meme: "Choisis quelqu'un d'autre que toi."};
+const ERR = {plus_de_chambre_trio: "Plus de chambre 6 ou 7 libre pour un trinôme : demande à Jérémy.", appareil: "Cet appareil a déjà servi à créer le code de quelqu'un d'autre. Un seul code par appareil : utilise ton propre téléphone, ou demande à Jérémy si c'est une erreur.", code: "Ton code n'est plus valable, reconnecte-toi.", trop_essais: "Trop d'essais ratés. Attends 10 minutes avant de réessayer.", deja_tire: "Ta chambre est déjà tirée : ton binôme est définitif.", partenaire_pris: "Cette personne a déjà sa chambre avec quelqu'un d'autre.", pas_de_binome: "Le binôme n'est pas encore réciproque.", plus_de_chambre: "Il n'y a plus de chambre libre.", soi_meme: "Choisis quelqu'un d'autre que toi."};
 const errOf = e => ERR[e?.message] || "Connexion impossible, réessaie dans un instant.";
 // connexion : vérifiée par la base (fonction colo_login) ; ancien mécanisme si la base n'est pas encore à jour
 // identifiant de cet appareil : un appareil ne peut créer qu'un seul code (vérifié par la base)
@@ -1176,7 +1176,9 @@ const roomNo = num => roomOf(num).label || "N° " + num;
 const roomOf = num => ROOMS.find(r => r.num === num) || {num, name: "Chambre " + num, desc: "", beds: "", photo: ""};
 const other = (d, n) => [d.a, d.b, d.c].filter(x => x && x !== n).join(" et ");
 const placesOf = num => R.rooms?.find(r => r.num === num)?.places ?? roomOf(num).places ?? 1;
-const freeRooms = (extra) => ROOMS.map(r => r.num).filter(n => n === extra || R.draws.filter(d => d.room === n).length < placesOf(n));
+const TRIO_ROOMS = [6, 7];
+const usedOf = n => R.draws.filter(d => d.room === n).reduce((t, d) => t + (d.c ? 2 : 1), 0); // un trinôme occupe toute la chambre
+const freeRooms = (extra) => ROOMS.map(r => r.num).filter(n => n === extra || usedOf(n) < placesOf(n));
 const totalPlaces = () => ROOMS.reduce((t, r) => t + placesOf(r.num), 0);
 function roomLine(n) {
   const d = drawOf(n); if (d) return `${roomNo(d.room)}, ${roomOf(d.room).name}, avec ${other(d, n)}`;
@@ -1192,7 +1194,7 @@ function renderRooms() {
   $("#tRoomsTxt").textContent = R.draws.length ? `binômes logés par la roue, ${free} chambre${free > 1 ? "s" : ""} encore disponible${free > 1 ? "s" : ""}.` : "binômes logés pour l'instant. Choisis ton binôme.";
   // carnet (visible par tous, indépendant du tirage)
   $("#rooms").innerHTML = ROOMS.map(r => {
-    const ds = R.draws.filter(x => x.room === r.num), mine = ds.some(d => inDrawOf(d, me)), left = placesOf(r.num) - ds.length;
+    const ds = R.draws.filter(x => x.room === r.num), mine = ds.some(d => inDrawOf(d, me)), left = placesOf(r.num) - usedOf(r.num);
     return `<article class="room${mine ? " mine" : ""}" id="room-${r.num}">
       <div class="rpic"><div>${r.photo ? `<img src="${esc(r.photo)}" alt="Chambre ${r.num}" loading="lazy">` : r.label ? tbdSvg : bedSvg}</div><small>${esc(r.beds || "")}</small></div>
       <div class="rnum"><span class="mono mute">Chambre</span><b>${esc(roomNo(r.num))}</b></div>
@@ -1231,7 +1233,7 @@ function renderRooms() {
     const os = grp.filter(x => x !== me), U = unit(grp);
     h = `<div class="pairv">${av(me)}<span class="lnk ok"><b>&amp;</b></span>${os.map(o => av(o)).join("")}</div>
       <div><span class="mono" style="color:var(--blue)">${U === "trinôme" ? "Trinôme" : "Binôme"} confirmé</span><h3>${[me, ...os].map(esc).join(" &amp; ")}</h3>
-      <p>Le choix est réciproque. Lancez la roue quand vous êtes prêts : un seul tirage pour vous ${os.length > 1 ? "trois" : "deux"}, chaque place libre a la même chance, et le résultat est définitif.</p>
+      <p>Le choix est réciproque. Lancez la roue quand vous êtes prêts : un seul tirage pour vous ${os.length > 1 ? "trois" : "deux"}, ${os.length > 1 ? "entre les chambres 6 et 7 (toute la chambre pour vous trois)" : "chaque place libre a la même chance"}, et le résultat est définitif.</p>
       <div class="acts2"><button class="btn pri" type="button" data-wheel>Lancer la roue</button><button class="btn ghost" type="button" data-mateclear>Annuler mon choix</button></div></div>`;
   } else if (sel.length === 2) {
     const full = [me, ...sel].sort().join("|"), waiting = sel.filter(x => [...new Set([x, ...picks(x)])].sort().join("|") !== full);
@@ -1301,10 +1303,10 @@ let wheel = null;
 function cssColor(v) { const i = document.createElement("i"); i.style.color = `var(${v})`; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; }
 function openWheel() {
   if (!need()) return;
-  const free = freeRooms(), left = n => placesOf(n) - R.draws.filter(d => d.room === n).length, segs = [...free, ...free.filter(n => left(n) > 1)]; // une case par place libre, doublons espacés
+  const trio = (groupOf(me) || []).length === 3, left = n => placesOf(n) - usedOf(n), free = trio ? TRIO_ROOMS.filter(n => usedOf(n) === 0 && placesOf(n) > 0) : freeRooms(), segs = trio ? free : [...free, ...free.filter(n => left(n) > 1)]; // une case par place libre, doublons espacés
   wheel = {segs, rot: 0, spinning: false, looping: wheel?.looping};
   $("#wRes").innerHTML = ""; $("#wGo").hidden = false; $("#wGo").disabled = !free.length;
-  $("#wSub").textContent = free.length ? `${free.length} chambre${free.length > 1 ? "s" : ""} encore disponible${free.length > 1 ? "s" : ""}, une case par place libre : chaque place a exactement la même chance. Un seul lancer pour vous deux.` : "Toutes les chambres sont déjà attribuées.";
+  $("#wSub").textContent = trio ? (free.length ? `Trinôme : la roue choisit entre les chambres ${free.join(" et ")}, que vous aurez pour vous trois. Un seul lancer.` : "Les chambres 6 et 7 sont déjà prises : demande à Jérémy.") : free.length ? `${free.length} chambre${free.length > 1 ? "s" : ""} encore disponible${free.length > 1 ? "s" : ""}, une case par place libre : chaque place a exactement la même chance. Un seul lancer pour vous deux.` : "Toutes les chambres sont déjà attribuées.";
   $("#dlgWheel").showModal(); if (!wheel.looping) wheelLoop();
 }
 const TONE = {1: "#7A3E6A", 2: "#9EA3AB", 3: "#1FA595", 4: "#F2B53A", 5: "#F26B5B", 6: "#2F4BFF", 7: "#E98AAE"};
