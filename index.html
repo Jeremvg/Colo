@@ -150,6 +150,15 @@ section.page.on{display:block}
 /* lists / votes */
 .vlist{display:grid;gap:12px}
 .vrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 14px 18px}
+.vrow,.scen .sc{cursor:pointer}
+.sc .by{font-size:12px;color:var(--blue);margin:-4px 0 8px}
+.scen-add{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:18px}
+.vlist{display:grid;gap:10px;margin-top:14px;max-height:60vh;overflow:auto}
+.vlist .vp{display:flex;align-items:center;gap:12px}
+.vlist .vp .av{width:44px;height:44px;flex:none}
+.sf2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sf2 input{width:100%}
+#scenForm textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);resize:vertical}
 .vrow.mine{border-color:var(--blue);box-shadow:inset 3px 0 0 var(--blue)}
 .vrow h3{font-size:19px}
 .vrow .desc{font-size:14.5px;color:var(--mute);margin-top:2px}
@@ -478,6 +487,7 @@ body.gated{overflow:hidden}
     <div class="adm-zone adm-inline" id="ai-le-film" hidden></div>
     <div class="steps" id="filmSteps"><span>1 · Vote du scénario</span><span>2 · Attribution des rôles</span><span>3 · Tournage au château</span></div>
     <div class="scen" id="scen"></div>
+    <div class="scen-add"><button class="btn pri" type="button" id="scenAdd">+ Proposer mon scénario</button><span class="note">Un scénario par personne. Tu peux le modifier quand tu veux.</span></div>
     <div class="casting" id="casting"></div>
   </div>
 </section>
@@ -518,6 +528,21 @@ body.gated{overflow:hidden}
 <p class="mode wrap" id="mode"></p>
 <footer><div class="wrap mono mute"><span>Colo covid</span><span>Près de Bergerac · 9 → 12.09.2027</span></div></footer>
 
+<dialog id="dlgVoters" aria-labelledby="dlgVT">
+  <div class="dlg-top"><h3 id="dlgVT">Les votes</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
+  <div id="dlgVL" class="vlist"></div>
+</dialog>
+<dialog id="dlgScen" aria-labelledby="dlgScT">
+  <div class="dlg-top"><h3 id="dlgScT">Proposer mon scénario</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
+  <form id="scenForm" class="prop" style="margin-top:12px">
+    <label class="note" for="sfT">Titre</label><input type="text" id="sfT" name="t" maxlength="60" required placeholder="Ex. Le dernier apéro">
+    <div class="sf2"><div><label class="note" for="sfG">Genre</label><input type="text" id="sfG" name="g" maxlength="40" placeholder="Ex. Comédie"></div><div><label class="note" for="sfD">Durée</label><input type="text" id="sfD" name="d" maxlength="12" placeholder="Ex. 10 min"></div></div>
+    <label class="note" for="sfS">Résumé court (affiché sur la carte)</label><textarea id="sfS" name="s" maxlength="260" rows="3" required placeholder="Deux ou trois phrases pour donner envie."></textarea>
+    <label class="note" for="sfP">Scénario détaillé (facultatif)</label><textarea id="sfP" name="p" maxlength="2500" rows="6" placeholder="L'histoire en entier, scène par scène si tu veux."></textarea>
+    <label class="note" for="sfR">Rôles (facultatif) : un par ligne, « Nom du rôle | description »</label><textarea id="sfR" name="r" maxlength="1200" rows="4" placeholder="L'enquêteur | mène l'interrogatoire&#10;Le suspect | a un alibi douteux"></textarea>
+    <button class="btn pri" type="submit">Publier mon scénario</button>
+  </form>
+</dialog>
 <dialog id="dlgMem" aria-labelledby="dlgMemT">
   <div class="dlg-top"><h3 id="dlgMemT">Ajouter un souvenir</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
   <form id="memForm" class="prop" style="margin-top:12px">
@@ -883,7 +908,7 @@ function render() {
   const max = Math.max(1, ...acts.map(a => votesFor("act", a.id).length));
   $("#acts").innerHTML = acts.map(a => {
     const vs = votesFor("act", a.id), mine = vs.some(v => v.name === me);
-    return `<div class="vrow${mine ? " mine" : ""}">
+    return `<div class="vrow${mine ? " mine" : ""}" data-voters="act" data-vid="${esc(a.id)}" title="Voir qui a voté">
       <div><h3>${esc(a.title)}</h3><p class="desc">${esc(a.desc || "")}${a.by ? ` · proposé par ${esc(a.by)}` : ""}</p></div>
       <button class="btn vbtn" type="button" data-vote="act" data-item="${esc(a.id)}" aria-pressed="${mine}">${mine ? "Voté" : "Voter"}</button>
       ${vs.length ? `<div class="vfaces">${vs.map(v => `<span class="vf" title="${esc(v.name)}">${face(personOf(v.name))}</span>`).join("")}</div>` : ""}
@@ -897,15 +922,15 @@ function render() {
   $("#tVotesTxt").textContent = ranked[0][1] ? `votes pour l'instant. En tête : ${ranked[0][0].title}.` : "votes pour l'instant. À toi d'ouvrir le bal.";
 
   // film
-  const sv = SCENARIOS.map(s => [s, votesFor("film", s.id)]);
-  const lead = CONFIG.filmChosen ? SCENARIOS.find(s => s.id === CONFIG.filmChosen) : [...sv].sort((a, b) => b[1].length - a[1].length)[0][1].length ? [...sv].sort((a, b) => b[1].length - a[1].length)[0][0] : null;
+  const sv = ALLS().map(s => [s, votesFor("film", s.id)]);
+  const lead = CONFIG.filmChosen ? ALLS().find(s => s.id === CONFIG.filmChosen) : [...sv].sort((a, b) => b[1].length - a[1].length)[0][1].length ? [...sv].sort((a, b) => b[1].length - a[1].length)[0][0] : null;
   const steps = $("#filmSteps").children;
   steps[0].classList.toggle("on", !CONFIG.filmChosen); steps[1].classList.toggle("on", !!CONFIG.filmChosen);
   $("#scen").innerHTML = sv.map(([s, vs]) => {
     const mine = vs.some(v => v.name === me), isLead = lead && lead.id === s.id;
-    return `<article class="sc${isLead ? " lead" : ""}">
+    return `<article class="sc${isLead ? " lead" : ""}" data-voters="film" data-vid="${esc(s.id)}">
       <div class="meta mono"><span>${esc(s.genre)}</span><span>${esc(s.dur)}</span></div>
-      <h3 class="serif">${esc(s.title)}</h3>
+      <h3 class="serif">${esc(s.title)}</h3>${s.by ? `<p class="by mono">Proposé par ${esc(s.by)}</p>` : ""}
       ${s.short ? `<p>${esc(s.short)}</p><details class="long"><summary>Lire le scénario détaillé</summary><p>${esc(s.pitch)}</p></details>` : `<p>${esc(s.pitch)}</p>`}
       <div class="roles">${s.roles.map(r => `<span>${esc(r.name)}</span>`).join("")}</div>
       <div class="foot">
@@ -916,8 +941,9 @@ function render() {
     </article>`;
   }).join("");
   $("#tFilm").textContent = lead ? lead.title : "À voter";
-  $("#tFilmTxt").textContent = CONFIG.filmChosen ? "Scénario retenu. Le casting est ouvert." : lead ? "En tête du vote." : "Trois scénarios en lice, un vote par personne.";
+  $("#tFilmTxt").textContent = CONFIG.filmChosen ? "Scénario retenu. Le casting est ouvert." : lead ? "En tête du vote." : `${ALLS().length} scénarios en lice, un vote par personne.`;
   renderCasting(CONFIG.filmChosen ? lead : null);
+  $("#scenAdd").textContent = me && userScen().some(u => u.by === me) ? "Modifier mon scénario" : "+ Proposer mon scénario";
   $("#mode").textContent = S.shared ? "Votes et castings partagés avec toute la bande." : "Aperçu : les votes et vidéos restent sur cet appareil tant que la base partagée n'est pas branchée.";
 }
 function renderCasting(s) {
@@ -949,7 +975,7 @@ async function upload(input) {
   const f = input.files[0]; if (!f) return;
   if (!need()) { input.value = ""; return; }
   if (f.size > 50 * 1024 * 1024) { toast("Vidéo trop lourde (50 Mo max). Filme plus court ou en 720p."); input.value = ""; return; }
-  const s = SCENARIOS.find(x => x.id === CONFIG.filmChosen), role = input.dataset.up;
+  const s = ALLS().find(x => x.id === CONFIG.filmChosen), role = input.dataset.up;
   const id = `${s.id}-${role}-${slug(me)}-${Date.now()}`, ext = (f.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "");
   const path = `${s.id}/${role}/${id}.${ext}`;
   const box = input.closest(".role"), pr = box.querySelector(".prog");
@@ -1010,7 +1036,7 @@ function openPerson(i) {
   const acts = [...ACTIVITIES, ...D.ideas.filter(x => x.kind === "act").map(x => ({id: x.id, title: x.title}))];
   const va = D.votes.filter(v => v.kind === "act" && v.name === p.name).map(v => acts.find(a => a.id === v.item)?.title).filter(Boolean);
   const vf = D.votes.find(v => v.kind === "film" && v.name === p.name);
-  const tk = D.takes.filter(t => t.name === p.name).map(t => SCENARIOS.flatMap(s => s.roles).find(r => r.id === t.role)?.name).filter(Boolean);
+  const tk = D.takes.filter(t => t.name === p.name).map(t => ALLS().flatMap(s => s.roles).find(r => r.id === t.role)?.name).filter(Boolean);
   $("#dlgPT").textContent = p.name;
   $("#pdet").innerHTML = `<div class="ph">${p.photo ? `<img src="${esc(p.photo)}" alt="Photo de ${esc(p.name)}" style="filter:none">` : silhouette}</div>
     <dl>
@@ -1018,7 +1044,7 @@ function openPerson(i) {
       ${p.then ? `<div><dt>À la première colo</dt><dd>${esc(p.then)}</dd></div>` : ""}
       ${p.now ? `<div><dt>Aujourd'hui</dt><dd>${esc(p.now)}</dd></div>` : ""}
       <div><dt>Ses votes d'activités</dt><dd>${va.length ? esc(va.join(", ")) : "Pas encore voté"}</dd></div>
-      <div><dt>Son scénario</dt><dd>${vf ? esc(SCENARIOS.find(s => s.id === vf.item)?.title || "") : "Pas encore voté"}</dd></div>
+      <div><dt>Son scénario</dt><dd>${vf ? esc(ALLS().find(s => s.id === vf.item)?.title || "") : "Pas encore voté"}</dd></div>
       <div><dt>Ses castings</dt><dd>${tk.length ? esc(tk.join(", ")) : "Aucune prise"}</dd></div>
     </dl>`;
   $("#dlgP").showModal();
@@ -1027,6 +1053,15 @@ function openPerson(i) {
 /* ---------- identification : galerie de portraits + code ---------- */
 const face = p => p && p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy">` : silhouette;
 const personOf = n => PEOPLE.find(p => p.name === n);
+function userScen() {
+  const last = new Map();
+  for (const i of D.ideas.filter(i => i.kind === "scen")) if (!last.has(i.name) || String(i.created_at) > String(last.get(i.name).created_at)) last.set(i.name, i);
+  return [...last.values()].map(i => { let o = {}; try { o = JSON.parse(i.descr || "{}"); } catch {} const sid = "u-" + slug(i.name);
+    return {id: sid, by: i.name, title: i.title || "Sans titre", genre: o.genre || "Scénario de la bande", dur: o.dur || "", short: o.short || "", pitch: o.pitch || "",
+      roles: (o.roles || []).map((r, k) => ({id: `${sid}-${k}`, name: r.name, desc: r.desc || "", lines: []}))}; })
+    .sort((a, b) => a.by.localeCompare(b.by));
+}
+const ALLS = () => [...SCENARIOS, ...userScen()];
 let gName = "", gFirst = "", gMode = "";
 function showGate() {
   if (!$("#gate").hidden) return;
@@ -1355,7 +1390,8 @@ function renderAdmin(soft) {
       <div class="adm-acts"><button class="btn sm" type="button" data-akeep="${esc(i.id)}">Garder dans la liste</button><button class="btn sm danger" type="button" data-adelidea="${esc(i.id)}">Supprimer</button></div></div>`).join("")}</div>` : ""}
 
   </div><div class="adm-sec" data-sec="le-film"><div class="sec" id="adm-f"><h3>Film</h3><span class="note">Choisir le scénario ouvre le casting</span></div>
-  <div class="adm-add"><select id="aFilm"><option value="">Aucun, le vote continue</option>${SCENARIOS.map(s => `<option value="${esc(s.id)}"${CONFIG.filmChosen === s.id ? " selected" : ""}>${esc(s.title)} · ${votesFor("film", s.id).length} vote(s)</option>`).join("")}</select><button class="btn pri" type="button" id="aFilmSave">Enregistrer le choix</button></div>
+  <div class="adm-add"><select id="aFilm"><option value="">Aucun, le vote continue</option>${ALLS().map(s => `<option value="${esc(s.id)}"${CONFIG.filmChosen === s.id ? " selected" : ""}>${esc(s.title)} · ${votesFor("film", s.id).length} vote(s)</option>`).join("")}</select><button class="btn pri" type="button" id="aFilmSave">Enregistrer le choix</button></div>
+  <div class="adm-list" style="margin-bottom:14px">${userScen().length ? `<p class="note">Scénarios proposés par la bande</p>` + userScen().map(u => `<div class="adm-row"><div class="adm-main"><b>${esc(u.title)}</b><span class="mono mute">proposé par ${esc(u.by)} · ${votesFor("film", u.id).length} vote(s)</span></div><div class="adm-acts"><button class="btn sm danger" type="button" data-adelscen="${esc(u.by)}">Supprimer</button></div></div>`).join("") : `<p class="mute">Aucun scénario proposé par la bande pour l'instant.</p>`}</div>
   <div class="adm-list" id="aScen">${SCENARIOS.map(s => `<div class="adm-card" data-id="${esc(s.id)}">
       <div class="adm-grid"><input type="text" class="t" value="${esc(s.title)}" placeholder="Titre"><input type="text" class="g" value="${esc(s.genre)}" placeholder="Genre"><input type="text" class="du" value="${esc(s.dur)}" placeholder="Durée"></div>
       <input type="text" class="sh" value="${esc(s.short || "")}" placeholder="Résumé court (une phrase)"><textarea class="p" placeholder="Scénario détaillé">${esc(s.pitch)}</textarea>
@@ -1364,7 +1400,7 @@ function renderAdmin(soft) {
   <p class="note">Rôles : un par ligne, au format « Nom | description | réplique 1 / réplique 2 ».</p>
   <div class="adm-add"><button class="btn" type="button" id="aScenNew">+ Ajouter un scénario</button><button class="btn pri" type="button" id="aScenSave">Enregistrer les scénarios</button></div>
   <h4 class="adm-h4">Castings reçus</h4>
-  <div class="adm-list">${D.takes.length ? D.takes.map(t => { const s = SCENARIOS.find(x => x.id === t.scenario), r = s?.roles.find(x => x.id === t.role); return `<div class="adm-row">
+  <div class="adm-list">${D.takes.length ? D.takes.map(t => { const s = ALLS().find(x => x.id === t.scenario), r = s?.roles.find(x => x.id === t.role); return `<div class="adm-row">
       <div class="adm-main"><b>${esc(t.name)}</b><span class="mono mute">${esc(s?.title || t.scenario)} · ${esc(r?.name || t.role)}</span></div>
       <div class="adm-acts"><a class="btn sm" href="${esc(S.url(t.path))}" target="_blank" rel="noopener">Voir</a><button class="btn sm danger" type="button" data-adeltake="${esc(t.id)}">Supprimer</button></div></div>`; }).join("") : `<p class="mute">Aucune vidéo pour l'instant.</p>`}</div>
 
@@ -1399,6 +1435,7 @@ document.addEventListener("click", async e => {
     if (await adm("set", {key: "activities", data: list}, "Activités enregistrées")) for (const a of gone) await adm("votes_clear", {kind: "act", item: a.id});
   }
   else if (d.akeep) { const i = D.ideas.find(x => x.id === d.akeep); if (i && await adm("set", {key: "activities", data: [...ACTIVITIES, {id: i.id, title: i.title, desc: i.descr || ""}]})) await adm("row_del", {table: "ideas", id: i.id}, "Activité ajoutée à la liste"); }
+  else if (d.adelscen) { if (confirm("Supprimer ce scénario et ses votes ?")) { for (const i of D.ideas.filter(i => i.kind === "scen" && i.name === d.adelscen)) await adm("row_del", {table: "ideas", id: i.id}); await adm("votes_clear", {kind: "film", item: "u-" + slug(d.adelscen)}, "Scénario supprimé"); } }
   else if (d.adelidea) { if (confirm("Supprimer cette proposition et ses votes ?") && await adm("row_del", {table: "ideas", id: d.adelidea})) await adm("votes_clear", {kind: "act", item: d.adelidea}, "Proposition supprimée"); }
   else if (t.id === "aFilmSave") await adm("set", {key: "config", data: {...(C.config || {}), filmChosen: $("#aFilm").value || null}}, "Choix du film enregistré");
   else if (t.id === "aScenSave") {
@@ -1459,6 +1496,34 @@ for (const d of document.querySelectorAll("dialog")) {
 document.addEventListener("click", e => { if (e.target.closest("[data-closehref]")) e.target.closest("dialog")?.close(); });
 document.addEventListener("change", e => { if (e.target.dataset.up) upload(e.target); });
 /* ---------- ajouter un souvenir (ouvert à toute la bande) ---------- */
+document.addEventListener("click", e => {
+  const card = e.target.closest("[data-voters]");
+  if (!card || e.target.closest("button,a,summary,details,input,label")) return;
+  const kind = card.dataset.voters, id = card.dataset.vid;
+  const title = kind === "act" ? card.querySelector("h3")?.textContent : ALLS().find(s => s.id === id)?.title;
+  const vs = votesFor(kind, id);
+  $("#dlgVT").textContent = title || "Les votes";
+  $("#dlgVL").innerHTML = vs.length ? `<p class="note">${vs.length} vote${vs.length > 1 ? "s" : ""}</p>` + vs.map(v => `<div class="vp">${av(v.name)}<b>${esc(v.name)}</b></div>`).join("") : `<p class="mute">Personne n'a encore voté. À toi d'ouvrir le bal.</p>`;
+  $("#dlgVoters").showModal();
+});
+$("#scenAdd").addEventListener("click", () => {
+  if (!need()) return;
+  const f = $("#scenForm"), mine = userScen().find(s => s.by === me);
+  f.reset();
+  if (mine) { f.t.value = mine.title; f.g.value = mine.genre === "Scénario de la bande" ? "" : mine.genre; f.d.value = mine.dur; f.s.value = mine.short; f.p.value = mine.pitch; f.r.value = mine.roles.map(r => r.desc ? `${r.name} | ${r.desc}` : r.name).join("\n"); }
+  $("#dlgScT").textContent = mine ? "Modifier mon scénario" : "Proposer mon scénario";
+  $("#dlgScen").showModal();
+});
+$("#scenForm").addEventListener("submit", async e => {
+  e.preventDefault(); if (!need()) return;
+  const f = e.target; if (f.dataset.busy) return;
+  const roles = f.r.value.split("\n").map(l => l.trim()).filter(Boolean).map(l => { const [n, ...d] = l.split("|"); return {name: n.trim().slice(0, 50), desc: d.join("|").trim().slice(0, 200)}; }).filter(r => r.name).slice(0, 12);
+  const data = {genre: f.g.value.trim(), dur: f.d.value.trim(), short: f.s.value.trim(), pitch: f.p.value.trim(), roles};
+  f.dataset.busy = 1;
+  try { await S.put("ideas", {id: `scen-${slug(me)}-${Date.now().toString(36)}`, kind: "scen", title: f.t.value.trim(), descr: JSON.stringify(data), name: me}); $("#dlgScen").close(); toast("Ton scénario est en lice !"); await refresh(); }
+  catch { toast("Le scénario n'est pas passé, réessaie."); }
+  delete f.dataset.busy;
+});
 $("#memAdd").addEventListener("click", () => { if (!need()) return; $("#memForm").reset(); $("#memPrev").textContent = "Choisir une photo"; $("#memProg").hidden = true; $("#dlgMem").showModal(); });
 $("#memForm").f.addEventListener("change", e => {
   const f = e.target.files[0]; if (!f) return;
