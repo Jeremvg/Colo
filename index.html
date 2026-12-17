@@ -301,7 +301,9 @@ body.gated{overflow:hidden}
 .mate .bd{font:11.5px 'Geist Mono',monospace;color:var(--mute)}
 .mate[aria-pressed=true]{border-color:var(--blue);box-shadow:4px 4px 0 var(--blue)}
 .mate[aria-pressed=true] .bd,.mate.fan .bd{color:var(--blue)}
-.mate.fan{border-color:color-mix(in srgb,var(--blue) 55%,var(--line))}
+.mate.fan{border:2px solid var(--blue);background:color-mix(in srgb,var(--blue) 7%,var(--card))}
+.mate.fan .bd{font-weight:600}
+.fans{background:color-mix(in srgb,var(--blue) 8%,transparent);border:1px solid color-mix(in srgb,var(--blue) 40%,var(--line))!important;border-radius:14px;padding:12px 14px!important;color:var(--blue)}
 .mate:disabled{opacity:.42;cursor:not-allowed}
 .pairs{display:flex;flex-wrap:wrap;gap:10px}
 .pairs span{border:1px solid var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;background:var(--card)}
@@ -896,9 +898,6 @@ async function toggleVote(kind, item) {
   const id = `${kind}:${item}:${slug(me)}`;
   if (busy.has(id)) return; busy.add(id);
   const on = D.votes.some(v => v.id === id);
-  if (kind === "film" && !on) { // un seul scénario par personne
-    for (const v of D.votes.filter(v => v.kind === "film" && v.name === me)) await S.del("votes", v.id);
-  }
   try { on ? await S.del("votes", id) : await S.put("votes", {id, kind, item, name: me}); }
   catch { toast("Le vote n'est pas passé, réessaie"); }
   busy.delete(id); await refresh();
@@ -962,7 +961,7 @@ function render() {
     </article>`;
   }).join("");
   $("#tFilm").textContent = lead ? lead.title : "À voter";
-  $("#tFilmTxt").textContent = CONFIG.filmChosen ? "Scénario retenu. Le casting est ouvert." : lead ? "En tête du vote." : `${ALLS().length} scénarios en lice, un vote par personne.`;
+  $("#tFilmTxt").textContent = CONFIG.filmChosen ? "Scénario retenu. Le casting est ouvert." : lead ? "En tête du vote." : `${ALLS().length} scénarios en lice, vote pour autant de films que tu veux.`;
   renderCasting(CONFIG.filmChosen ? lead : null);
   $("#scenAdd").textContent = me && userScen().some(u => u.by === me) ? "Modifier mon scénario" : "+ Proposer mon scénario";
   $("#mode").textContent = S.shared ? "Votes et castings partagés avec toute la bande." : "Aperçu : les votes et vidéos restent sur cet appareil tant que la base partagée n'est pas branchée.";
@@ -1056,7 +1055,7 @@ function openPerson(i) {
   const p = PEOPLE[i];
   const acts = [...ACTIVITIES, ...D.ideas.filter(x => x.kind === "act").map(x => ({id: x.id, title: x.title}))];
   const va = D.votes.filter(v => v.kind === "act" && v.name === p.name).map(v => acts.find(a => a.id === v.item)?.title).filter(Boolean);
-  const vf = D.votes.find(v => v.kind === "film" && v.name === p.name);
+  const vf = D.votes.filter(v => v.kind === "film" && v.name === p.name);
   const tk = D.takes.filter(t => t.name === p.name).map(t => ALLS().flatMap(s => s.roles).find(r => r.id === t.role)?.name).filter(Boolean);
   $("#dlgPT").textContent = p.name;
   $("#pdet").innerHTML = `<div class="ph">${p.photo ? `<img src="${esc(p.photo)}" alt="Photo de ${esc(p.name)}" style="filter:none">` : silhouette}</div>
@@ -1065,7 +1064,7 @@ function openPerson(i) {
       ${p.then ? `<div><dt>À la première colo</dt><dd>${esc(p.then)}</dd></div>` : ""}
       ${p.now ? `<div><dt>Aujourd'hui</dt><dd>${esc(p.now)}</dd></div>` : ""}
       <div><dt>Ses votes d'activités</dt><dd>${va.length ? esc(va.join(", ")) : "Pas encore voté"}</dd></div>
-      <div><dt>Son scénario</dt><dd>${vf ? esc(ALLS().find(s => s.id === vf.item)?.title || "") : "Pas encore voté"}</dd></div>
+      <div><dt>Ses scénarios</dt><dd>${vf.length ? esc(vf.map(v => ALLS().find(s => s.id === v.item)?.title).filter(Boolean).join(", ")) : "Pas encore voté"}</dd></div>
       <div><dt>Ses castings</dt><dd>${tk.length ? esc(tk.join(", ")) : "Aucune prise"}</dd></div>
     </dl>`;
   $("#dlgP").showModal();
@@ -1228,10 +1227,12 @@ function renderRooms() {
   duo.innerHTML = h;
   $("#matesSec").hidden = $("#mates").hidden = !!dr;
   if (dr) { $("#mates").innerHTML = ""; return; }
-  $("#mates").innerHTML = PEOPLE.filter(p => p.name !== me).map(p => {
+  const first = n => n.split(" ")[0];
+  const ppl = PEOPLE.filter(p => p.name !== me).sort((a, b) => (choiceOf(b.name) === me && !drawOf(b.name)) - (choiceOf(a.name) === me && !drawOf(a.name)));
+  $("#mates").innerHTML = ppl.map(p => {
     const n = p.name, d = drawOf(n), pc = choiceOf(n), paired = !d && mutual(n, pc);
     let bd = "Libre", cls = "", dis = !!dr || !!d || paired;
-    if (d) bd = roomOf(d.room).label ? "Chambre " + roomOf(d.room).label : `Chambre n° ${d.room}`; else if (paired) bd = `En binôme`; else if (n === mine) bd = "Ton choix"; else if (pc === me) { bd = "T'a choisi"; cls = "fan"; }
+    if (d) bd = roomOf(d.room).label ? "Chambre " + roomOf(d.room).label : `Chambre n° ${d.room}`; else if (paired) bd = `En binôme avec ${first(pc)}`; else if (pc === me) { bd = n === mine ? "Vous vous êtes choisis" : "♥ T'a choisi(e)"; cls = "fan"; } else if (n === mine) bd = pc ? `Ton choix · a choisi ${first(pc)}` : "Ton choix"; else if (pc) bd = `A choisi ${first(pc)}`;
     return `<button class="mate ${cls}" type="button" data-mate="${esc(n)}" aria-pressed="${n === mine}" ${dis ? "disabled" : ""}>${av(n)}<span class="nm"><span>${esc(n)}</span><span class="bd">${bd}</span></span></button>`;
   }).join("");
 }
