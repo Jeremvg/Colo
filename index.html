@@ -367,6 +367,39 @@ body.gated{overflow:hidden}
   .btn,.vbtn{min-height:44px}
   input,textarea,select{font-size:16px}
 }
+.sc.chosen{grid-column:1/-1;border:1.5px solid var(--blue);box-shadow:8px 8px 0 var(--blue);padding:clamp(20px,4vw,36px);gap:16px;cursor:default}
+.sc.chosen h3{font-size:clamp(34px,6vw,58px);line-height:1.02}
+.sc.chosen>p{font-size:17px;line-height:1.55;max-width:760px}
+.win-badge{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;background:var(--blue);color:#fff;border-radius:999px;padding:6px 14px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.fsec{border-top:1px dashed var(--line);padding-top:16px;display:grid;gap:12px}
+.fsec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.fsec-h h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:500}
+.rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:12px}
+.rcard{border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:6px;align-content:start;background:var(--paper,#fff)}
+.rcard>*{margin:0}
+.rcard h5{font-family:'Instrument Serif',serif;font-size:24px;font-weight:400;line-height:1.1}
+.rcard p{font-size:14px;line-height:1.5;color:var(--mute)}
+.rcard .cwho{margin-top:4px}
+.script{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.script .ico{width:38px;height:46px;border:1.5px solid var(--ink);border-radius:4px 12px 4px 4px;display:grid;place-items:center;font:500 10px 'Geist Mono',monospace;flex:none}
+.script .tx{flex:1;min-width:180px;font-size:15px}
+.script .tx small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.scen-others{grid-column:1/-1;margin-top:18px;display:flex;align-items:center;gap:12px;color:var(--mute)}
+.scen-others::after{content:'';flex:1;border-top:1px dashed var(--line)}
+.sc.out{opacity:.5;filter:grayscale(1);box-shadow:none;border-color:var(--line)}
+.sc.out:hover{opacity:.75}
+#rolesForm textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);resize:vertical}
+#dlgWin{width:min(520px,calc(100% - 24px));padding:0;overflow:hidden;border:1.5px solid var(--ink);box-shadow:10px 10px 0 var(--blue)}
+#dlgWin .wtop{position:relative;height:150px;background:var(--blue);overflow:hidden;display:grid;place-items:center}
+#dlgWin .wtop b{position:relative;z-index:1;color:#fff;font:400 clamp(44px,12vw,64px)/1 'Instrument Serif',serif;font-style:italic}
+#dlgWin .conf i{position:absolute;top:-12px;width:7px;height:12px;border-radius:2px;animation:conf 2.6s linear infinite}
+@keyframes conf{to{transform:translateY(180px) rotate(540deg)}}
+#dlgWin .wbody{padding:24px clamp(20px,5vw,32px) 28px;display:grid;gap:12px}
+#dlgWin h3{font:400 clamp(30px,7vw,40px)/1.05 'Instrument Serif',serif}
+#dlgWin h3 em{color:var(--blue)}
+#dlgWin p{font-size:16px;line-height:1.55}
+#dlgWin .wact{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+@media (prefers-reduced-motion:reduce){#dlgWin .conf i{animation:none;top:auto}}
 </style>
 </head>
 <body>
@@ -498,7 +531,7 @@ body.gated{overflow:hidden}
   <div class="wrap">
     <div class="head">
       <h2>Le film</h2>
-      <p>On tourne un court-métrage sur place. Vote pour ton scénario préféré : les rôles seront définis une fois le film choisi.</p>
+      <p id="filmIntro">On tourne un court-métrage sur place. Vote pour ton scénario préféré : les rôles seront définis une fois le film choisi.</p>
     </div>
     <div class="adm-zone adm-inline" id="ai-le-film" hidden></div>
     <div class="steps" id="filmSteps"><span>1 · Vote du scénario</span><span>2 · Attribution des rôles</span><span>3 · Tournage au château</span></div>
@@ -553,6 +586,24 @@ body.gated{overflow:hidden}
     <label class="note" for="crS">Aussi sur le plateau (figurants, renforts…) : séparés par des virgules</label><textarea id="crS" name="s" rows="2" maxlength="1000"></textarea>
     <button class="btn pri" type="submit">Enregistrer</button>
   </form>
+</dialog>
+<dialog id="dlgRoles" aria-labelledby="dlgRoT">
+  <div class="dlg-top"><h3 id="dlgRoT">Les rôles</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
+  <form id="rolesForm" class="prop" style="margin-top:12px">
+    <label class="note" for="roL">Un rôle par ligne : « Nom du rôle | Description ». L'ordre des lignes est l'ordre d'affichage.</label>
+    <textarea id="roL" name="r" rows="10" maxlength="6000" placeholder="L'organisateur | A tout prévu, sauf que les autres viendraient."></textarea>
+    <p class="note">Pour dire qui joue quel rôle, utilise le bouton « Distribution & équipe » (même nom de rôle).</p>
+    <button class="btn pri" type="submit">Enregistrer les rôles</button>
+  </form>
+</dialog>
+<dialog id="dlgWin" aria-labelledby="dlgWT">
+  <div class="wtop"><div class="conf" aria-hidden="true"></div><b>Clap !</b></div>
+  <div class="wbody">
+    <span class="mono mute" style="font-size:12px;letter-spacing:.08em;text-transform:uppercase">Le vote est terminé</span>
+    <h3 id="dlgWT"></h3>
+    <p id="dlgWP"></p>
+    <div class="wact"><a class="btn pri" href="#le-film" data-close>Découvrir le film</a><button class="btn" type="button" data-close>Plus tard</button></div>
+  </div>
 </dialog>
 <dialog id="dlgVoters" aria-labelledby="dlgVT">
   <div class="dlg-top"><h3 id="dlgVT">Les votes</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
@@ -952,24 +1003,32 @@ function render() {
   const lead = CONFIG.filmChosen ? ALLS().find(s => s.id === CONFIG.filmChosen) : [...sv].sort((a, b) => b[1].length - a[1].length)[0][1].length ? [...sv].sort((a, b) => b[1].length - a[1].length)[0][0] : null;
   const steps = $("#filmSteps").children;
   steps[0].classList.toggle("on", !CONFIG.filmChosen); steps[1].classList.toggle("on", !!CONFIG.filmChosen);
-  $("#scen").innerHTML = sv.map(([s, vs]) => {
+  const card = ([s, vs]) => {
     const mine = vs.some(v => v.name === me), isLead = lead && lead.id === s.id;
-    return `<article class="sc${isLead ? " lead" : ""}" data-voters="film" data-vid="${esc(s.id)}">
+    if (CONFIG.filmChosen && isLead) return chosenHtml(s, vs);
+    return `<article class="sc${isLead ? " lead" : ""}${CONFIG.filmChosen ? " out" : ""}" data-voters="film" data-vid="${esc(s.id)}">
       <div class="meta mono"><span>${esc(s.genre)}</span><span>${esc(s.dur)}</span></div>
       <h3 class="serif">${esc(s.title)}</h3>${s.by ? `<p class="by mono">Proposé par ${esc(s.by)}</p>` : ""}
       ${s.short ? `<p>${esc(s.short)}</p><details class="long"><summary>Lire le scénario détaillé</summary><p>${esc(s.pitch)}</p></details>` : `<p>${esc(s.pitch)}</p>`}
       <div class="roles">${s.roles.map(r => `<span>${esc(r.name)}</span>`).join("")}</div>
-      ${crewHtml(s)}
+      ${CONFIG.filmChosen ? "" : crewHtml(s)}
       <div class="foot">
         ${vs.length ? `<div class="vfaces">${vs.map(v => `<span class="vf" title="${esc(v.name)}">${face(personOf(v.name))}</span>`).join("")}</div>` : ""}
         <div class="bar"><div class="tr"><span style="width:${vs.length / Math.max(1, PEOPLE.length) * 100}%"></span></div><span class="mono">${vs.length} vote${vs.length > 1 ? "s" : ""}</span></div>
-        ${CONFIG.filmChosen ? (isLead ? `<span class="btn pri" aria-disabled="true">Scénario retenu</span>` : "") : `<button class="btn vbtn" type="button" data-vote="film" data-item="${esc(s.id)}" aria-pressed="${mine}">${mine ? "Mon choix" : "Je vote pour celui-là"}</button>`}
+        ${CONFIG.filmChosen ? "" : `<button class="btn vbtn" type="button" data-vote="film" data-item="${esc(s.id)}" aria-pressed="${mine}">${mine ? "Mon choix" : "Je vote pour celui-là"}</button>`}
       </div>
     </article>`;
-  }).join("");
+  };
+  const chosenRow = CONFIG.filmChosen && sv.find(([s]) => s.id === CONFIG.filmChosen);
+  $("#scen").innerHTML = chosenRow
+    ? card(chosenRow) + `<div class="scen-others mono">Les autres scénarios en lice</div>` + sv.filter(x => x !== chosenRow).map(card).join("")
+    : sv.map(card).join("");
   $("#tFilm").textContent = lead ? lead.title : "À voter";
-  $("#tFilmTxt").textContent = CONFIG.filmChosen ? "Scénario retenu. Le casting est ouvert." : lead ? "En tête du vote." : `${ALLS().length} scénarios en lice, vote pour autant de films que tu veux.`;
-  renderCasting(CONFIG.filmChosen ? lead : null);
+  $("#filmIntro").textContent = CONFIG.filmChosen ? "On tourne un court-métrage sur place. La bande a voté, le film est choisi : découvre les rôles, et bientôt le script." : "On tourne un court-métrage sur place. Vote pour ton scénario préféré : les rôles seront définis une fois le film choisi.";
+  $("#tFilmTxt").textContent = CONFIG.filmChosen ? "Le film retenu par la bande." : lead ? "En tête du vote." : `${ALLS().length} scénarios en lice, vote pour autant de films que tu veux.`;
+  renderCasting(null); // casting vidéo désactivé : rôles + distribution sur la carte du film retenu
+  if (CONFIG.filmChosen && $(".scen-add")) $(".scen-add").hidden = true; else if ($(".scen-add")) $(".scen-add").hidden = false;
+  announceFilm(lead);
   $("#scenAdd").textContent = me && userScen().some(u => u.by === me) ? "Modifier mon scénario" : "+ Proposer mon scénario";
   $("#mode").textContent = S.shared ? "Votes et castings partagés avec toute la bande." : "Aperçu : les votes et vidéos restent sur cet appareil tant que la base partagée n'est pas branchée.";
 }
@@ -1085,8 +1144,41 @@ const norm = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toL
 function whoIs(t) { const n = norm(t); if (!n) return null; const full = PEOPLE.find(p => norm(p.name) === n); if (full) return full.name; const f = PEOPLE.filter(p => norm(p.name.split(" ")[0]) === n); return f.length === 1 ? f[0].name : null; }
 const crewNames = v => String(v || "").split(/,| et /).map(x => x.trim()).filter(Boolean);
 function crewPeople(list) { return list.map(x => { const n = whoIs(x); return `<span class="cp">${n ? av(n) : `<span class="av empty">?</span>`}<span>${esc(n || x)}</span></span>`; }).join(""); }
+const SCRIPT = () => (C.config && C.config.script) || {};
+function chosenHtml(s, vs) {
+  const c = CREW[s.id] || {}, cast = c.cast || [], adm = isAdmin(), sc = SCRIPT()[s.id];
+  const whoFor = name => { const r = cast.find(x => norm(x.role) === norm(name)); return r ? crewNames(r.who) : []; };
+  const roles = s.roles.length ? `<div class="rcards">${s.roles.map(r => { const w = whoFor(r.name); return `<div class="rcard"><h5>${esc(r.name)}</h5>${r.desc ? `<p>${esc(r.desc)}</p>` : ""}${w.length ? `<div class="cwho">${crewPeople(w)}</div>` : ""}</div>`; }).join("")}</div>` : `<p class="mute">Les rôles arrivent bientôt.</p>`;
+  const when = sc && sc.at ? new Date(sc.at).toLocaleDateString("fr-FR", {day: "numeric", month: "long"}) : "";
+  const script = `<div class="script"><span class="ico">PDF</span><span class="tx">${sc ? `Le script du film<small>${esc(sc.name || "script.pdf")}${when ? " · mis en ligne le " + when : ""}</small>` : `Le script arrive bientôt<small>Il sera téléchargeable ici dès qu'il est prêt.</small>`}</span>
+    ${sc ? `<a class="btn pri" href="${esc(S.url(sc.path))}" target="_blank" rel="noopener">Lire le script</a>` : ""}
+    ${adm ? `<label class="btn sm">${sc ? "Remplacer le PDF" : "Uploader le PDF"}<input type="file" accept="application/pdf,.pdf" hidden data-script="${esc(s.id)}"></label>` : ""}</div>`;
+  const others = {...c, cast: cast.filter(r => !s.roles.some(x => norm(x.name) === norm(r.role)))};
+  return `<article class="sc chosen" data-vid="${esc(s.id)}">
+    <span class="win-badge mono">★ Le film retenu · ${vs.length} vote${vs.length > 1 ? "s" : ""}</span>
+    <div class="meta mono"><span>${esc(s.genre)}</span><span>${esc(s.dur)}</span></div>
+    <h3 class="serif">${esc(s.title)}</h3>
+    ${s.short ? `<p>${esc(s.short)}</p><details class="long"><summary>Lire le scénario détaillé</summary><p>${esc(s.pitch)}</p></details>` : `<p>${esc(s.pitch)}</p>`}
+    <div class="fsec"><div class="fsec-h"><h4 class="mono">Les rôles</h4>${adm ? `<button class="btn sm" type="button" data-roles="${esc(s.id)}">✎ Modifier les rôles</button>` : ""}</div>${roles}</div>
+    <div class="fsec"><div class="fsec-h"><h4 class="mono">Le script</h4></div>${script}</div>
+    ${crewHtml({...s, id: s.id}, others)}
+  </article>`;
+}
+function announceFilm(s) {
+  if (!s || !CONFIG.filmChosen || !$("#gate").hidden || !me) return;
+  const k = "colo-film-ann-" + CONFIG.filmChosen;
+  if (ls.get(k, "")) return;
+  if (document.querySelector("dialog[open]")) return;
+  ls.set(k, "1");
+  const n = votesFor("film", s.id).length;
+  $("#dlgWT").innerHTML = `Félicitations, la bande a choisi <em>${esc(s.title)}</em>`;
+  $("#dlgWP").textContent = `${n ? n + " vote" + (n > 1 ? "s" : "") + ", " : ""}le verdict est tombé : c'est ce film qu'on tournera au château. Découvre les rôles et, bientôt, le script.`;
+  const cols = ["#fff", "#F2B53A", "#F26B5B", "#1FA595", "#E98AAE", "#111318"];
+  $("#dlgWin .conf").innerHTML = Array.from({length: 34}, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${cols[i % cols.length]};animation-delay:${-(i * 0.29 % 2.6).toFixed(2)}s;animation-duration:${(2.2 + (i % 5) * .25).toFixed(2)}s"></i>`).join("");
+  $("#dlgWin").showModal();
+}
 function crewHtml(s) {
-  const c = CREW[s.id] || {}, cast = c.cast || [], team = c.team || [], set = c.set || [];
+  const c = arguments[1] || CREW[s.id] || {}, cast = c.cast || [], team = c.team || [], set = c.set || [];
   const edit = isAdmin() ? `<button class="btn sm" type="button" data-crew="${esc(s.id)}">✎ Distribution & équipe</button>` : "";
   if (!cast.length && !team.length && !set.length) return edit ? `<div class="crew">${edit}</div>` : "";
   const rows = (t, l) => l.length ? `<h4 class="mono">${t}</h4>` + l.map(r => `<div class="crow"><span class="crole">${esc(r.role)}</span><span class="cwho">${crewPeople(crewNames(r.who))}</span></div>`).join("") : "";
@@ -1577,7 +1669,41 @@ for (const d of document.querySelectorAll("dialog")) {
   d.addEventListener("cancel", e => { if (d.id === "dlgWheel" && wheel?.spinning) e.preventDefault(); });
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-closehref]")) e.target.closest("dialog")?.close(); });
-document.addEventListener("change", e => { if (e.target.dataset.up) upload(e.target); });
+document.addEventListener("change", e => { if (e.target.dataset.up) upload(e.target); if (e.target.dataset.script) uploadScript(e.target); });
+async function uploadScript(input) {
+  const f = input.files[0], id = input.dataset.script; input.value = "";
+  if (!f || !isAdmin()) return;
+  if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) return toast("Choisis un fichier PDF.");
+  if (f.size > 50 * 1024 * 1024) return toast("PDF trop lourd (50 Mo max).");
+  const path = `scripts/${id}-${Date.now()}.pdf`;
+  toast("Envoi du script…");
+  try { await S.upload(path, new File([f], f.name, {type: "application/pdf"}), () => {}); }
+  catch { return toast("L'envoi a échoué, réessaie."); }
+  const script = {...SCRIPT(), [id]: {path, name: f.name.slice(0, 120), at: new Date().toISOString()}};
+  await adm("set", {key: "config", data: {...(C.config || {}), script}}, "Script en ligne");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-roles]"); if (!b || !isAdmin()) return;
+  const sc = SCENARIOS.find(x => x.id === b.dataset.roles); if (!sc) return toast("Ce scénario se modifie depuis sa fiche.");
+  const f = $("#rolesForm"); f.dataset.id = sc.id; $("#dlgRoT").textContent = "Les rôles · " + sc.title;
+  f.r.value = sc.roles.map(r => `${r.name} | ${r.desc || ""}`).join("\n");
+  $("#dlgRoles").showModal();
+});
+$("#rolesForm").addEventListener("submit", async e => {
+  e.preventDefault(); if (!isAdmin()) return;
+  const f = e.target, id = f.dataset.id;
+  await refresh(true);
+  const sc = SCENARIOS.find(x => x.id === id); if (!sc) return;
+  const used = new Set();
+  const roles = f.r.value.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+    const [n, ...d] = l.split("|"), name = n.trim().slice(0, 60), desc = d.join("|").trim().slice(0, 600);
+    const old = sc.roles.find(r => norm(r.name) === norm(name));
+    let rid = old ? old.id : slug(name) || "role"; while (used.has(rid)) rid += "-2"; used.add(rid);
+    return {id: rid, name, desc, lines: old ? old.lines || [] : []};
+  }).filter(r => r.name);
+  const list = SCENARIOS.map(x => x.id === id ? {...x, roles} : x);
+  if (await adm("set", {key: "scenarios", data: list}, "Rôles enregistrés")) $("#dlgRoles").close();
+});
 /* ---------- ajouter un souvenir (ouvert à toute la bande) ---------- */
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-crew]"); if (!b || !isAdmin()) return;
