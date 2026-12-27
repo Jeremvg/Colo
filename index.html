@@ -436,10 +436,10 @@ button.dcard{cursor:pointer}button.dcard:hover{box-shadow:5px 5px 0 var(--blue)}
 .ring-stage::after{content:'';position:absolute;left:50%;bottom:22px;width:min(70%,640px);height:26px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(17,19,24,.16),transparent 70%);pointer-events:none}
 .ring{position:absolute;left:50%;top:44%;transform-style:preserve-3d}
 .rc{position:absolute;left:0;top:0;width:var(--cw,160px);margin-left:calc(var(--cw,160px) / -2);margin-top:calc(var(--cw,160px) * -.62);background:var(--card);border:1px solid var(--ink);border-radius:16px;overflow:hidden;backface-visibility:hidden;padding:0;font:inherit;color:inherit;cursor:pointer;will-change:transform,opacity}
-.rc .rph{aspect-ratio:4/5;background:var(--bg);border-bottom:1px solid var(--ink);overflow:hidden}
+.rc .rph{display:block;aspect-ratio:4/5;background:var(--bg);border-bottom:1px solid var(--ink);overflow:hidden}
 .rc .rph img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .rc .rph svg{width:62%;height:100%;margin:auto;display:block;stroke:var(--grey);fill:none;stroke-width:1.2}
-.rc .rn{display:block;padding:7px 9px 8px;font-size:12px;line-height:1.25;text-align:left}
+.rc .rn{display:block;height:50px;padding:7px 9px 0;font-size:12px;line-height:1.25;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc .rn b{display:block;font:400 16px/1.1 'Instrument Serif',serif;color:var(--blue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc .rn b.tbd{color:var(--mute);font-style:italic}
 .rc.front{border-color:var(--blue);box-shadow:6px 6px 0 var(--blue)}
@@ -459,6 +459,17 @@ button.dcard{cursor:pointer}button.dcard:hover{box-shadow:5px 5px 0 var(--blue)}
 .ring-dots button.has{background:var(--ink)}
 .ring-info>*{margin:0}
 @media(max-width:680px){.ring-info{display:flex;flex-direction:column;gap:6px;min-height:0}.ring-info .ri-ix{display:none}.ring-stage{height:340px}}
+.adm-cast{display:grid;gap:8px}
+.adm-cast .acr{display:grid;grid-template-columns:44px minmax(110px,150px) minmax(150px,1fr) minmax(200px,2fr) 150px auto;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.adm-cast .acr .av{width:44px;height:44px}
+.adm-cast .acr b{font-size:13px;font-weight:500}
+.adm-cast input,.adm-cast textarea,.adm-cast select{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:var(--bg)}
+.adm-cast textarea{resize:vertical;min-height:58px;line-height:1.35}
+.adm-sugg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px;margin-top:10px}
+.adm-sugg div{border:1px dashed var(--line);border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.4}
+.adm-sugg div b{display:block;font:400 18px/1.1 'Instrument Serif',serif;color:var(--blue)}
+.adm-sugg div.used{opacity:.4}
+@media(max-width:860px){.adm-cast .acr{grid-template-columns:44px 1fr}.adm-cast .acr>*:nth-child(n+3){grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -1290,6 +1301,66 @@ addEventListener("pointerup", () => {
   setTimeout(() => RING.moved = false, 0);
 });
 document.addEventListener("keydown", e => { if (!$("#ringStage") || !$("#p-le-film").classList.contains("on") || e.target.closest("input,textarea,select,dialog")) return; if (e.key === "ArrowRight") ringGo(RING.cur + 1, true); if (e.key === "ArrowLeft") ringGo(RING.cur - 1, true); });
+const ROLE_IDEAS = [
+  ["L'organisateur", "A tout prévu dans un tableur à 14 onglets. Sauf que les autres viendraient."],
+  ["La rancunière", "N'a rien oublié de la première colo. Rien. Elle a même gardé les captures d'écran."],
+  ["Le pacificateur", "Veut que tout le monde s'aime. Ressert du rosé dès qu'une dispute commence."],
+  ["Celui qui filme tout", "Caméra à la main, voit tout, ne dit rien, et garde le meilleur pour le montage."],
+  ["Le trésorier", "Réclame 3,40 € de pain depuis 2020. Envoie ses demandes de remboursement à 2 h du matin."],
+  ["La retardataire", "Débarque le samedi soir avec des croissants de la veille et une excuse en béton armé."],
+  ["Le roi du barbecue", "Ne lâche jamais sa pince. Personne n'a jamais vu une de ses saucisses cuite à cœur."],
+  ["La DJ", "Prend le contrôle de l'enceinte à l'apéro et ne la rend qu'au moment de charger les voitures."],
+  ["Celui qui dort", "Introuvable avant 14 h. Réapparaît pile pour l'apéro, frais comme un gardon."],
+  ["La wedding planner", "Profite du week-end pour annoncer son mariage. Personne n'a rien demandé."],
+  ["Le sportif", "Footing à 7 h, pompes au bord de la piscine, et remarques sur le pain blanc."],
+  ["La psy de service", "Écoute les confidences de chacun au bord de la piscine, puis balance tout au dîner."],
+  ["Le maître-nageur", "Surveille la piscine depuis son transat, sifflet au cou et rosé à la main."],
+  ["La complotiste", "Persuadée que le château est hanté et que le tirage des chambres était truqué."],
+  ["Le sommelier", "Fait tourner le vin dans son verre, parle de « notes de sous-bois ». Achète du cubi."],
+  ["L'influenceuse", "Refait chaque plat trois fois pour sa story. Le dîner refroidit, les likes montent."],
+  ["Le voisin", "Débarque à chaque dispute avec un gâteau et beaucoup trop de questions."],
+  ["Le chef cuistot", "Promet un dîner gastronomique, sert des pâtes au beurre à 23 h 30."],
+  ["La reine du Loup-Garou", "Ne perd jamais aux jeux de société. Ne pardonne jamais non plus."],
+  ["Le nostalgique", "Commence toutes ses phrases par « En 2020… ». Pleure dès le premier slow."],
+  ["La gendarme", "Fait respecter le règlement intérieur de la colo, article par article, sifflet compris."],
+  ["Le séducteur", "Drague tout ce qui bouge, y compris le serveur du traiteur et la statue du jardin."]
+];
+function castAdminHtml() {
+  const cast = CAST(), used = new Set(Object.values(cast).map(v => norm(v.role || "")));
+  return `<div class="adm-sub"><p class="note" style="margin-bottom:8px"><b>Distribution</b> · un rôle et une courte description par personne. Tape un rôle de la liste de propositions : la description se remplit toute seule. 💡 = proposition au hasard.</p>
+  <datalist id="roleIdeas">${ROLE_IDEAS.map(r => `<option value="${esc(r[0])}">`).join("")}</datalist>
+  <div class="adm-cast" id="aCast">${PEOPLE.map(p => { const c = cast[p.name] || {}; return `<div class="acr" data-n="${esc(p.name)}">${av(p.name)}<b>${esc(p.name)}</b>
+    <input type="text" class="ro" list="roleIdeas" maxlength="60" value="${esc(c.role || "")}" placeholder="Rôle">
+    <textarea class="de" rows="2" maxlength="300" placeholder="Ce qu'il ou elle va faire">${esc(c.desc || "")}</textarea>
+    <select class="si"><option value="act"${c.side !== "crew" ? " selected" : ""}>Devant la caméra</option><option value="crew"${c.side === "crew" ? " selected" : ""}>Derrière la caméra</option></select>
+    <button class="btn sm" type="button" data-aidea title="Proposer un rôle">💡</button></div>`; }).join("")}</div>
+  <div class="adm-add"><button class="btn pri" type="button" id="aCastSave">Enregistrer la distribution</button><button class="btn" type="button" id="aCastFill">💡 Proposer pour tous les rôles vides</button></div>
+  <details style="margin-top:12px"><summary class="note" style="cursor:pointer">Voir toutes mes propositions (${ROLE_IDEAS.length})</summary><div class="adm-sugg">${ROLE_IDEAS.map(r => `<div class="${used.has(norm(r[0])) ? "used" : ""}"><b>${esc(r[0])}</b>${esc(r[1])}</div>`).join("")}</div></details></div>`;
+}
+function ideaFor(row, force) {
+  const taken = new Set([...document.querySelectorAll("#aCast .ro")].map(i => norm(i.value)).filter(Boolean));
+  const free = ROLE_IDEAS.filter(r => !taken.has(norm(r[0])));
+  if (!free.length) return toast("Plus de proposition libre : invente !");
+  const r = free[Math.floor(Math.random() * free.length)];
+  row.querySelector(".ro").value = r[0]; row.querySelector(".de").value = r[1];
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-aidea]"); if (b) return ideaFor(b.closest(".acr"));
+  if (e.target.id === "aCastFill") { for (const row of document.querySelectorAll("#aCast .acr")) if (!row.querySelector(".ro").value.trim()) ideaFor(row); toast("Propositions ajoutées : vérifie puis enregistre"); }
+  if (e.target.id === "aCastSave" && isAdmin()) {
+    const cast = {};
+    for (const row of document.querySelectorAll("#aCast .acr")) {
+      const role = row.querySelector(".ro").value.trim().slice(0, 60), desc = row.querySelector(".de").value.trim().slice(0, 300), side = row.querySelector(".si").value === "crew" ? "crew" : "act";
+      if (role || desc) cast[row.dataset.n] = {role, desc, side};
+    }
+    adm("set", {key: "config", data: {...(C.config || {}), cast}}, "Distribution enregistrée");
+  }
+});
+document.addEventListener("input", e => {
+  if (!e.target.matches("#aCast .ro")) return;
+  const r = ROLE_IDEAS.find(x => norm(x[0]) === norm(e.target.value)), de = e.target.closest(".acr").querySelector(".de");
+  if (r && !de.value.trim()) de.value = r[1];
+});
 const SCRIPT = () => (C.config && C.config.script) || {};
 function chosenHtml(s, vs) {
   const c = CREW[s.id] || {}, cast = c.cast || [], adm = isAdmin(), sc = SCRIPT()[s.id];
@@ -1708,6 +1779,7 @@ function renderAdmin(soft) {
       <div class="adm-acts"><button class="btn sm" type="button" data-akeep="${esc(i.id)}">Garder dans la liste</button><button class="btn sm danger" type="button" data-adelidea="${esc(i.id)}">Supprimer</button></div></div>`).join("")}</div>` : ""}
 
   </div><div class="adm-sec" data-sec="le-film"><div class="sec" id="adm-f"><h3>Film</h3><span class="note">Choisir le scénario ouvre le casting</span></div>
+  ${castAdminHtml()}
   <div class="adm-add"><select id="aFilm"><option value="">Aucun, le vote continue</option>${ALLS().map(s => `<option value="${esc(s.id)}"${CONFIG.filmChosen === s.id ? " selected" : ""}>${esc(s.title)} · ${votesFor("film", s.id).length} vote(s)</option>`).join("")}</select><button class="btn pri" type="button" id="aFilmSave">Enregistrer le choix</button></div>
   <div class="adm-list" style="margin-bottom:14px">${userScen().length ? `<p class="note">Scénarios proposés par la bande</p>` + userScen().map(u => `<div class="adm-row"><div class="adm-main"><b>${esc(u.title)}</b><span class="mono mute">proposé par ${esc(u.by)} · ${votesFor("film", u.id).length} vote(s)</span></div><div class="adm-acts"><button class="btn sm danger" type="button" data-adelscen="${esc(u.by)}">Supprimer</button></div></div>`).join("") : `<p class="mute">Aucun scénario proposé par la bande pour l'instant.</p>`}</div>
   <div class="adm-list" id="aScen">${SCENARIOS.map(s => `<div class="adm-card" data-id="${esc(s.id)}">
