@@ -400,6 +400,37 @@ body.gated{overflow:hidden}
 #dlgWin p{font-size:16px;line-height:1.55}
 #dlgWin .wact{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 @media (prefers-reduced-motion:reduce){#dlgWin .conf i{animation:none;top:auto}}
+.dist{grid-column:1/-1;margin-top:34px;display:grid;gap:22px}
+.dist-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:1px solid var(--ink);padding-bottom:12px}
+.dist-h h3{font:400 clamp(36px,6vw,56px)/1 'Instrument Serif',serif}
+.dist-h .cnt{font-size:13px;color:var(--mute)}
+.dist-h .cnt b{color:var(--blue);font-weight:500}
+.dgrp{display:grid;gap:12px}
+.dgrp>h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:500;display:flex;align-items:center;gap:10px}
+.dgrp>h4::after{content:'';flex:1;border-top:1px dashed var(--line)}
+.dcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,46%),1fr));gap:14px}
+.dgrp.crew .dcards{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}
+.dcard{background:var(--card);border:1px solid var(--ink);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;text-align:left;font:inherit;color:inherit;padding:0}
+button.dcard{cursor:pointer}button.dcard:hover{box-shadow:5px 5px 0 var(--blue)}
+.dcard .dph{position:relative;aspect-ratio:4/5;background:var(--bg);overflow:hidden;border-bottom:1px solid var(--ink)}
+.dcard .dph img{width:100%;height:100%;object-fit:cover;display:block}
+.dcard .dph svg{width:62%;height:100%;margin:auto;display:block;stroke:var(--grey);fill:none;stroke-width:1.2}
+.dcard .nm{position:absolute;left:8px;bottom:8px;right:8px;background:var(--card);border:1px solid var(--ink);border-radius:999px;padding:4px 10px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:max-content;max-width:calc(100% - 16px)}
+.dcard .bd{padding:12px 14px 14px;display:grid;gap:5px;align-content:start}
+.dcard .rl{font:400 22px/1.08 'Instrument Serif',serif;color:var(--blue)}
+.dcard .ds{font-size:13px;line-height:1.45;color:var(--mute)}
+.dcard.tbd{border-style:dashed;border-color:var(--line)}
+.dcard.tbd .dph{border-bottom-style:dashed;border-color:var(--line)}
+.dcard.tbd .dph img{opacity:.9}
+.dcard.tbd .rl{color:var(--mute);font-style:italic}
+.dgrp.crew .dcard{flex-direction:row;box-shadow:6px 6px 0 var(--ink)}
+.dgrp.crew .dcard .dph{aspect-ratio:auto;width:42%;flex:none;border-bottom:0;border-right:1px solid var(--ink);min-height:190px}
+.dgrp.crew .dcard .bd{align-content:center;padding:16px 18px}
+.dgrp.crew .dcard .rl{font-size:28px}
+.dgrp.crew .dcard .kick{font:500 11px 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+#castForm input,#castForm textarea,#castForm select{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+#castForm textarea{resize:vertical}
+#castForm .row2{display:flex;gap:10px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -604,6 +635,15 @@ body.gated{overflow:hidden}
     <p id="dlgWP"></p>
     <div class="wact"><a class="btn pri" href="#le-film" data-close>Découvrir le film</a><button class="btn" type="button" data-close>Plus tard</button></div>
   </div>
+</dialog>
+<dialog id="dlgCast" aria-labelledby="dlgCaT">
+  <div class="dlg-top"><h3 id="dlgCaT">Rôle</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
+  <form id="castForm" class="prop" style="margin-top:12px">
+    <label class="note" for="caR">Rôle ou poste</label><input id="caR" name="r" maxlength="60" placeholder="Ex. L'organisateur, Cadreuse, Ingé son…">
+    <label class="note" for="caD">Ce qu'il ou elle va faire (une ou deux phrases)</label><textarea id="caD" name="d" rows="3" maxlength="300"></textarea>
+    <label class="note" for="caS">Place</label><select id="caS" name="s"><option value="act">Devant la caméra</option><option value="crew">Derrière la caméra</option></select>
+    <div class="row2"><button class="btn pri" type="submit">Enregistrer</button><button class="btn" type="button" id="caClear">Retirer le rôle</button></div>
+  </form>
 </dialog>
 <dialog id="dlgVoters" aria-labelledby="dlgVT">
   <div class="dlg-top"><h3 id="dlgVT">Les votes</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
@@ -1021,7 +1061,7 @@ function render() {
   };
   const chosenRow = CONFIG.filmChosen && sv.find(([s]) => s.id === CONFIG.filmChosen);
   $("#scen").innerHTML = chosenRow
-    ? card(chosenRow) + `<div class="scen-others mono">Les autres scénarios en lice</div>` + sv.filter(x => x !== chosenRow).map(card).join("")
+    ? card(chosenRow) + distHtml() + `<div class="scen-others mono">Les autres scénarios en lice</div>` + sv.filter(x => x !== chosenRow).map(card).join("")
     : sv.map(card).join("");
   $("#tFilm").textContent = lead ? lead.title : "À voter";
   $("#filmIntro").textContent = CONFIG.filmChosen ? "On tourne un court-métrage sur place. La bande a voté, le film est choisi : découvre les rôles, et bientôt le script." : "On tourne un court-métrage sur place. Vote pour ton scénario préféré : les rôles seront définis une fois le film choisi.";
@@ -1144,10 +1184,29 @@ const norm = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toL
 function whoIs(t) { const n = norm(t); if (!n) return null; const full = PEOPLE.find(p => norm(p.name) === n); if (full) return full.name; const f = PEOPLE.filter(p => norm(p.name.split(" ")[0]) === n); return f.length === 1 ? f[0].name : null; }
 const crewNames = v => String(v || "").split(/,| et /).map(x => x.trim()).filter(Boolean);
 function crewPeople(list) { return list.map(x => { const n = whoIs(x); return `<span class="cp">${n ? av(n) : `<span class="av empty">?</span>`}<span>${esc(n || x)}</span></span>`; }).join(""); }
+const CAST = () => (C.config && C.config.cast) || {};
+function distHtml() {
+  const cast = CAST(), adm = isAdmin();
+  const crew = PEOPLE.filter(p => cast[p.name] && cast[p.name].side === "crew");
+  const act = PEOPLE.filter(p => !crew.includes(p)).sort((a, b) => (!!(cast[b.name] && cast[b.name].role) - !!(cast[a.name] && cast[a.name].role)));
+  const n = PEOPLE.filter(p => cast[p.name] && cast[p.name].role).length;
+  const cardOf = (p, isCrew) => {
+    const c = cast[p.name] || {}, tag = adm ? "button" : "div", has = !!c.role;
+    return `<${tag} class="dcard${has ? "" : " tbd"}"${adm ? ` type="button" data-cast="${esc(p.name)}" title="Modifier le rôle"` : ""}>
+      <div class="dph">${face(p)}${isCrew ? "" : `<span class="nm">${esc(p.name)}</span>`}</div>
+      <div class="bd">${isCrew ? `<span class="kick mono">${esc(p.name)}</span>` : ""}<span class="rl">${esc(has ? c.role : "Rôle à définir")}</span>${c.desc ? `<span class="ds">${esc(c.desc)}</span>` : has ? "" : `<span class="ds">On en discute ensemble.</span>`}</div>
+    </${tag}>`;
+  };
+  return `<section class="dist" id="distribution">
+    <div class="dist-h"><h3>La distribution</h3><span class="cnt mono"><b>${n}</b> / ${PEOPLE.length} rôles attribués${adm ? " · clique sur une personne pour modifier" : ""}</span></div>
+    ${crew.length ? `<div class="dgrp crew"><h4 class="mono">Derrière la caméra</h4><div class="dcards">${crew.map(p => cardOf(p, true)).join("")}</div></div>` : ""}
+    <div class="dgrp"><h4 class="mono">Devant la caméra</h4><div class="dcards">${act.map(p => cardOf(p, false)).join("")}</div></div>
+  </section>`;
+}
 const SCRIPT = () => (C.config && C.config.script) || {};
 function chosenHtml(s, vs) {
   const c = CREW[s.id] || {}, cast = c.cast || [], adm = isAdmin(), sc = SCRIPT()[s.id];
-  const whoFor = name => { const r = cast.find(x => norm(x.role) === norm(name)); return r ? crewNames(r.who) : []; };
+  const whoFor = name => { const r = cast.find(x => norm(x.role) === norm(name)); return [...(r ? crewNames(r.who) : []), ...Object.entries(CAST()).filter(([, v]) => norm(v.role) === norm(name)).map(([n]) => n)]; };
   const roles = s.roles.length ? `<div class="rcards">${s.roles.map(r => { const w = whoFor(r.name); return `<div class="rcard"><h5>${esc(r.name)}</h5>${r.desc ? `<p>${esc(r.desc)}</p>` : ""}${w.length ? `<div class="cwho">${crewPeople(w)}</div>` : ""}</div>`; }).join("")}</div>` : `<p class="mute">Les rôles arrivent bientôt.</p>`;
   const when = sc && sc.at ? new Date(sc.at).toLocaleDateString("fr-FR", {day: "numeric", month: "long"}) : "";
   const script = `<div class="script"><span class="ico">PDF</span><span class="tx">${sc ? `Le script du film<small>${esc(sc.name || "script.pdf")}${when ? " · mis en ligne le " + when : ""}</small>` : `Le script arrive bientôt<small>Il sera téléchargeable ici dès qu'il est prêt.</small>`}</span>
@@ -1161,7 +1220,6 @@ function chosenHtml(s, vs) {
     ${s.short ? `<p>${esc(s.short)}</p><details class="long"><summary>Lire le scénario détaillé</summary><p>${esc(s.pitch)}</p></details>` : `<p>${esc(s.pitch)}</p>`}
     <div class="fsec"><div class="fsec-h"><h4 class="mono">Les rôles</h4>${adm ? `<button class="btn sm" type="button" data-roles="${esc(s.id)}">✎ Modifier les rôles</button>` : ""}</div>${roles}</div>
     <div class="fsec"><div class="fsec-h"><h4 class="mono">Le script</h4></div>${script}</div>
-    ${crewHtml({...s, id: s.id}, others)}
   </article>`;
 }
 function announceFilm(s) {
@@ -1689,6 +1747,24 @@ document.addEventListener("click", e => {
   f.r.value = sc.roles.map(r => `${r.name} | ${r.desc || ""}`).join("\n");
   $("#dlgRoles").showModal();
 });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-cast]"); if (!b || !isAdmin()) return;
+  const n = b.dataset.cast, c = CAST()[n] || {}, f = $("#castForm");
+  f.dataset.name = n; $("#dlgCaT").textContent = n;
+  f.r.value = c.role || ""; f.d.value = c.desc || ""; f.s.value = c.side || "act";
+  $("#dlgCast").showModal(); setTimeout(() => f.r.focus(), 50);
+});
+async function saveCast(n, entry) {
+  await refresh(true);
+  const cast = {...CAST()}; if (entry) cast[n] = entry; else delete cast[n];
+  if (await adm("set", {key: "config", data: {...(C.config || {}), cast}}, entry ? "Rôle enregistré" : "Rôle retiré")) $("#dlgCast").close();
+}
+$("#castForm").addEventListener("submit", e => {
+  e.preventDefault(); if (!isAdmin()) return;
+  const f = e.target, role = f.r.value.trim().slice(0, 60), desc = f.d.value.trim().slice(0, 300);
+  saveCast(f.dataset.name, role || desc ? {role, desc, side: f.s.value === "crew" ? "crew" : "act"} : null);
+});
+$("#caClear").addEventListener("click", () => { if (isAdmin()) saveCast($("#castForm").dataset.name, null); });
 $("#rolesForm").addEventListener("submit", async e => {
   e.preventDefault(); if (!isAdmin()) return;
   const f = e.target, id = f.dataset.id;
