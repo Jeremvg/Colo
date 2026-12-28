@@ -595,6 +595,97 @@ header{z-index:20}
 @media(max-width:900px){.h2-steps{grid-template-columns:1fr 1fr}.h2-steps::before{display:none}}
 @media(max-width:560px){.h2-steps{grid-template-columns:1fr}.h2-steps li{grid-template-columns:64px 1fr;column-gap:14px}.h2-steps li .h2-ic{grid-row:span 2}.h2-steps li p{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.mq-in{animation:none}.page.on .head h2 .w>span,.page.on .head p,.page.on .head::after,.page.on{animation:none}.head::after{transform:none}.h2-steps li.in .h2-ic svg *{animation:none;stroke-dashoffset:0}}
+/* ===== couche design v3 : finitions ===== */
+h3{letter-spacing:-.02em}
+::selection{background:var(--blue);color:#fff}
+html{scroll-behavior:smooth}
+/* hero accueil */
+.hero-top{margin-top:clamp(8px,3vw,30px);align-items:flex-end}
+.hero-top h1{font-size:clamp(76px,15.5vw,210px);line-height:.84;letter-spacing:-.06em}
+.hero-top h1 i{display:inline-block;animation:heroI 1.2s .2s cubic-bezier(.2,.8,.2,1) both}
+.hero-top h1{animation:fadeUp 1s both}
+@keyframes heroI{from{opacity:0;transform:translateY(30px) rotate(-4deg)}to{opacity:1;transform:none}}
+.hero-top{display:grid;grid-template-columns:1fr;gap:22px}
+.hero-top .lead{max-width:none;display:grid;grid-template-columns:auto minmax(0,560px);justify-content:space-between;align-items:start;gap:10px 40px;animation:fadeUp 1s .35s both;padding-top:18px;border-top:1px solid var(--ink)}
+.hero-top .lead .mono{grid-column:1}
+.hero-top .lead p{grid-column:2;grid-row:1/span 2;margin:0}
+@media(max-width:760px){.hero-top .lead{grid-template-columns:1fr}.hero-top .lead p{grid-column:1;grid-row:auto}}
+.hero-top .lead .mono{display:inline-flex;align-self:flex-start;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12px;background:var(--card)}
+.hero-top .lead .mono[style]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 7%,var(--card))}
+.hero-top .lead p{font-size:18px;line-height:1.55;margin-top:4px}
+.stage{margin-top:clamp(-120px,-8vw,-20px)}
+.cd{animation:fadeUp 1s .5s both}
+/* titres de section */
+.mem-head h3,#p-chambres .sec h3,.bd-rh h3{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(32px,4.5vw,48px);letter-spacing:-.015em;line-height:1}
+#p-chambres .sec h3{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#p-chambres .sec h3 .segs{font-family:'Geist',system-ui,sans-serif}
+.mem{border-bottom:0}
+/* tuiles accueil */
+.tiles{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px;margin-top:34px}
+.tile{position:relative;padding:22px 22px 54px;border-radius:22px;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s cubic-bezier(.2,.8,.2,1),border-color .3s;overflow:hidden}
+.tile big{font:400 clamp(56px,6vw,76px)/.9 'Instrument Serif',serif;letter-spacing:-.02em;color:var(--blue)}
+.tile.dark big{color:#fff;font-style:italic;font-size:clamp(34px,3.2vw,46px);line-height:1}
+.tile .top h3{font-size:19px}
+.tile::after{content:'→';position:absolute;right:20px;bottom:16px;width:34px;height:34px;border-radius:50%;border:1px solid currentColor;display:grid;place-items:center;font-size:16px;transition:transform .35s cubic-bezier(.2,.8,.2,1),background .3s,color .3s}
+.tile:hover{transform:translate(-4px,-4px);box-shadow:8px 8px 0 var(--blue);border-color:var(--blue)}
+.tile:hover::after{transform:translateX(4px) rotate(-45deg);background:var(--blue);color:#fff;border-color:var(--blue)}
+.tile.dark{background:#111318;border-color:#111318}
+.tile.dark:hover{box-shadow:8px 8px 0 var(--blue)}
+/* activités */
+#acts.vlist{max-height:none;overflow:visible;margin-top:0;counter-reset:act}
+#acts .vrow{position:relative;padding:18px 16px 16px 72px;border-color:var(--ink);border-radius:18px;counter-increment:act}
+#acts .vrow::before{content:counter(act,decimal-leading-zero);position:absolute;left:20px;top:16px;font:400 italic 34px/1 'Instrument Serif',serif;color:var(--blue)}
+#acts .vrow.mine{background:color-mix(in srgb,var(--blue) 5%,var(--card));box-shadow:none}
+#acts .vrow.mine::before{content:'✓';font-style:normal;font-family:'Geist',sans-serif;font-size:22px;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;top:18px;left:18px}
+#acts .vrow h3{font-size:20px}
+.two>aside.side{position:sticky;top:96px}
+.side{border-radius:24px;padding:24px}
+.side h3{font-family:'Instrument Serif',serif;font-weight:400;font-size:32px;line-height:1}
+.podium div{align-items:baseline;padding:10px 0}
+.podium div:first-child span:first-child{font-size:20px;font-weight:500;color:var(--blue)}
+.podium div:first-child .mono{font-size:20px;color:var(--blue)}
+/* film : affiche */
+.sc.chosen{padding:0;overflow:hidden}
+.sc.chosen>.fsec{margin:0 clamp(20px,4vw,36px);border-top:1px dashed var(--line)}
+.sc.chosen>.fsec:last-child{margin-bottom:clamp(20px,4vw,36px)}
+.poster{position:relative;background:#111318;color:#F1EFE8;padding:clamp(24px,5vw,56px);display:grid;gap:16px;overflow:hidden;isolation:isolate}
+.poster::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(700px 380px at 85% -10%,rgba(47,75,255,.65),transparent 60%),radial-gradient(500px 300px at -10% 120%,rgba(233,138,174,.25),transparent 60%)}
+.poster::after{content:'';position:absolute;inset:0;z-index:-1;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.pst-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:#B9BCC8;letter-spacing:.06em;text-transform:uppercase}
+.poster .win-badge{background:#fff;color:#111318}
+.pst-k{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#8FA0FF;margin-top:clamp(10px,3vw,30px)}
+.sc.chosen .poster h3{color:#fff;font-size:clamp(46px,8.5vw,108px);line-height:.92;letter-spacing:-.02em;max-width:12ch}
+.sc.chosen .poster>p{color:#D8DAE2;font-size:18px;max-width:640px}
+.poster .long summary{color:#8FA0FF}
+.poster .long p{color:#B9BCC8}
+.pst-credits{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:clamp(10px,3vw,26px);padding-top:16px;border-top:1px solid rgba(255,255,255,.16);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8C8FA0}
+.pst-credits b{display:block;font:400 20px/1.2 'Instrument Serif',serif;letter-spacing:0;text-transform:none;color:#fff;margin-top:3px}
+.rcard{border-radius:18px;padding:18px}
+.rcard h5{font-size:28px}
+#filmSteps span,.steps span{transition:background .3s,color .3s}
+/* barre admin plus discrète */
+.adm-inline{box-shadow:none;border:1px dashed var(--blue);background:color-mix(in srgb,var(--blue) 4%,var(--card))}
+/* fenêtres */
+dialog[open]{animation:dlgIn .35s cubic-bezier(.2,.8,.2,1)}
+dialog::backdrop{background:rgba(17,19,24,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@keyframes dlgIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+dialog{box-shadow:10px 10px 0 var(--blue)}
+.toast{box-shadow:0 14px 34px -10px rgba(17,19,24,.45)}
+/* pied de page */
+.marquee{margin-top:80px}
+.ft{background:#111318;color:#F1EFE8}
+.ft .wrap{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px;padding-block:48px 40px;border-top:0}
+.ft-brand b{display:block;font-size:clamp(40px,6vw,64px);font-weight:500;letter-spacing:-.05em;line-height:.9}
+.ft-brand b i{font-family:'Instrument Serif',serif;font-weight:400;color:#8FA0FF}
+.ft-brand p{color:#9EA1AC;margin-top:14px;max-width:360px;font-size:15px}
+.ft-nav{display:grid;gap:8px;align-content:start;font-size:13px}
+.ft-nav a{color:#F1EFE8;text-decoration:none;width:max-content;border-bottom:1px solid transparent;transition:border-color .2s,color .2s}
+.ft-nav a:hover{color:#8FA0FF;border-color:#8FA0FF}
+.ft-meta{display:grid;gap:8px;align-content:start;font-size:13px;color:#D8DAE2}
+.ft-meta .mute{color:#6E7180}
+.mode{border-top:0}
+@media(max-width:760px){.ft .wrap{grid-template-columns:1fr 1fr}.ft-brand{grid-column:1/-1}}
+@media(max-width:680px){#acts .vrow{padding-left:60px}#acts .vrow::before{left:16px;font-size:28px}.two>aside.side{position:static}.tile{padding-bottom:58px}}
 </style>
 </head>
 <body>
@@ -698,7 +789,7 @@ header{z-index:20}
 <section class="page" id="p-activites">
   <div class="wrap">
     <div class="head">
-      <h2><span class="hk mono">02</span><em>Activités</em></h2>
+      <h2><span class="hk mono">02</span>Les <em>activités</em></h2>
       <p>Vote pour tout ce qui te tente, autant que tu veux. On cale le programme sur le classement.</p>
     </div>
     <div class="adm-zone adm-inline" id="ai-activites" hidden></div>
@@ -762,7 +853,7 @@ header{z-index:20}
 <section class="page" id="p-casting">
   <div class="wrap">
     <div class="head">
-      <h2><span class="hk mono">05</span><em>Casting</em></h2>
+      <h2><span class="hk mono">05</span>Le <em>casting</em></h2>
       <p>Réservé à Mathilde et Jérémy. Les vidéos reçues, rangées par rôle. Notes et commentaires restent entre vous deux.</p>
     </div>
     <div id="board"></div>
@@ -771,7 +862,7 @@ header{z-index:20}
 <section class="page" id="p-admin">
   <div class="wrap">
     <div class="head">
-      <h2><span class="hk mono">06</span><em>Admin</em></h2>
+      <h2><span class="hk mono">06</span>L'<em>admin</em></h2>
       <p>Réservé à Jérémy. Chaque modification est vérifiée par la base avec ton code, puis visible par toute la bande.</p>
     </div>
     <div id="adminBody" class="adm-zone"></div>
@@ -781,7 +872,11 @@ header{z-index:20}
 
 <p class="mode wrap" id="mode"></p>
 <div class="marquee" aria-hidden="true"><div class="mq-in"><span>Colo <em>covid</em></span><i>✦</i><span>9 → 12 septembre 2027</span><i>✦</i><span>Près de Bergerac</span><i>✦</i><span>Trois nuits</span><i>✦</i><span>Une piscine</span><i>✦</i><span>Un film à tourner</span><i>✦</i><span>Zéro excuse</span><i>✦</i> <span>Colo <em>covid</em></span><i>✦</i><span>9 → 12 septembre 2027</span><i>✦</i><span>Près de Bergerac</span><i>✦</i><span>Trois nuits</span><i>✦</i><span>Une piscine</span><i>✦</i><span>Un film à tourner</span><i>✦</i><span>Zéro excuse</span><i>✦</i></div></div>
-<footer><div class="wrap mono mute"><span>Colo covid</span><span>Près de Bergerac · 9 → 12.09.2027</span></div></footer>
+<footer class="ft"><div class="wrap">
+  <div class="ft-brand"><b>Colo <i>covid</i></b><p>Trois nuits, une piscine, un film à tourner. Même château, même bande, sept ans plus tard.</p></div>
+  <div class="ft-nav mono"><a href="#accueil">Accueil</a><a href="#la-bande">La bande</a><a href="#activites">Activités</a><a href="#le-film">Le film</a><a href="#chambres">Chambres</a></div>
+  <div class="ft-meta mono"><span>Près de Bergerac, Dordogne</span><span>9 → 12.09.2027</span><span class="mute">Fait main pour la bande</span></div>
+</div></footer>
 
 <dialog id="dlgCrew" aria-labelledby="dlgCrT">
   <div class="dlg-top"><h3 id="dlgCrT">Distribution & équipe</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
@@ -1668,10 +1763,13 @@ function chosenHtml(s, vs) {
     ${adm ? `<label class="btn sm">${sc ? "Remplacer le PDF" : "Uploader le PDF"}<input type="file" accept="application/pdf,.pdf" hidden data-script="${esc(s.id)}"></label>` : ""}</div>`;
   const others = {...c, cast: cast.filter(r => !s.roles.some(x => norm(x.name) === norm(r.role)))};
   return `<article class="sc chosen" data-vid="${esc(s.id)}">
-    <span class="win-badge mono">★ Le film retenu · ${vs.length} vote${vs.length > 1 ? "s" : ""}</span>
-    <div class="meta mono"><span>${esc(s.genre)}</span><span>${esc(s.dur)}</span></div>
-    <h3 class="serif">${esc(s.title)}</h3>
-    ${s.short ? `<p>${esc(s.short)}</p><details class="long"><summary>Lire le scénario détaillé</summary><p>${esc(s.pitch)}</p></details>` : `<p>${esc(s.pitch)}</p>`}
+    <div class="poster">
+      <div class="pst-top mono"><span class="win-badge">★ Le film retenu · ${vs.length} vote${vs.length > 1 ? "s" : ""}</span><span>${esc(s.genre)} · ${esc(s.dur)}</span></div>
+      <span class="pst-k mono">Colo covid présente</span>
+      <h3 class="serif">${esc(s.title)}</h3>
+      ${s.short ? `<p>${esc(s.short)}</p><details class="long"><summary>Lire le scénario détaillé</summary><p>${esc(s.pitch)}</p></details>` : `<p>${esc(s.pitch)}</p>`}
+      <div class="pst-credits mono"><span>Production <b>Mathilde Santus</b></span><span>Réalisation <b>Jérémy Vignola</b></span><span>Tournage <b>Château, sept. 2027</b></span></div>
+    </div>
     <div class="fsec"><div class="fsec-h"><h4 class="mono">Les rôles</h4>${adm ? `<button class="btn sm" type="button" data-roles="${esc(s.id)}">✎ Modifier les rôles</button>` : ""}</div>${roles}</div>
     <div class="fsec"><div class="fsec-h"><h4 class="mono">Le scénario complet</h4></div>${script}</div>
   </article>`;
