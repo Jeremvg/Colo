@@ -1253,7 +1253,7 @@ function ringInfo() {
     <span class="ri-side">${c.side === "crew" ? "Derrière la caméra" : "Devant la caméra"} · ${i + 1} / ${RING.list.length}</span>
     <h4 class="${c.role ? "" : "tbd"}">${esc(c.role || "Rôle à définir")}</h4>
     <span class="ri-who">joué par <b>${esc(p.name)}</b></span>
-    <p class="${c.desc ? "" : "mute"}">${esc(c.desc || "On en discute ensemble. Les idées sont les bienvenues.")}</p>
+    ${c.desc ? `<p>${esc(c.desc)}</p>` : c.role ? "" : `<p class="mute">On en discute ensemble. Les idées sont les bienvenues.</p>`}
     ${isAdmin() ? `<span></span><span><button class="btn sm" type="button" data-cast="${esc(p.name)}">✎ Modifier ce rôle</button></span>` : ""}`;
   document.querySelectorAll("#ringDots button").forEach((b, k) => b.classList.toggle("on", k === i));
 }
