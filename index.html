@@ -518,13 +518,90 @@ button.dcard{cursor:pointer}button.dcard:hover{box-shadow:5px 5px 0 var(--blue)}
 .bd-v textarea{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:var(--bg);resize:vertical;min-height:52px}
 .bd-v .va{display:flex;flex-wrap:wrap;gap:6px}
 .bd-empty{font-size:14px;color:var(--mute);margin-top:12px}
+/* ===== couche design v2 : plus dynamique ===== */
+header{background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4)}
+nav{position:relative}
+nav a{border-bottom:0;transition:color .2s}
+nav a[aria-current=page]{border-color:transparent}
+.nav-ind{position:absolute;bottom:4px;height:2px;border-radius:2px;background:var(--blue);left:0;width:0;transition:left .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.sprog{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none}
+.sprog span{display:block;height:100%;width:100%;background:var(--blue);transform-origin:0 50%;transform:scaleX(var(--sp,0))}
+.head{position:relative;border-bottom:0;padding-bottom:26px}
+.head::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
+.page.on .head::after{animation:lineIn 1s .15s cubic-bezier(.2,.8,.2,1) forwards}
+.head h2{font-size:clamp(52px,9vw,112px);line-height:.92;letter-spacing:-.035em;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .22em}
+.head h2 em{font-family:'Instrument Serif',serif;font-weight:400;font-style:italic;color:var(--blue);letter-spacing:-.01em}
+.head h2{position:relative;padding-top:34px}
+.head h2 .hk{position:absolute;left:0;top:0;font-size:12px;letter-spacing:.1em;color:var(--blue);border:1px solid var(--blue);border-radius:999px;padding:4px 10px;line-height:1}
+@media(max-width:680px){nav{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px 18px;-webkit-overflow-scrolling:touch}nav::-webkit-scrollbar{display:none}nav a{white-space:nowrap;flex:none}nav{mask-image:linear-gradient(90deg,#000 88%,transparent)}}
+.head h2 .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}
+.head h2 .w>span{display:inline-block}
+.page.on .head h2 .w>span{animation:wUp .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k,0) * 90ms)}
+.page.on .head p{animation:fadeUp .8s .25s both}
+.page.on{animation:pgIn .5s ease both}
+@keyframes pgIn{from{opacity:0}to{opacity:1}}
+@keyframes wUp{from{transform:translateY(105%)}to{transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes lineIn{to{transform:scaleX(1)}}
+.rv{opacity:0;transform:translateY(26px) scale(.985);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0) * 55ms)}
+.rv.in{opacity:1;transform:none}
+.rv.rv-now{transition:none}
+.btn{transition:transform .18s ease,box-shadow .25s ease,background .2s,color .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn.pri:hover{box-shadow:0 10px 24px -8px color-mix(in srgb,var(--blue) 70%,transparent)}
+.btn:not(.pri):not([aria-disabled=true]):hover{border-color:var(--blue);color:var(--blue)}
+.person{padding:0;overflow:hidden;gap:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s cubic-bezier(.2,.8,.2,1)}
+.person .ph{border:0;border-radius:0;border-bottom:1px solid var(--ink)}
+.person .ph img{transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.person:hover{transform:translate(-4px,-4px);box-shadow:8px 8px 0 var(--blue)}
+.person:hover .ph img{transform:scale(1.06)}
+.person .nm{padding:12px 14px 14px;align-items:center}
+.person .nm .tag{white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-size:11px}
+.vrow,.sc:not(.chosen):not(.out),.rcard,.room,.side{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s cubic-bezier(.2,.8,.2,1),border-color .3s}
+.vrow:hover,.sc:not(.chosen):not(.out):hover,.rcard:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--blue);border-color:var(--blue)}
+.bar .tr span{transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.bar .tr span{background:linear-gradient(90deg,var(--blue),color-mix(in srgb,var(--blue) 55%,#7FD4FF))}
+.marquee{overflow:hidden;background:var(--blue);color:#fff;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin-top:60px;padding:14px 0}
+.mq-in{display:flex;width:max-content;gap:28px;align-items:center;animation:mq 38s linear infinite;font:400 clamp(26px,4vw,40px)/1 'Instrument Serif',serif;white-space:nowrap}
+.mq-in em{font-style:italic}
+.mq-in i{font-style:normal;font-size:.6em;opacity:.8}
+.marquee:hover .mq-in{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-50%)}}
+.spot{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(420px circle at var(--mx,-999px) var(--my,-999px),color-mix(in srgb,var(--blue) 9%,transparent),transparent 70%)}
+main,header,footer,.marquee{position:relative;z-index:1}
+header{z-index:20}
+/* section casting : comment ça marche */
+.howto2{grid-column:1/-1;margin-top:34px;background:#111318;color:#F1EFE8;border-radius:28px;padding:clamp(24px,5vw,52px);position:relative;overflow:hidden;isolation:isolate}
+.howto2::before{content:'';position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse at 80% 0%,#000 20%,transparent 70%)}
+.howto2::after{content:'';position:absolute;width:420px;height:420px;right:-120px;top:-160px;border-radius:50%;background:radial-gradient(circle,rgba(47,75,255,.55),transparent 65%);z-index:-1;filter:blur(10px)}
+.h2-top{display:grid;gap:10px;margin-bottom:clamp(22px,4vw,40px)}
+.h2-top .mono{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8FA0FF;display:inline-flex;align-items:center;gap:8px}
+.h2-top .mono::before{content:'';width:8px;height:8px;border-radius:50%;background:#FF5A4E;box-shadow:0 0 0 0 rgba(255,90,78,.6);animation:rec 1.6s infinite}
+@keyframes rec{70%{box-shadow:0 0 0 10px rgba(255,90,78,0)}100%{box-shadow:0 0 0 0 rgba(255,90,78,0)}}
+.h2-top h3{font:400 clamp(40px,6.5vw,76px)/.95 'Instrument Serif',serif;color:#fff;letter-spacing:-.01em}
+.h2-top h3 em{color:#8FA0FF}
+.h2-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;position:relative}
+.h2-steps::before{content:'';position:absolute;left:4%;right:4%;top:52px;border-top:1.5px dashed rgba(255,255,255,.22)}
+.h2-steps li{position:relative;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:20px 18px 22px;display:grid;gap:10px;align-content:start;backdrop-filter:blur(4px);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s,background .3s}
+.h2-steps li:hover{transform:translateY(-6px);border-color:#8FA0FF;background:rgba(47,75,255,.12)}
+.h2-n{position:absolute;right:16px;top:12px;font:400 44px/1 'Instrument Serif',serif;font-style:italic;color:rgba(255,255,255,.18)}
+.h2-ic{width:64px;height:64px;border-radius:18px;background:#2F4BFF;display:grid;place-items:center;box-shadow:0 12px 30px -10px rgba(47,75,255,.9)}
+.h2-ic svg{width:38px;height:38px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.h2-steps li.in .h2-ic svg *{stroke-dasharray:200;stroke-dashoffset:200;animation:draw 1.4s calc(var(--i) * 160ms + .2s) cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.h2-steps b{font-size:18px;font-weight:500;color:#fff;margin-top:4px}
+.h2-steps p{font-size:14px;line-height:1.55;color:#B9BCC8;margin:0}
+@media(max-width:900px){.h2-steps{grid-template-columns:1fr 1fr}.h2-steps::before{display:none}}
+@media(max-width:560px){.h2-steps{grid-template-columns:1fr}.h2-steps li{grid-template-columns:64px 1fr;column-gap:14px}.h2-steps li .h2-ic{grid-row:span 2}.h2-steps li p{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.mq-in{animation:none}.page.on .head h2 .w>span,.page.on .head p,.page.on .head::after,.page.on{animation:none}.head::after{transform:none}.h2-steps li.in .h2-ic svg *{animation:none;stroke-dashoffset:0}}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
     <a class="brand" href="#accueil">Colo <i>covid</i></a>
-    <nav aria-label="Pages">
+    <nav aria-label="Pages"><span class="nav-ind" aria-hidden="true"></span>
       <a href="#accueil">Accueil</a>
       <a href="#la-bande">La bande</a>
       <a href="#activites">Activités</a>
@@ -535,7 +612,7 @@ button.dcard{cursor:pointer}button.dcard:hover{box-shadow:5px 5px 0 var(--blue)}
     </nav>
     <button class="me" id="meBtn" type="button">Tu es : <b id="meName">choisir</b></button>
   </div>
-</header>
+<div class="sprog" aria-hidden="true"><span></span></div></header>
 
 <main>
 <!-- ACCUEIL -->
@@ -609,7 +686,7 @@ button.dcard{cursor:pointer}button.dcard:hover{box-shadow:5px 5px 0 var(--blue)}
 <section class="page" id="p-la-bande">
   <div class="wrap">
     <div class="head">
-      <h2>La bande</h2>
+      <h2><span class="hk mono">01</span>La <em>bande</em></h2>
       <p>Vingt-deux têtes, une fiche chacune. Clique sur quelqu'un pour voir sa chambre, ses votes et ses castings.</p>
     </div>
     <div class="adm-zone adm-inline" id="ai-la-bande" hidden></div>
@@ -621,7 +698,7 @@ button.dcard{cursor:pointer}button.dcard:hover{box-shadow:5px 5px 0 var(--blue)}
 <section class="page" id="p-activites">
   <div class="wrap">
     <div class="head">
-      <h2>Activités</h2>
+      <h2><span class="hk mono">02</span><em>Activités</em></h2>
       <p>Vote pour tout ce qui te tente, autant que tu veux. On cale le programme sur le classement.</p>
     </div>
     <div class="adm-zone adm-inline" id="ai-activites" hidden></div>
@@ -649,7 +726,7 @@ button.dcard{cursor:pointer}button.dcard:hover{box-shadow:5px 5px 0 var(--blue)}
 <section class="page" id="p-le-film">
   <div class="wrap">
     <div class="head">
-      <h2>Le film</h2>
+      <h2><span class="hk mono">03</span>Le <em>film</em></h2>
       <p id="filmIntro">On tourne un court-métrage sur place. Vote pour ton scénario préféré : les rôles seront définis une fois le film choisi.</p>
     </div>
     <div class="adm-zone adm-inline" id="ai-le-film" hidden></div>
@@ -664,7 +741,7 @@ button.dcard{cursor:pointer}button.dcard:hover{box-shadow:5px 5px 0 var(--blue)}
 <section class="page" id="p-chambres">
   <div class="wrap">
     <div class="head">
-      <h2>Les chambres</h2>
+      <h2><span class="hk mono">04</span>Les <em>chambres</em></h2>
       <p>Choisis avec qui tu veux dormir. Quand le choix est réciproque, le binôme est confirmé et vous lancez la roue. Un seul tirage par binôme, sans revanche.</p>
     </div>
     <div class="adm-zone adm-inline" id="ai-chambres" hidden></div>
@@ -685,7 +762,7 @@ button.dcard{cursor:pointer}button.dcard:hover{box-shadow:5px 5px 0 var(--blue)}
 <section class="page" id="p-casting">
   <div class="wrap">
     <div class="head">
-      <h2>Casting</h2>
+      <h2><span class="hk mono">05</span><em>Casting</em></h2>
       <p>Réservé à Mathilde et Jérémy. Les vidéos reçues, rangées par rôle. Notes et commentaires restent entre vous deux.</p>
     </div>
     <div id="board"></div>
@@ -694,7 +771,7 @@ button.dcard{cursor:pointer}button.dcard:hover{box-shadow:5px 5px 0 var(--blue)}
 <section class="page" id="p-admin">
   <div class="wrap">
     <div class="head">
-      <h2>Admin</h2>
+      <h2><span class="hk mono">06</span><em>Admin</em></h2>
       <p>Réservé à Jérémy. Chaque modification est vérifiée par la base avec ton code, puis visible par toute la bande.</p>
     </div>
     <div id="adminBody" class="adm-zone"></div>
@@ -703,6 +780,7 @@ button.dcard{cursor:pointer}button.dcard:hover{box-shadow:5px 5px 0 var(--blue)}
 </main>
 
 <p class="mode wrap" id="mode"></p>
+<div class="marquee" aria-hidden="true"><div class="mq-in"><span>Colo <em>covid</em></span><i>✦</i><span>9 → 12 septembre 2027</span><i>✦</i><span>Près de Bergerac</span><i>✦</i><span>Trois nuits</span><i>✦</i><span>Une piscine</span><i>✦</i><span>Un film à tourner</span><i>✦</i><span>Zéro excuse</span><i>✦</i> <span>Colo <em>covid</em></span><i>✦</i><span>9 → 12 septembre 2027</span><i>✦</i><span>Près de Bergerac</span><i>✦</i><span>Trois nuits</span><i>✦</i><span>Une piscine</span><i>✦</i><span>Un film à tourner</span><i>✦</i><span>Zéro excuse</span><i>✦</i></div></div>
 <footer><div class="wrap mono mute"><span>Colo covid</span><span>Près de Bergerac · 9 → 12.09.2027</span></div></footer>
 
 <dialog id="dlgCrew" aria-labelledby="dlgCrT">
@@ -1180,7 +1258,7 @@ function render() {
   };
   const chosenRow = CONFIG.filmChosen && sv.find(([s]) => s.id === CONFIG.filmChosen);
   $("#scen").innerHTML = chosenRow
-    ? card(chosenRow) + distHtml() + `<div class="scen-others mono">Les autres scénarios en lice</div>` + sv.filter(x => x !== chosenRow).map(card).join("")
+    ? card(chosenRow) + howtoHtml() + distHtml() + `<div class="scen-others mono">Les autres scénarios en lice</div>` + sv.filter(x => x !== chosenRow).map(card).join("")
     : sv.map(card).join("");
   $("#tFilm").textContent = lead ? lead.title : "À voter";
   $("#filmIntro").textContent = CONFIG.filmChosen ? "On tourne un court-métrage sur place. La bande a voté, le film est choisi : découvre les rôles, et bientôt le script." : "On tourne un court-métrage sur place. Vote pour ton scénario préféré : les rôles seront définis une fois le film choisi.";
@@ -1455,6 +1533,22 @@ document.addEventListener("input", e => {
   const r = ROLE_IDEAS.find(x => norm(x[0]) === norm(e.target.value)), de = e.target.closest(".acr").querySelector(".de");
   if (r && !de.value.trim()) de.value = r[1];
 });
+function howtoHtml() {
+  const ic = {
+    hand: `<svg viewBox="0 0 64 64"><path d="M22 34V14a4 4 0 0 1 8 0v16M30 28V10a4 4 0 0 1 8 0v18M38 28V14a4 4 0 0 1 8 0v20c0 12-7 20-17 20-7 0-11-4-15-10l-6-10a4 4 0 0 1 7-4l5 6"/></svg>`,
+    pdf: `<svg viewBox="0 0 64 64"><path d="M16 6h22l12 12v40H16z"/><path d="M38 6v12h12"/><path d="M23 32h18M23 40h18M23 48h11"/></svg>`,
+    cam: `<svg viewBox="0 0 64 64"><rect x="6" y="18" width="38" height="30" rx="5"/><path d="M44 28l14-8v26l-14-8z"/><circle cx="25" cy="33" r="7"/><circle cx="14" cy="24" r="1.5"/></svg>`,
+    send: `<svg viewBox="0 0 64 64"><path d="M32 44V12M20 24l12-12 12 12"/><path d="M10 40v12a4 4 0 0 0 4 4h36a4 4 0 0 0 4-4V40"/></svg>`
+  };
+  const st = [["hand", "Choisis tes rôles", "Parcours les personnages et clique sur « Je postule » pour un ou plusieurs rôles. Ta photo s'affiche sous chacun."],
+    ["pdf", "Télécharge le script", "Chaque personnage a son script en PDF. Lis-le, apprends deux répliques, trouve ton personnage."],
+    ["cam", "Joue-le face caméra", "Filme-toi au téléphone, en une prise si tu es courageux. 50 Mo maximum : filme en 720p ou fais court."],
+    ["send", "Envoie ta vidéo", "Uniquement visible par Mathilde et Jérémy. Ils délibèrent, puis les rôles attribués apparaissent ici."]];
+  return `<section class="howto2" aria-labelledby="howtoT">
+    <div class="h2-top"><span class="mono">Casting ouvert</span><h3 id="howtoT">Comment décrocher <em>ton rôle</em></h3></div>
+    <ol class="h2-steps">${st.map(([k, t, d], i) => `<li style="--i:${i}"><span class="h2-n">0${i + 1}</span><span class="h2-ic">${ic[k]}</span><b>${t}</b><p>${d}</p></li>`).join("")}</ol>
+  </section>`;
+}
 function roleCard(s, r, w) {
   const key = `${s.id}:${r.id}`, sc = SCRIPT()[key], apps = votesFor("apply", key), mineApp = apps.some(v => v.name === me);
   const mySent = AUD.mine.filter(x => x.role === r.id).length, vids = AUD.all.filter(x => x.role === r.id), adm = isAdmin();
@@ -1567,8 +1661,7 @@ const SCRIPT = () => (C.config && C.config.script) || {};
 function chosenHtml(s, vs) {
   const c = CREW[s.id] || {}, cast = c.cast || [], adm = isAdmin(), sc = SCRIPT()[s.id];
   const whoFor = name => { const r = cast.find(x => norm(x.role) === norm(name)); return [...(r ? crewNames(r.who) : []), ...Object.entries(CAST()).filter(([, v]) => norm(v.role) === norm(name)).map(([n]) => n)]; };
-  const roles = s.roles.length ? `<div class="howto"><div><b>Choisis tes rôles</b>Postule sur un ou plusieurs personnages : ta photo apparaît sous chaque rôle.</div><div><b>Télécharge le script</b>Chaque personnage a son script en PDF, à lire avant de tourner.</div><div><b>Joue-le face caméra</b>Filme-toi avec ton téléphone (50 Mo max, filme en 720p ou fais court).</div><div><b>Envoie ta vidéo</b>Seuls Mathilde et Jérémy la voient. Ils choisissent, puis les rôles attribués s'affichent ici.</div></div>
-    <div class="rcards">${s.roles.map(r => roleCard(s, r, whoFor(r.name))).join("")}</div>` : `<p class="mute">Les rôles arrivent bientôt.</p>`;
+  const roles = s.roles.length ? `<div class="rcards">${s.roles.map(r => roleCard(s, r, whoFor(r.name))).join("")}</div>` : `<p class="mute">Les rôles arrivent bientôt.</p>`;
   const when = sc && sc.at ? new Date(sc.at).toLocaleDateString("fr-FR", {day: "numeric", month: "long"}) : "";
   const script = `<div class="script"><span class="ico">PDF</span><span class="tx">${sc ? `Le script du film<small>${esc(sc.name || "script.pdf")}${when ? " · mis en ligne le " + when : ""}</small>` : `Le script arrive bientôt<small>Il sera téléchargeable ici dès qu'il est prêt.</small>`}</span>
     ${sc ? `<a class="btn pri" href="${esc(S.url(sc.path))}" target="_blank" rel="noopener">Lire le script</a>` : ""}
@@ -2221,12 +2314,49 @@ $("#propAct").addEventListener("submit", async e => {
 
 /* ---------- navigation ---------- */
 const routes = ["accueil", "la-bande", "activites", "le-film", "chambres", "casting", "admin"];
+const RV_SEL = ".person, .vrow, .sc, .rcard, .room, .howto2, .h2-steps li, .dist, .side, .mate, .carnet-h, .scen-others, .steps, .cd, .bd-role, .bd-sum div, #podium>div, .memo, .polaroid";
+const RV_SEEN = {};
+let rvIO = "IntersectionObserver" in window ? new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { const el = e.target; el.classList.add("in"); rvIO.unobserve(el); setTimeout(() => { el.classList.remove("rv", "in"); el.style.removeProperty("--d"); }, 800 + (+el.style.getPropertyValue("--d") || 0) * 55); } }, {rootMargin: "0px 0px -8% 0px", threshold: .08}) : null;
+function reveal() {
+  const pg = document.querySelector(".page.on"); if (!pg || !rvIO || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const settled = RV_SEEN[pg.id] && performance.now() - RV_SEEN[pg.id] > 1800;
+  const els = [...pg.querySelectorAll(RV_SEL)].filter(el => !el.dataset.rvd);
+  const byParent = new Map();
+  for (const el of els) {
+    el.dataset.rvd = 1; if (settled) continue;
+    const k = byParent.get(el.parentNode) || 0; byParent.set(el.parentNode, k + 1);
+    el.style.setProperty("--d", Math.min(k, 10)); el.classList.add("rv"); rvIO.observe(el);
+  }
+}
+function splitHeads() {
+  document.querySelectorAll(".head h2").forEach(h => {
+    if (h.dataset.split) return; h.dataset.split = 1; let k = 0;
+    [...h.childNodes].forEach(n => {
+      if (n.nodeType === 3) { const parts = n.textContent.split(/(\s+)/).filter(x => x); const frag = document.createDocumentFragment(); parts.forEach(t => { if (/^\s+$/.test(t)) return; const w = document.createElement("span"); w.className = "w"; w.innerHTML = `<span style="--k:${k++}">${t}</span>`; frag.append(w); }); n.replaceWith(frag); }
+      else if (n.tagName === "EM") { const w = document.createElement("span"); w.className = "w"; n.replaceWith(w); const sp = document.createElement("span"); sp.style.setProperty("--k", k++); sp.append(n); w.append(sp); }
+    });
+  });
+}
+function navInd() {
+  const a = document.querySelector('nav a[aria-current="page"]'), ind = document.querySelector(".nav-ind"); if (!ind) return;
+  if (!a || a.hidden) { ind.style.width = 0; return; }
+  const nv = a.parentNode; if (nv.scrollWidth > nv.clientWidth) nv.scrollTo({left: Math.max(0, a.offsetLeft - nv.clientWidth / 2 + a.offsetWidth / 2), behavior: "smooth"});
+  ind.style.left = a.offsetLeft + "px"; ind.style.width = a.offsetWidth + "px"; ind.style.top = (a.offsetTop + a.offsetHeight - 8) + "px"; ind.style.bottom = "auto";
+}
+addEventListener("resize", navInd);
+addEventListener("scroll", () => { const h = document.documentElement, m = h.scrollHeight - h.clientHeight; document.querySelector(".sprog")?.style.setProperty("--sp", m > 0 ? (h.scrollTop / m).toFixed(4) : 0); }, {passive: true});
+if (matchMedia("(pointer:fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const sp = document.createElement("div"); sp.className = "spot"; document.body.prepend(sp);
+  addEventListener("pointermove", e => { sp.style.setProperty("--mx", e.clientX + "px"); sp.style.setProperty("--my", e.clientY + "px"); }, {passive: true});
+}
+new MutationObserver(() => { clearTimeout(reveal.t); reveal.t = setTimeout(reveal, 30); }).observe(document.querySelector("main") || document.body, {childList: true, subtree: true});
 function route() {
   const r = routes.includes(location.hash.slice(1)) ? location.hash.slice(1) : "accueil";
   for (const id of routes) $("#p-" + id).classList.toggle("on", id === r);
   for (const a of document.querySelectorAll("nav a")) a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + r), a.getAttribute("href") === "#" + r && a.setAttribute("aria-current", "page");
   window.scrollTo(0, 0);
   if (r === "accueil") Chateau.wake();
+  { const pg = $("#p-" + r); pg.classList.remove("on"); void pg.offsetWidth; pg.classList.add("on"); pg.querySelectorAll("[data-rvd]").forEach(el => { el.classList.remove("rv", "in"); delete el.dataset.rvd; }); RV_SEEN[pg.id] = performance.now(); splitHeads(); requestAnimationFrame(() => { navInd(); reveal(); }); }
   renderAdmin();
 }
 addEventListener("hashchange", route);
