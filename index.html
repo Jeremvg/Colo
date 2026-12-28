@@ -707,12 +707,12 @@ html.has3d #p-accueil .hero-top,html.has3d #p-accueil .stage{display:none}
 .h3d-ui{position:absolute;inset:0;pointer-events:none;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(22px,4vw,48px) clamp(18px,4vw,56px) clamp(18px,3vw,34px);color:#14161c}
 .h3d-ui button{pointer-events:auto}
 .h3d-top{position:relative;isolation:isolate;max-width:720px;transition:opacity .5s,transform .5s;will-change:transform,opacity}
-.h3d-k{display:inline-block;letter-spacing:.12em;text-transform:uppercase;font-size:11.5px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.7);opacity:0;animation:fadeUp 1s 1.4s both}
+.h3d-k{display:inline-block;letter-spacing:.12em;text-transform:uppercase;font-size:11.5px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.7);opacity:0;animation:fadeUp 1s 1.4s both}
 .h3d-t{font-size:clamp(64px,13vw,184px);line-height:.86;letter-spacing:-.055em;font-weight:600;margin:.12em 0 .1em;text-shadow:0 1px 30px rgba(255,255,255,.35)}
 .h3d-t i{font-family:'Instrument Serif',serif;font-weight:400;color:var(--blue);letter-spacing:-.02em;padding-right:.06em}
 .h3d-t{opacity:0;animation:h3dIn 1.6s 1.1s cubic-bezier(.2,.8,.2,1) both}
 @keyframes h3dIn{from{opacity:0;transform:translateY(40px);filter:blur(12px)}to{opacity:1;transform:none;filter:none}}
-.h3d-lead{max-width:440px;padding:12px 16px;margin-left:-16px!important;border-radius:16px;background:rgba(255,255,255,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:clamp(15px,1.3vw,17px);line-height:1.55;margin:0;opacity:0;animation:fadeUp 1s 1.8s both;text-shadow:0 1px 18px rgba(255,255,255,.6)}
+.h3d-lead{max-width:440px;padding:12px 16px;margin-left:-16px!important;border-radius:16px;background:rgba(255,255,255,.72);font-size:clamp(15px,1.3vw,17px);line-height:1.55;margin:0;opacity:0;animation:fadeUp 1s 1.8s both;text-shadow:0 1px 18px rgba(255,255,255,.6)}
 .h3d[data-m="nuit"] .h3d-ui{color:#f3f1ea}
 .h3d[data-m="nuit"] .h3d-t,.h3d[data-m="nuit"] .h3d-lead{text-shadow:0 2px 30px rgba(0,0,0,.5)}
 .h3d[data-m="nuit"] .h3d-t i{color:#9fb0ff}
@@ -725,7 +725,7 @@ html.has3d #p-accueil .hero-top,html.has3d #p-accueil .stage{display:none}
 .h3d-cap b{display:block;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(38px,5vw,68px);line-height:.98;letter-spacing:-.015em;text-shadow:0 2px 34px rgba(0,0,0,.35)}
 .h3d-cap p{margin:12px 0 0;font-size:16px;line-height:1.5;max-width:360px;text-shadow:0 1px 16px rgba(0,0,0,.45)}
 .h3d-bot{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
-.h3d-moods{display:inline-flex;gap:4px;padding:5px;border-radius:999px;background:rgba(255,255,255,.62);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.75);box-shadow:0 10px 40px rgba(20,30,60,.18);opacity:0;animation:fadeUp 1s 2.1s both}
+.h3d-moods{display:inline-flex;gap:4px;padding:5px;border-radius:999px;background:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.75);box-shadow:0 10px 40px rgba(20,30,60,.18);opacity:0;animation:fadeUp 1s 2.1s both}
 .h3d-moods button{font:inherit;font-size:12px;letter-spacing:.04em;border:0;background:none;color:#1a1c22;padding:8px 14px;border-radius:999px;cursor:pointer;transition:background .3s,color .3s}
 .h3d-moods button:hover{background:rgba(47,75,255,.1)}
 .h3d-moods button[aria-pressed="true"]{background:#1a1c22;color:#fff}
@@ -751,6 +751,49 @@ html.has3d #p-accueil .hero-top,html.has3d #p-accueil .stage{display:none}
   .h3d-cap b{font-size:40px}
 }
 @media (prefers-reduced-motion:reduce){.h3d-t,.h3d-k,.h3d-lead,.h3d-moods,.h3d-hint{animation:none;opacity:1}}
+html.has3d .spot{display:none}
+.h3d-stick,#c3d{contain:strict}
+
+/* ===== v4 : couvertures de page, mouvement ===== */
+section.page.has-cv{padding-top:0}
+.cover{position:relative;height:min(76vh,700px);min-height:460px;overflow:hidden;color:#fff;margin-bottom:56px;background:#0d1120;isolation:isolate}
+.cv-bg{position:absolute;inset:-8% 0;will-change:transform}
+.cv-img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.12);animation:kb 22s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1.12) translate3d(0,0,0)}to{transform:scale(1.22) translate3d(-2.5%,-1.5%,0)}}
+.cv-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,11,22,.25),rgba(8,11,22,.05) 35%,rgba(8,11,22,.78)),radial-gradient(ellipse at 20% 100%,rgba(47,75,255,.35),transparent 60%);z-index:1}
+.cover::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.cv-in{position:relative;z-index:3;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:48px}
+.cover .head{border:0;margin-bottom:18px;padding-bottom:22px;color:#fff}
+.cover .head::after{background:rgba(255,255,255,.55)}
+.cover .head h2{font-size:clamp(60px,11vw,150px);text-shadow:0 4px 40px rgba(0,0,0,.35)}
+.cover .head h2 em{color:#9fb0ff}
+.cover .head h2 .hk{color:#fff;border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.1)}
+.cover .head p{color:rgba(255,255,255,.88);text-shadow:0 1px 18px rgba(0,0,0,.5)}
+.cv-chips{display:flex;flex-wrap:wrap;gap:8px}
+.cv-chips span{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;padding:8px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(10,14,28,.35);opacity:0;animation:fadeUp .8s both}
+.page.on .cv-chips span:nth-child(1){animation-delay:.55s}.page.on .cv-chips span:nth-child(2){animation-delay:.68s}.page.on .cv-chips span:nth-child(3){animation-delay:.81s}
+.cv-down{position:absolute;z-index:3;right:clamp(18px,4vw,56px);bottom:48px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;writing-mode:vertical-rl;display:flex;align-items:center;gap:12px;opacity:.8}
+.cv-down::after{content:'';width:1px;height:50px;background:linear-gradient(#fff,transparent);animation:hint 1.8s ease-in-out infinite}
+.cv-bars::before,.cv-bars::after{content:'';position:absolute;left:0;right:0;height:7%;background:#000;z-index:2}
+.cv-bars::before{top:8%}.cv-bars::after{bottom:8%}
+/* mur de portraits (La bande) */
+.cv-wall{position:absolute;inset:-20% -10%;display:grid;gap:14px;align-content:center;transform:perspective(1400px) rotateX(18deg) rotateZ(-8deg) scale(1.05)}
+.cv-row{display:flex;gap:14px;width:max-content;animation:wallL 70s linear infinite}
+.cv-row:nth-child(2){animation-name:wallR;animation-duration:85s}
+.cv-row:nth-child(3){animation-duration:95s}
+.cv-row img{width:clamp(130px,13vw,200px);aspect-ratio:3/4;object-fit:cover;border-radius:14px;filter:saturate(1.05);box-shadow:0 20px 40px rgba(0,0,0,.35)}
+@keyframes wallL{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes wallR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.cv-la-bande .cv-shade{background:linear-gradient(180deg,rgba(8,11,22,.35),rgba(8,11,22,.25) 40%,rgba(8,11,22,.88)),radial-gradient(ellipse at 20% 100%,rgba(47,75,255,.45),transparent 60%)}
+/* inclinaison 3D au survol */
+.tilt{transform:perspective(900px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) translateZ(0);transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s;transform-style:preserve-3d}
+.tilt.tilting{transition:transform .08s linear,box-shadow .3s}
+.tilt::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:5;background:radial-gradient(500px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.22),transparent 40%);opacity:0;transition:opacity .4s}
+.tilt.tilting::before{opacity:1}
+/* barres de vote animées */
+.vrow .tr span,.sc .tr span{transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+@media(max-width:760px){.cover{height:70vh;min-height:420px}.cv-down{display:none}.cv-in{padding-bottom:30px}.cover .head h2{font-size:clamp(52px,15vw,80px)}}
+@media (prefers-reduced-motion:reduce){.cv-img,.cv-row,.cv-down::after{animation:none}}
 </style>
 </head>
 <body>
@@ -865,24 +908,38 @@ html.has3d #p-accueil .hero-top,html.has3d #p-accueil .stage{display:none}
 </section>
 
 <!-- LA BANDE -->
-<section class="page" id="p-la-bande">
-  <div class="wrap">
+<section class="page has-cv" id="p-la-bande">
+  <div class="cover cv-la-bande">
+    <div class="cv-bg"><div class="cv-wall" id="cvWall" aria-hidden="true"></div></div><div class="cv-shade"></div>
+    <div class="wrap cv-in">
     <div class="head">
       <h2><span class="hk mono">01</span>La <em>bande</em></h2>
       <p>Vingt-deux têtes, une fiche chacune. Clique sur quelqu'un pour voir sa chambre, ses votes et ses castings.</p>
     </div>
+      <div class="cv-chips mono"><span>22 têtes</span><span>Une fiche chacune</span><span>Depuis 2020</span></div>
+    </div>
+    <span class="cv-down mono" aria-hidden="true">Défiler</span>
+  </div>
+  <div class="wrap">
     <div class="adm-zone adm-inline" id="ai-la-bande" hidden></div>
     <div class="people" id="people"></div>
   </div>
 </section>
 
 <!-- ACTIVITES -->
-<section class="page" id="p-activites">
-  <div class="wrap">
+<section class="page has-cv" id="p-activites">
+  <div class="cover cv-activites">
+    <div class="cv-bg"><img class="cv-img" src="covers/activites.jpg" alt="" aria-hidden="true"></div><div class="cv-shade"></div>
+    <div class="wrap cv-in">
     <div class="head">
       <h2><span class="hk mono">02</span>Les <em>activités</em></h2>
       <p>Vote pour tout ce qui te tente, autant que tu veux. On cale le programme sur le classement.</p>
     </div>
+      <div class="cv-chips mono"><span>Votes illimités</span><span>Le classement fait le programme</span><span>Trois jours pleins</span></div>
+    </div>
+    <span class="cv-down mono" aria-hidden="true">Défiler</span>
+  </div>
+  <div class="wrap">
     <div class="adm-zone adm-inline" id="ai-activites" hidden></div>
     <div class="two">
       <div>
@@ -905,12 +962,19 @@ html.has3d #p-accueil .hero-top,html.has3d #p-accueil .stage{display:none}
 </section>
 
 <!-- FILM -->
-<section class="page" id="p-le-film">
-  <div class="wrap">
+<section class="page has-cv" id="p-le-film">
+  <div class="cover cv-le-film">
+    <div class="cv-bg"><img class="cv-img" src="covers/film.jpg" alt="" aria-hidden="true"><div class="cv-bars" aria-hidden="true"></div></div><div class="cv-shade"></div>
+    <div class="wrap cv-in">
     <div class="head">
       <h2><span class="hk mono">03</span>Le <em>film</em></h2>
       <p id="filmIntro">On tourne un court-métrage sur place. Vote pour ton scénario préféré : les rôles seront définis une fois le film choisi.</p>
     </div>
+      <div class="cv-chips mono"><span>Court-métrage</span><span>Tourné au château</span><span>Sept. 2027</span></div>
+    </div>
+    <span class="cv-down mono" aria-hidden="true">Défiler</span>
+  </div>
+  <div class="wrap">
     <div class="adm-zone adm-inline" id="ai-le-film" hidden></div>
     <div class="steps" id="filmSteps"><span>1 · Vote du scénario</span><span>2 · Attribution des rôles</span><span>3 · Tournage au château</span></div>
     <div class="scen" id="scen"></div>
@@ -920,12 +984,19 @@ html.has3d #p-accueil .hero-top,html.has3d #p-accueil .stage{display:none}
 </section>
 
 <!-- CHAMBRES -->
-<section class="page" id="p-chambres">
-  <div class="wrap">
+<section class="page has-cv" id="p-chambres">
+  <div class="cover cv-chambres">
+    <div class="cv-bg"><img class="cv-img" src="covers/chambres.jpg" alt="" aria-hidden="true"></div><div class="cv-shade"></div>
+    <div class="wrap cv-in">
     <div class="head">
       <h2><span class="hk mono">04</span>Les <em>chambres</em></h2>
       <p>Choisis avec qui tu veux dormir. Quand le choix est réciproque, le binôme est confirmé et vous lancez la roue. Un seul tirage par binôme, sans revanche.</p>
     </div>
+      <div class="cv-chips mono"><span>7 chambres + 1 à négocier</span><span>Choix réciproque</span><span>Une roue, zéro revanche</span></div>
+    </div>
+    <span class="cv-down mono" aria-hidden="true">Défiler</span>
+  </div>
+  <div class="wrap">
     <div class="adm-zone adm-inline" id="ai-chambres" hidden></div>
     <div class="rsteps" id="rSteps"><span>1 · Je choisis</span><span>2 · Choix réciproque</span><span>3 · Tirage de la chambre</span></div>
     <div class="duo" id="duo"></div>
@@ -1526,7 +1597,9 @@ async function upload(input) {
   tr.parentElement.addEventListener("pointerleave", () => { hover = false; });
   tr.parentElement.addEventListener("wheel", e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { pos += e.deltaX; e.preventDefault(); } }, {passive: false});
   const auto = still ? 0 : 28; // px/s
+  let memVis = true; if ("IntersectionObserver" in window) new IntersectionObserver(es => { memVis = es[0].isIntersecting; }).observe(tr.parentElement);
   (function loop(now) {
+    if (!memVis || document.hidden) { last = now; requestAnimationFrame(loop); return; }
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
     if (!drag) { pos += vel * dt; vel *= Math.pow(.02, dt); if (!hover && Math.abs(vel) < auto) pos += auto * dt; }
     wrap(); tr.style.transform = `translateX(${-pos}px)`;
@@ -3121,18 +3194,18 @@ refresh().then(async () => {
 
 // ===== v4 : château 3D plein écran (chargé à la demande)
 const H3D = (() => {
-  const box = document.getElementById("h3d"); let api = null, loading = false, mood = "dore";
+  const box = document.getElementById("h3d"); let api = null, loading = false, mood = "dore", HH = 0;
   const okGL = (() => { try { const c = document.createElement("canvas"); return !!(window.WebGL2RenderingContext && c.getContext("webgl2")); } catch (e) { return false; } })();
   if (!okGL) return { boot() {} };
   document.documentElement.classList.add("has3d"); box.hidden = false;
   const caps = [...box.querySelectorAll(".h3d-cap")], top = box.querySelector(".h3d-top"), bot = box.querySelector(".h3d-bot"), bar = box.querySelector(".h3d-bar");
-  const hh = () => { const h = document.querySelector("header"); const st = getComputedStyle(h).position === "sticky"; document.documentElement.style.setProperty("--hh", (st ? h.offsetHeight : 0) + "px"); };
+  const hh = () => { const h = document.querySelector("header"); const st = getComputedStyle(h).position === "sticky"; HH = st ? h.offsetHeight : 0; document.documentElement.style.setProperty("--hh", HH + "px"); };
   hh(); addEventListener("resize", hh);
   let hhOk = false;
   function onScroll() {
     if (!document.getElementById("p-accueil").classList.contains("on")) return;
     if (!hhOk) { hh(); hhOk = document.querySelector("header").offsetHeight > 0; }
-    const r = box.getBoundingClientRect(), span = box.offsetHeight - (innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hh")) || 0));
+    const r = box.getBoundingClientRect(), span = box.offsetHeight - (innerHeight - HH);
     const p = Math.min(1, Math.max(0, -r.top / Math.max(1, span)));
     if (api) api.setProgress(p);
     const op = Math.max(0, 1 - p / .14); top.style.opacity = String(op); top.style.transform = `translateY(${-p * 260}px)`;
@@ -3162,9 +3235,44 @@ const H3D = (() => {
   }
   return { boot, onScroll };
 })();
-const H3D_V = "1";
+const H3D_V = "2";
 if (document.getElementById("p-accueil").classList.contains("on") || !location.hash || location.hash === "#accueil") H3D.boot();
 addEventListener("hashchange", () => { if (location.hash === "#accueil" || !location.hash) { H3D.boot(); requestAnimationFrame(H3D.onScroll); } });
+
+// ===== v4 : couvertures (parallaxe, mur de portraits), inclinaison 3D, compteurs
+(() => {
+  const wall = document.getElementById("cvWall");
+  function fillWall() {
+    if (!wall || wall.dataset.done || !PEOPLE.length) return; wall.dataset.done = 1;
+    const ph = PEOPLE.filter(p => p.photo).map(p => p.photo); const rows = [0, 1, 2].map(k => { const a = ph.slice(k * 7).concat(ph.slice(0, k * 7)); return a.concat(a); });
+    wall.innerHTML = rows.map(r => `<div class="cv-row">${r.map(u => `<img src="${String(u).replace(/"/g, "")}" alt="" decoding="async">`).join("")}</div>`).join("");
+  }
+  fillWall(); setTimeout(fillWall, 1500); addEventListener("hashchange", fillWall);
+  // parallaxe des couvertures
+  let tick = false;
+  addEventListener("scroll", () => { if (tick) return; tick = true; requestAnimationFrame(() => { tick = false;
+    const pg = document.querySelector(".page.on .cover"); if (!pg) return; const y = scrollY; if (y > innerHeight * 1.2) return;
+    const bg = pg.querySelector(".cv-bg"), inn = pg.querySelector(".cv-in"); bg.style.transform = `translate3d(0,${y * .35}px,0)`; inn.style.transform = `translate3d(0,${y * .18}px,0)`; inn.style.opacity = String(Math.max(0, 1 - y / (pg.offsetHeight * .8)));
+  }); }, { passive: true });
+  // inclinaison 3D des cartes (souris uniquement)
+  const SEL = ".person, .rcard, .role, .sc, .tile, .polo, .side, .poster, .h2-steps li, .mate, .pair";
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let cur = null;
+    document.addEventListener("pointermove", e => {
+      const el = e.target.closest && e.target.closest(SEL);
+      if (cur && cur !== el) { cur.classList.remove("tilting"); cur.style.removeProperty("--rx"); cur.style.removeProperty("--ry"); cur = null; }
+      if (!el) return; if (!el.classList.contains("tilt")) { el.classList.add("tilt"); if (getComputedStyle(el).position === "static") el.style.position = "relative"; }
+      cur = el; el.classList.add("tilting");
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, big = r.width > 500 ? .35 : 1;
+      el.style.setProperty("--ry", ((x - .5) * 10 * big).toFixed(2) + "deg"); el.style.setProperty("--rx", ((.5 - y) * 8 * big).toFixed(2) + "deg");
+      el.style.setProperty("--gx", (x * 100).toFixed(1) + "%"); el.style.setProperty("--gy", (y * 100).toFixed(1) + "%");
+    }, { passive: true });
+    document.addEventListener("pointerleave", () => { if (cur) { cur.classList.remove("tilting"); cur.style.removeProperty("--rx"); cur.style.removeProperty("--ry"); cur = null; } });
+  }
+  // compteurs animés
+  const io = "IntersectionObserver" in window && new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; io.unobserve(en.target); const el = en.target, m = el.textContent.match(/^(\d+)(.*)$/); if (!m) return; const to = +m[1], rest = m[2], t0 = performance.now(); (function f(now) { const k = Math.min(1, (now - t0) / 1200), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e) + rest; if (k < 1) requestAnimationFrame(f); })(t0); }), { threshold: .5 });
+  if (io) { const watch = () => document.querySelectorAll(".tile big:not(.serif):not([data-cu]), .cd-u b:not([data-cu])").forEach(el => { if (el.closest(".cd")) return; el.dataset.cu = 1; io.observe(el); }); setTimeout(watch, 1200); addEventListener("hashchange", () => setTimeout(watch, 400)); }
+})();
 </script>
 </body>
 </html>
