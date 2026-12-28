@@ -470,6 +470,24 @@ button.dcard{cursor:pointer}button.dcard:hover{box-shadow:5px 5px 0 var(--blue)}
 .adm-sugg div b{display:block;font:400 18px/1.1 'Instrument Serif',serif;color:var(--blue)}
 .adm-sugg div.used{opacity:.4}
 @media(max-width:860px){.adm-cast .acr{grid-template-columns:44px 1fr}.adm-cast .acr>*:nth-child(n+3){grid-column:1/-1}}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,46%),1fr));gap:10px;counter-reset:hw}
+.howto div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;background:var(--paper,#fff);counter-increment:hw}
+.howto div::before{content:counter(hw);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font:500 12px 'Geist Mono',monospace;margin-bottom:6px}
+.howto b{display:block;margin-bottom:2px}
+.rcard .cast-to{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--blue)}
+.rcard .apps{display:flex;align-items:center;gap:8px;min-height:30px;flex-wrap:wrap}
+.rcard .apps .vfaces{margin:0}
+.rcard .apps small{font-size:12px;color:var(--mute)}
+.rcard .racts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.rcard .racts .btn{font-size:13px;padding:6px 12px}
+.rcard .racts .btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+.rcard .prog{height:4px;border-radius:4px;background:var(--line);overflow:hidden}.rcard .prog span{display:block;height:100%;width:0;background:var(--blue)}
+.rcard .sent{font-size:12px;color:#1FA595}
+.rcard.taken{border-color:var(--blue)}
+.vids{display:grid;gap:14px;margin-top:12px;max-height:70vh;overflow:auto}
+.vids .vid{border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px}
+.vids video{width:100%;max-height:50vh;border-radius:10px;background:#000}
+.vids .vh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -684,6 +702,11 @@ button.dcard{cursor:pointer}button.dcard:hover{box-shadow:5px 5px 0 var(--blue)}
     <div class="row2"><button class="btn pri" type="submit">Enregistrer</button><button class="btn" type="button" id="caClear">Retirer le rôle</button></div>
   </form>
 </dialog>
+<dialog id="dlgVids" aria-labelledby="dlgViT" style="width:min(720px,calc(100% - 24px))">
+  <div class="dlg-top"><h3 id="dlgViT">Vidéos</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
+  <p class="note">Visible seulement par Mathilde et Jérémy.</p>
+  <div class="vids" id="dlgViL"></div>
+</dialog>
 <dialog id="dlgVoters" aria-labelledby="dlgVT">
   <div class="dlg-top"><h3 id="dlgVT">Les votes</h3><button class="x" type="button" data-close aria-label="Fermer">×</button></div>
   <div id="dlgVL" class="vlist"></div>
@@ -875,10 +898,10 @@ const S = CONFIG.supabaseUrl && CONFIG.supabaseKey ? (() => {
     },
     async put(tb, row) { await fetch(`${u}/rest/v1/${tb}`, {method: "POST", headers: {...j, Prefer: "resolution=ignore-duplicates"}, body: JSON.stringify(row)}).then(ok); },
     async del(tb, id) { await fetch(`${u}/rest/v1/${tb}?id=eq.${encodeURIComponent(id)}`, {method: "DELETE", headers: h}).then(ok); },
-    upload(path, file, onp) {
+    upload(path, file, onp, bucket = "castings") {
       return new Promise((res, rej) => {
         const x = new XMLHttpRequest();
-        x.open("POST", `${u}/storage/v1/object/castings/${path}`);
+        x.open("POST", `${u}/storage/v1/object/${bucket}/${path}`);
         for (const k in h) x.setRequestHeader(k, h[k]);
         x.setRequestHeader("Content-Type", file.type || "video/mp4");
         x.upload.onprogress = e => e.lengthComputable && onp(e.loaded / e.total);
@@ -888,6 +911,7 @@ const S = CONFIG.supabaseUrl && CONFIG.supabaseKey ? (() => {
       });
     },
     url: p => `${u}/storage/v1/object/public/castings/${p}`,
+    aurl: p => `${u}/storage/v1/object/public/auditions/${p}`,
     async rpc(fn, args) {
       const r = await fetch(`${u}/rest/v1/rpc/${fn}`, {method: "POST", headers: j, body: JSON.stringify(args)});
       const t = await r.text(); let d; try { d = JSON.parse(t); } catch { d = t; }
@@ -914,6 +938,7 @@ const S = CONFIG.supabaseUrl && CONFIG.supabaseKey ? (() => {
     async del(tb, id) { const d = db(); d[tb] = d[tb].filter(r => r.id !== id); ls.set("colo-preview", d); },
     async upload(path, file, onp) { blobs[path] = URL.createObjectURL(file); for (let i = 1; i <= 10; i++) { onp(i / 10); await new Promise(r => setTimeout(r, 60)); } },
     url: p => blobs[p] || "",
+    aurl: p => blobs[p] || "",
     async rpc(fn, a) { // mêmes règles que la base, sur cet appareil
       const grpL = (d, n) => { const pk = x => [].concat(d.choices[x] || []), key = l => [...new Set(l)].sort().join("|"), g = key([n, ...pk(n)]).split("|"); return g.length > 1 && g.every(m => key([m, ...pk(m)]) === g.join("|")) ? g : null; };
       const d = db(); d.pins ||= {}; d.choices ||= {}; d.draws ||= [];
@@ -939,7 +964,11 @@ const S = CONFIG.supabaseUrl && CONFIG.supabaseKey ? (() => {
           out = free[Math.floor(Math.random() * free.length)];
           d.draws.push({room: out, slot: Math.max(0, ...d.draws.filter(y => y.room === out).map(y => y.slot || 1)) + 1, a: g[0], b: g[1], c: g[2] || null, drawn_at: new Date().toISOString()});
         }
-      } else if (fn === "colo_admin") {
+      } else if (fn === "colo_audition_add") { if (!check()) return "code"; d.aud ||= []; d.aud.push({id: "a" + Date.now(), scenario: a.p_scen, role: a.p_role, name: a.p_name, path: a.p_path, created_at: new Date().toISOString()}); out = "ok"; }
+      else if (fn === "colo_my_auditions") { out = check() ? (d.aud || []).filter(x => x.name === a.p_name) : []; }
+      else if (fn === "colo_auditions") { if (d.pins["Jérémy Vignola"] !== a.p_hash && d.pins["Mathilde Santus"] !== a.p_hash) E("pas_admin"); out = [...(d.aud || [])].reverse(); }
+      else if (fn === "colo_audition_del") { if (d.pins["Jérémy Vignola"] !== a.p_hash && d.pins["Mathilde Santus"] !== a.p_hash) E("pas_admin"); d.aud = (d.aud || []).filter(x => x.id !== a.p_id); out = "ok"; }
+      else if (fn === "colo_admin") {
         if (d.pins["Jérémy Vignola"] !== a.p_hash && d.pins["Mathilde Santus"] !== a.p_hash) E("pas_admin");
         const p = a.p || {}, act = a.p_action; d.content ||= {};
         if (act === "pins") return Object.entries(d.pins).map(([name, hash]) => ({name, hash, device: !!d.devs?.[name]}));
@@ -1024,10 +1053,19 @@ async function refresh(quiet) {
   try {
     const [d, r, c] = await Promise.all([S.load(), S.rooms().then(x => ({...x, ready: true}), () => ({ready: false, choices: [], draws: []})), S.content().then(x => (contentReady = true, x), () => contentReady ? C : {})]);
     D = d; R = r; applyContent(c);
+    await loadAud();
     if (me && contentReady && !PEOPLE.some(p => p.name === me)) { logout(); showGate(); }
     if (!quiet) render();
   }
   catch (e) { $("#mode").textContent = "Impossible de joindre la base pour l'instant, nouvel essai dans quelques secondes."; }
+}
+let AUD = {all: [], mine: [], ok: true};
+async function loadAud() {
+  if (!me || !myHash || !CONFIG.filmChosen) { AUD = {all: [], mine: [], ok: true}; return; }
+  try {
+    const [mine, all] = await Promise.all([S.rpc("colo_my_auditions", {p_name: me, p_hash: myHash}), isAdmin() ? S.rpc("colo_auditions", {p_hash: myHash}) : []]);
+    AUD = {mine: Array.isArray(mine) ? mine : [], all: Array.isArray(all) ? all : [], ok: true};
+  } catch { AUD = {all: [], mine: [], ok: false}; }
 }
 const votesFor = (kind, item) => D.votes.filter(v => v.kind === kind && v.item === item);
 async function toggleVote(kind, item) {
@@ -1375,11 +1413,72 @@ document.addEventListener("input", e => {
   const r = ROLE_IDEAS.find(x => norm(x[0]) === norm(e.target.value)), de = e.target.closest(".acr").querySelector(".de");
   if (r && !de.value.trim()) de.value = r[1];
 });
+function roleCard(s, r, w) {
+  const key = `${s.id}:${r.id}`, sc = SCRIPT()[key], apps = votesFor("apply", key), mineApp = apps.some(v => v.name === me);
+  const mySent = AUD.mine.filter(x => x.role === r.id).length, vids = AUD.all.filter(x => x.role === r.id), adm = isAdmin();
+  return `<div class="rcard${w.length ? " taken" : ""}" data-rkey="${esc(key)}">
+    <h5>${esc(r.name)}</h5>${r.desc ? `<p>${esc(r.desc)}</p>` : ""}
+    ${w.length ? `<div class="cast-to mono">Rôle attribué</div><div class="cwho">${crewPeople(w)}</div>` : `<div class="apps">${apps.length ? `<div class="vfaces">${apps.map(v => `<span class="vf" title="${esc(v.name)}">${face(personOf(v.name))}</span>`).join("")}</div><small>${apps.length} candidat${apps.length > 1 ? "s" : ""}</small>` : `<small>Personne n'a encore postulé.</small>`}</div>`}
+    <div class="racts">
+      ${sc ? `<a class="btn" href="${esc(S.url(sc.path))}" target="_blank" rel="noopener" download>📄 Script</a>` : `<span class="btn" aria-disabled="true">📄 Script bientôt</span>`}
+      ${w.length ? "" : `<button class="btn vbtn" type="button" data-vote="apply" data-item="${esc(key)}" aria-pressed="${mineApp}">${mineApp ? "Candidat ✓" : "Je postule"}</button>
+      <label class="btn pri">🎬 ${mySent ? "Renvoyer une vidéo" : "Envoyer ma vidéo"}<input type="file" accept="video/*" hidden data-aud="${esc(r.id)}"></label>`}
+    </div>
+    <div class="prog" hidden><span></span></div>
+    ${mySent ? `<span class="sent">✓ ${mySent > 1 ? mySent + " vidéos envoyées" : "Vidéo envoyée"}, merci !</span>` : ""}
+    ${adm ? `<div class="racts"><label class="btn sm">${sc ? "Remplacer le script" : "Uploader le script"}<input type="file" accept="application/pdf,.pdf" hidden data-script="${esc(key)}"></label><button class="btn sm" type="button" data-vids="${esc(r.id)}">🎞 Vidéos (${vids.length})</button></div>` : ""}
+  </div>`;
+}
+async function uploadAud(input) {
+  const f = input.files[0], role = input.dataset.aud; input.value = "";
+  if (!f || !need()) return;
+  if (f.size > 50 * 1024 * 1024) return toast("Vidéo trop lourde (50 Mo max). Filme en 720p ou plus court.");
+  const ext = ((f.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4").slice(0, 5);
+  const rnd = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, "0")).join("");
+  const path = `${slug(CONFIG.filmChosen)}/${slug(role)}/${rnd}.${ext.length >= 2 ? ext : "mp4"}`;
+  const box = input.closest(".rcard"), pr = box.querySelector(".prog"); pr.hidden = false; box.setAttribute("data-up-busy", "");
+  try {
+    await S.upload(path, f, p => pr.firstElementChild.style.width = (p * 100) + "%", "auditions");
+    const r = await S.rpc("colo_audition_add", {p_name: me, p_hash: myHash, p_scen: CONFIG.filmChosen, p_role: role, p_path: path});
+    if (r === "code") { logout(); render(); showGate(); return toast(ERR.code); }
+    const key = `${CONFIG.filmChosen}:${role}`, id = `apply:${key}:${slug(me)}`;
+    if (!D.votes.some(v => v.id === id)) await S.put("votes", {id, kind: "apply", item: key, name: me}).catch(() => {});
+    toast("Vidéo envoyée ! Seuls Mathilde et Jérémy la verront.");
+  } catch (e) { toast(e.status === 404 ? "La base n'est pas encore prête pour les vidéos : préviens Jérémy." : "L'envoi a échoué, réessaie avec une bonne connexion."); }
+  box.removeAttribute("data-up-busy"); await refresh();
+}
+function openVids(role) {
+  const s = ALLS().find(x => x.id === CONFIG.filmChosen), r = s && s.roles.find(x => x.id === role), list = AUD.all.filter(x => x.role === role);
+  $("#dlgViT").textContent = "Vidéos · " + (r ? r.name : role);
+  $("#dlgViL").innerHTML = list.length ? list.map(v => `<div class="vid"><div class="vh"><span class="cp">${av(v.name)}<span>${esc(v.name)}</span></span><span class="mono mute" style="font-size:12px">${new Date(v.created_at).toLocaleString("fr-FR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})}</span></div>
+    <video controls preload="metadata" playsinline src="${esc(S.aurl(v.path))}"></video>
+    <div class="vh"><button class="btn sm pri" type="button" data-give="${esc(v.name)}" data-grole="${esc(r ? r.name : "")}">Attribuer le rôle à ${esc(v.name.split(" ")[0])}</button><a class="btn sm" href="${esc(S.aurl(v.path))}" target="_blank" rel="noopener" download>Télécharger</a><button class="btn sm danger" type="button" data-viddel="${esc(v.id)}">Supprimer</button></div></div>`).join("") : `<p class="mute">Aucune vidéo reçue pour ce rôle pour l'instant.</p>`;
+  if (!$("#dlgVids").open) $("#dlgVids").showModal();
+}
+document.addEventListener("change", e => { if (e.target.dataset.aud) uploadAud(e.target); });
+document.addEventListener("click", async e => {
+  const v = e.target.closest("[data-vids]"); if (v && isAdmin()) return openVids(v.dataset.vids);
+  const g = e.target.closest("[data-give]");
+  if (g && isAdmin()) {
+    const n = g.dataset.give, role = g.dataset.grole; if (!role || !confirm(`Attribuer « ${role} » à ${n} ?`)) return;
+    await refresh(true);
+    const cast = {...CAST(), [n]: {role, desc: (CAST()[n] || {}).desc || "", side: "act"}};
+    if (await adm("set", {key: "config", data: {...(C.config || {}), cast}}, "Rôle attribué")) $("#dlgVids").close();
+    return;
+  }
+  const d = e.target.closest("[data-viddel]");
+  if (d && isAdmin()) {
+    if (!confirm("Supprimer cette vidéo de la liste ?")) return;
+    try { await S.rpc("colo_audition_del", {p_hash: myHash, p_id: d.dataset.viddel}); toast("Vidéo supprimée"); } catch { toast("La suppression n'est pas passée"); }
+    const role = AUD.all.find(x => x.id === d.dataset.viddel)?.role; await refresh(); if (role) openVids(role);
+  }
+});
 const SCRIPT = () => (C.config && C.config.script) || {};
 function chosenHtml(s, vs) {
   const c = CREW[s.id] || {}, cast = c.cast || [], adm = isAdmin(), sc = SCRIPT()[s.id];
   const whoFor = name => { const r = cast.find(x => norm(x.role) === norm(name)); return [...(r ? crewNames(r.who) : []), ...Object.entries(CAST()).filter(([, v]) => norm(v.role) === norm(name)).map(([n]) => n)]; };
-  const roles = s.roles.length ? `<div class="rcards">${s.roles.map(r => { const w = whoFor(r.name); return `<div class="rcard"><h5>${esc(r.name)}</h5>${r.desc ? `<p>${esc(r.desc)}</p>` : ""}${w.length ? `<div class="cwho">${crewPeople(w)}</div>` : ""}</div>`; }).join("")}</div>` : `<p class="mute">Les rôles arrivent bientôt.</p>`;
+  const roles = s.roles.length ? `<div class="howto"><div><b>Choisis tes rôles</b>Postule sur un ou plusieurs personnages : ta photo apparaît sous chaque rôle.</div><div><b>Télécharge le script</b>Chaque personnage a son script en PDF, à lire avant de tourner.</div><div><b>Joue-le face caméra</b>Filme-toi avec ton téléphone (50 Mo max, filme en 720p ou fais court).</div><div><b>Envoie ta vidéo</b>Seuls Mathilde et Jérémy la voient. Ils choisissent, puis les rôles attribués s'affichent ici.</div></div>
+    <div class="rcards">${s.roles.map(r => roleCard(s, r, whoFor(r.name))).join("")}</div>` : `<p class="mute">Les rôles arrivent bientôt.</p>`;
   const when = sc && sc.at ? new Date(sc.at).toLocaleDateString("fr-FR", {day: "numeric", month: "long"}) : "";
   const script = `<div class="script"><span class="ico">PDF</span><span class="tx">${sc ? `Le script du film<small>${esc(sc.name || "script.pdf")}${when ? " · mis en ligne le " + when : ""}</small>` : `Le script arrive bientôt<small>Il sera téléchargeable ici dès qu'il est prêt.</small>`}</span>
     ${sc ? `<a class="btn pri" href="${esc(S.url(sc.path))}" target="_blank" rel="noopener">Lire le script</a>` : ""}
@@ -1391,7 +1490,7 @@ function chosenHtml(s, vs) {
     <h3 class="serif">${esc(s.title)}</h3>
     ${s.short ? `<p>${esc(s.short)}</p><details class="long"><summary>Lire le scénario détaillé</summary><p>${esc(s.pitch)}</p></details>` : `<p>${esc(s.pitch)}</p>`}
     <div class="fsec"><div class="fsec-h"><h4 class="mono">Les rôles</h4>${adm ? `<button class="btn sm" type="button" data-roles="${esc(s.id)}">✎ Modifier les rôles</button>` : ""}</div>${roles}</div>
-    <div class="fsec"><div class="fsec-h"><h4 class="mono">Le script</h4></div>${script}</div>
+    <div class="fsec"><div class="fsec-h"><h4 class="mono">Le scénario complet</h4></div>${script}</div>
   </article>`;
 }
 function announceFilm(s) {
@@ -1906,7 +2005,7 @@ async function uploadScript(input) {
   if (!f || !isAdmin()) return;
   if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) return toast("Choisis un fichier PDF.");
   if (f.size > 50 * 1024 * 1024) return toast("PDF trop lourd (50 Mo max).");
-  const path = `scripts/${id}-${Date.now()}.pdf`;
+  const path = `scripts/${id.replace(/[^a-z0-9-]/gi, "-")}-${Date.now()}.pdf`;
   toast("Envoi du script…");
   try { await S.upload(path, new File([f], f.name, {type: "application/pdf"}), () => {}); }
   catch { return toast("L'envoi a échoué, réessaie."); }
