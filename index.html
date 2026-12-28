@@ -1302,6 +1302,14 @@ addEventListener("pointerup", () => {
 });
 document.addEventListener("keydown", e => { if (!$("#ringStage") || !$("#p-le-film").classList.contains("on") || e.target.closest("input,textarea,select,dialog")) return; if (e.key === "ArrowRight") ringGo(RING.cur + 1, true); if (e.key === "ArrowLeft") ringGo(RING.cur - 1, true); });
 const ROLE_IDEAS = [
+  ["Le propriétaire", "Reçoit la bande depuis plus de dix ans et ne s'en est toujours pas remis. Compte les verres, interdit les chaussures sur le parquet et soupire plus fort que la pompe de la piscine. Sous la mauvaise humeur se cache un cœur en or. Très, très loin dessous."],
+  ["Le bourgeois", "A réussi, et tient à ce que tout le monde le sache. Le rosé est « buvable », le château « charmant pour le prix », la piscine « un peu petite, non ? ». Arrive en Tesla, repart avec les restes."],
+  ["Le dépressif", "Son boulot coule, son ex est partie avec le chien et sa famille l'a mis en sourdine sur WhatsApp. Il est venu « pour se changer les idées ». Il les change surtout pour les autres, en pire."],
+  ["L'influenceur·se", "Douze mille abonnés, zéro conversation. Refait son plongeon jusqu'à la prise parfaite, connaît l'heure exacte du coucher de soleil mais pas le prénom de son voisin de table. Intense en tout, surtout en stories."],
+  ["Le couple parfait", "Mariés, deux enfants, un labrador et un compte Instagram commun. Sourires éclatants à table, règlements de comptes à voix basse dans le cellier. Personne n'est dupe, tout le monde fait semblant."],
+  ["Le pique-assiette", "N'a payé ni sa part ni le pain, mais trouve le comté « un peu jeune ». Toujours le premier à table, jamais là pour la vaisselle."],
+  ["La pièce rapportée", "Nouvelle moitié de l'un d'eux, ne connaît personne et découvre en direct dix ans de private jokes. Sourit beaucoup. Note tout."],
+  ["Le Peter Pan", "Veut refaire la colo de 2020 à l'identique : jeux à boire, bombe dans la piscine, coucher à 6 h. Seul problème, il est le seul à ne pas avoir vieilli."],
   ["L'organisateur", "A tout prévu dans un tableur à 14 onglets. Sauf que les autres viendraient."],
   ["La rancunière", "N'a rien oublié de la première colo. Rien. Elle a même gardé les captures d'écran."],
   ["Le pacificateur", "Veut que tout le monde s'aime. Ressert du rosé dès qu'une dispute commence."],
@@ -1317,7 +1325,6 @@ const ROLE_IDEAS = [
   ["Le maître-nageur", "Surveille la piscine depuis son transat, sifflet au cou et rosé à la main."],
   ["La complotiste", "Persuadée que le château est hanté et que le tirage des chambres était truqué."],
   ["Le sommelier", "Fait tourner le vin dans son verre, parle de « notes de sous-bois ». Achète du cubi."],
-  ["L'influenceuse", "Refait chaque plat trois fois pour sa story. Le dîner refroidit, les likes montent."],
   ["Le voisin", "Débarque à chaque dispute avec un gâteau et beaucoup trop de questions."],
   ["Le chef cuistot", "Promet un dîner gastronomique, sert des pâtes au beurre à 23 h 30."],
   ["La reine du Loup-Garou", "Ne perd jamais aux jeux de société. Ne pardonne jamais non plus."],
