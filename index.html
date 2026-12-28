@@ -770,13 +770,15 @@ html.has3d #p-accueil .hero-top,html.has3d #p-accueil .stage{display:none}
 .h3d-cap.on span::after{transform:none}
 .h3d-cap.on b,.h3d-cap.on p{clip-path:inset(-20% -10% -30% -10%);transform:none}
 /* sortie : la page glisse par-dessus le château, qui recule et s'assombrit */
-.h3d{height:390vh;background:#070b16}
+.h3d{height:calc(100vh - var(--hh,0px));min-height:560px;background:#070b16}
+.h3d-stick{position:relative!important;top:auto!important;height:100%!important}
+.h3d-hint{gap:12px}
 .h3d-stick{transform-origin:50% 0;will-change:transform}
 .h3d-dim{position:absolute;inset:0;background:#070b16;opacity:0;pointer-events:none}
-html.has3d #p-accueil>.wrap{position:relative;z-index:3;margin-top:-62vh;padding-top:clamp(40px,6vw,72px)}
+html.has3d #p-accueil>.wrap{position:relative;z-index:3;margin-top:-80px;padding-top:clamp(40px,6vw,72px)}
 html.has3d #p-accueil>.wrap::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background:var(--bg);border-radius:clamp(22px,3vw,40px) clamp(22px,3vw,40px) 0 0;box-shadow:0 -24px 70px rgba(8,12,28,.28)}
 html.has3d #p-accueil>.wrap::after{content:'';position:absolute;top:14px;left:50%;width:44px;height:4px;margin-left:-22px;border-radius:4px;background:rgba(20,22,30,.14)}
-@media(max-width:760px){.h3d{height:350vh}html.has3d #p-accueil>.wrap{margin-top:-55vh}}
+@media(max-width:760px){.h3d{height:calc(92vh - var(--hh,0px))}.h3d-hint{display:flex!important}.h3d-ui{grid-template-rows:auto 1fr auto!important}.h3d-bot{order:3!important;margin-top:0!important;flex-direction:column-reverse;align-items:flex-start;gap:10px;padding-bottom:40px}}
 @media (prefers-reduced-motion:reduce){.h3d-t .ch,.h3d-k,.h3d-lead,.h3d-moods,.h3d-hint,.h3d-bar{transform:none!important;opacity:1!important;transition:none!important}.h3d-cap b,.h3d-cap p{clip-path:none;transform:none}}
 html.has3d .spot{display:none}
 .h3d-stick,#c3d{contain:strict}
@@ -859,18 +861,13 @@ section.page.has-cv{padding-top:0}
           <h1 class="h3d-t" aria-label="Colo covid"><span class="w">Colo</span> <i class="w">covid</i></h1><span class="h3d-rule" aria-hidden="true"></span>
           <p class="h3d-lead">Il y a sept ans, on s'était juré d'y revenir. Bonne nouvelle : le château n'a pas changé. Mauvaise nouvelle : nous, si.</p>
         </div>
-        <div class="h3d-caps" aria-live="polite">
-          <div class="h3d-cap" data-a=".16" data-b=".42"><span class="mono">01 · La piscine</span><b>Douze mètres d'eau turquoise.</b><p>Et à peu près autant de mauvaises décisions prévues au bord.</p></div>
-          <div class="h3d-cap" data-a=".5" data-b=".74"><span class="mono">02 · Les tours</span><b>Deux tours, deux flèches.</b><p>Et toujours pas de wifi au dernier étage. On a vérifié, en 2020.</p></div>
-          <div class="h3d-cap" data-a=".82" data-b="1.01"><span class="mono">03 · Le domaine</span><b>Trois nuits, vingt-deux personnes.</b><p>Assez de place pour s'éviter, jamais assez pour s'ennuyer.</p></div>
-        </div>
+        <div></div>
         <div class="h3d-bot">
           <div class="h3d-moods mono" role="group" aria-label="Heure de la journée">
             <button type="button" data-m="matin">Matin</button><button type="button" data-m="midi">Midi</button><button type="button" data-m="dore" aria-pressed="true">Heure dorée</button><button type="button" data-m="nuit">Nuit</button>
           </div>
-          <span class="h3d-hint mono" aria-hidden="true">Fais défiler <i></i></span>
+          <span class="h3d-hint mono" aria-hidden="true"><svg width="34" height="14" viewBox="0 0 34 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 2 1 7l5 5M28 2l5 5-5 5M1 7h32"/></svg> Glisse pour faire le tour</span>
         </div>
-        <div class="h3d-bar" aria-hidden="true"><i></i></div>
       </div>
     </div>
   </div>
@@ -1960,7 +1957,7 @@ function chosenHtml(s, vs) {
   const others = {...c, cast: cast.filter(r => !s.roles.some(x => norm(x.name) === norm(r.role)))};
   return `<article class="sc chosen" data-vid="${esc(s.id)}">
     <div class="poster has-art">
-      <a class="pst-art" href="covers/affiche.jpg?v=2" target="_blank" rel="noopener" title="Voir l'affiche en grand"><img src="covers/affiche.jpg?v=2" alt="L'affiche du film avec les vingt-deux de la bande" loading="lazy" decoding="async"></a>
+      <a class="pst-art" href="covers/affiche.jpg?v=3" target="_blank" rel="noopener" title="Voir l'affiche en grand"><img src="covers/affiche.jpg?v=3" alt="L'affiche du film : le château dessiné au trait et les objets du week-end" loading="lazy" decoding="async"></a>
       <div class="pst-body">
       <div class="pst-top mono"><span class="win-badge">★ Le film retenu · ${vs.length} vote${vs.length > 1 ? "s" : ""}</span><span>${esc(s.genre)} · ${esc(s.dur)}</span></div>
       <span class="pst-k mono">Colo covid présente</span>
@@ -3244,13 +3241,11 @@ const H3D = (() => {
     if (!document.getElementById("p-accueil").classList.contains("on")) return;
     if (!hhOk) { hh(); hhOk = document.querySelector("header").offsetHeight > 0; }
     const r = box.getBoundingClientRect(), span = box.offsetHeight - (innerHeight - HH);
-    const raw = Math.min(1, Math.max(0, -r.top / Math.max(1, span))), p = Math.min(1, raw / END), e = Math.max(0, (raw - END) / (1 - END));
-    if (api) { api.setProgress(p); api.pause(e > .985); }
-    stick.style.transform = e > 0 ? `translateY(${(-e * 6).toFixed(2)}vh) scale(${(1 - e * .07).toFixed(4)})` : ""; dim.style.opacity = (e * .7).toFixed(3);
-    const op = Math.max(0, 1 - p / .14); top.style.opacity = String(op); top.style.transform = `translateY(${-p * 260}px)`;
+    const p = Math.min(1, Math.max(0, -r.top / Math.max(1, box.offsetHeight)));
+    if (api) api.pause(p > .97);
+    const op = Math.max(0, 1 - p / .5); top.style.opacity = String(op); top.style.transform = `translateY(${-p * 120}px)`;
     if (innerWidth <= 760) { bot.style.opacity = String(op); bot.style.visibility = op < .02 ? "hidden" : ""; } else { bot.style.opacity = ""; bot.style.visibility = ""; }
-    caps.forEach(c => c.classList.toggle("on", p >= +c.dataset.a && p < +c.dataset.b));
-    bar.style.setProperty("--p", p.toFixed(3)); box.classList.toggle("scrolled", p > .02);
+    box.classList.toggle("scrolled", p > .02);
   }
   addEventListener("scroll", onScroll, { passive: true });
   box.querySelectorAll(".h3d-moods button").forEach(b => b.addEventListener("click", () => {
@@ -3264,7 +3259,7 @@ const H3D = (() => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     sc.onload = () => {
       try {
-        api = window.Castle3D.init(document.getElementById("c3d"), { onReady() { box.classList.add("ready"); setTimeout(() => box.classList.add("go"), reduce ? 0 : 2300); } });
+        api = window.Castle3D.init(document.getElementById("c3d"), { orbit: true, dragTarget: stick, onReady() { box.classList.add("ready"); setTimeout(() => box.classList.add("go"), reduce ? 0 : 2300); } });
         if (!api) throw new Error("webgl"); window.__c3d = api;
         if (reduce) api.skipIntro();
         api.setMood(mood, true); onScroll();
@@ -3275,7 +3270,7 @@ const H3D = (() => {
   }
   return { boot, onScroll };
 })();
-const H3D_V = "4";
+const H3D_V = "5";
 if (document.getElementById("p-accueil").classList.contains("on") || !location.hash || location.hash === "#accueil") H3D.boot();
 addEventListener("hashchange", () => { if (location.hash === "#accueil" || !location.hash) { H3D.boot(); requestAnimationFrame(H3D.onScroll); } });
 
