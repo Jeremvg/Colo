@@ -488,6 +488,36 @@ button.dcard{cursor:pointer}button.dcard:hover{box-shadow:5px 5px 0 var(--blue)}
 .vids .vid{border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px}
 .vids video{width:100%;max-height:50vh;border-radius:10px;background:#000}
 .vids .vh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bd-sum{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.bd-sum div{border:1px solid var(--ink);border-radius:14px;padding:10px 16px;background:var(--card)}
+.bd-sum b{display:block;font:400 34px/1 'Instrument Serif',serif;color:var(--blue)}
+.bd-sum span{font-size:12px;color:var(--mute)}
+.bd-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 18px}
+.bd-bar .chip{border:1px solid var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;background:var(--card);cursor:pointer}
+.bd-bar .chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.bd-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+.bd-nav a{font-size:12px;border:1px dashed var(--line);border-radius:999px;padding:4px 10px;color:inherit;text-decoration:none}
+.bd-nav a b{color:var(--blue);font-weight:500}
+.bd-role{border-top:1px solid var(--ink);padding:22px 0 30px;scroll-margin-top:80px}
+.bd-rh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 20px;align-items:flex-start}
+.bd-rh h3{font:400 clamp(28px,4.5vw,40px)/1.05 'Instrument Serif',serif}
+.bd-rh p{font-size:14px;color:var(--mute);max-width:640px;margin-top:4px}
+.bd-st{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bd-st .tag{font:500 11px 'Geist Mono',monospace;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.bd-st .tag.ok{background:var(--blue);color:#fff;border-color:var(--blue)}
+.bd-wait{font-size:13px;color:var(--mute);margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bd-vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px;margin-top:14px}
+.bd-v{border:1px solid var(--ink);border-radius:16px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.bd-v.win{border-color:var(--blue);box-shadow:6px 6px 0 var(--blue)}
+.bd-v video{width:100%;aspect-ratio:9/12;max-height:420px;background:#111318;display:block;object-fit:contain}
+.bd-v .vb{padding:10px 12px 12px;display:grid;gap:8px}
+.bd-v .vt{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bd-v .stars{display:flex;gap:2px}
+.bd-v .stars button{border:0;background:none;font-size:22px;line-height:1;padding:0 1px;cursor:pointer;color:var(--line)}
+.bd-v .stars button.on{color:#F2B53A}
+.bd-v textarea{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:var(--bg);resize:vertical;min-height:52px}
+.bd-v .va{display:flex;flex-wrap:wrap;gap:6px}
+.bd-empty{font-size:14px;color:var(--mute);margin-top:12px}
 </style>
 </head>
 <body>
@@ -500,6 +530,7 @@ button.dcard{cursor:pointer}button.dcard:hover{box-shadow:5px 5px 0 var(--blue)}
       <a href="#activites">Activités</a>
       <a href="#le-film">Le film</a>
       <a href="#chambres">Chambres</a>
+      <a href="#casting" id="navCast" hidden>Casting</a>
       <a href="#admin" id="navAdmin" hidden>Admin</a>
     </nav>
     <button class="me" id="meBtn" type="button">Tu es : <b id="meName">choisir</b></button>
@@ -651,6 +682,15 @@ button.dcard{cursor:pointer}button.dcard:hover{box-shadow:5px 5px 0 var(--blue)}
 </section>
 
 <!-- ADMIN -->
+<section class="page" id="p-casting">
+  <div class="wrap">
+    <div class="head">
+      <h2>Casting</h2>
+      <p>Réservé à Mathilde et Jérémy. Les vidéos reçues, rangées par rôle. Notes et commentaires restent entre vous deux.</p>
+    </div>
+    <div id="board"></div>
+  </div>
+</section>
 <section class="page" id="p-admin">
   <div class="wrap">
     <div class="head">
@@ -967,6 +1007,7 @@ const S = CONFIG.supabaseUrl && CONFIG.supabaseKey ? (() => {
       } else if (fn === "colo_audition_add") { if (!check()) return "code"; d.aud ||= []; d.aud.push({id: "a" + Date.now(), scenario: a.p_scen, role: a.p_role, name: a.p_name, path: a.p_path, created_at: new Date().toISOString()}); out = "ok"; }
       else if (fn === "colo_my_auditions") { out = check() ? (d.aud || []).filter(x => x.name === a.p_name) : []; }
       else if (fn === "colo_auditions") { if (d.pins["Jérémy Vignola"] !== a.p_hash && d.pins["Mathilde Santus"] !== a.p_hash) E("pas_admin"); out = [...(d.aud || [])].reverse(); }
+      else if (fn === "colo_audition_note") { if (d.pins["Jérémy Vignola"] !== a.p_hash && d.pins["Mathilde Santus"] !== a.p_hash) E("pas_admin"); const x = (d.aud || []).find(y => y.id === a.p_id); if (x) { x.stars = a.p_stars >= 1 && a.p_stars <= 5 ? a.p_stars : null; x.note = String(a.p_note || "").slice(0, 1000); } out = "ok"; }
       else if (fn === "colo_audition_del") { if (d.pins["Jérémy Vignola"] !== a.p_hash && d.pins["Mathilde Santus"] !== a.p_hash) E("pas_admin"); d.aud = (d.aud || []).filter(x => x.id !== a.p_id); out = "ok"; }
       else if (fn === "colo_admin") {
         if (d.pins["Jérémy Vignola"] !== a.p_hash && d.pins["Mathilde Santus"] !== a.p_hash) E("pas_admin");
@@ -1092,7 +1133,8 @@ function render() {
   $("#nbPeople").textContent = PEOPLE.length + " invités";
   $("#tPeople").textContent = PEOPLE.length;
   $("#meName").textContent = me || "choisir";
-  $("#navAdmin").hidden = !isAdmin();
+  $("#navAdmin").hidden = !isAdmin(); $("#navCast").hidden = !isAdmin() || !CONFIG.filmChosen;
+  renderBoard();
   window.renderMem?.();
   renderAdmin(true);
   renderRooms();
@@ -1447,6 +1489,54 @@ async function uploadAud(input) {
   } catch (e) { toast(e.status === 404 ? "La base n'est pas encore prête pour les vidéos : préviens Jérémy." : "L'envoi a échoué, réessaie avec une bonne connexion."); }
   box.removeAttribute("data-up-busy"); await refresh();
 }
+let BD = {filter: "all"};
+function renderBoard() {
+  const el = $("#board"); if (!el) return;
+  if (!isAdmin()) { el.innerHTML = `<p class="mute">Page réservée à Mathilde et Jérémy.</p>`; return; }
+  const s = ALLS().find(x => x.id === CONFIG.filmChosen);
+  if (!s) { el.innerHTML = `<p class="mute">Choisis d'abord le film dans l'admin.</p>`; return; }
+  if (el.querySelector("textarea:focus") || el.querySelector("video:not([paused])") && [...el.querySelectorAll("video")].some(v => !v.paused)) return; // ne pas couper une note ou une lecture
+  if (!AUD.ok) { el.innerHTML = `<p class="mute">La base n'est pas encore prête pour les vidéos : lance le script SQL des castings.</p>`; return; }
+  const cast = CAST(), castOf = name => Object.entries(cast).filter(([, v]) => norm(v.role) === norm(name)).map(([n]) => n);
+  const rows = s.roles.map(r => {
+    const key = `${s.id}:${r.id}`, vids = AUD.all.filter(v => v.role === r.id).sort((a, b) => (b.stars || 0) - (a.stars || 0) || b.created_at.localeCompare(a.created_at));
+    const apps = votesFor("apply", key).map(v => v.name), noVid = apps.filter(n => !vids.some(v => v.name === n));
+    return {r, key, vids, apps, noVid, who: castOf(r.name)};
+  });
+  const shown = rows.filter(x => BD.filter === "all" || (BD.filter === "vids" && x.vids.length) || (BD.filter === "todo" && !x.who.length));
+  const nV = AUD.all.length, nP = new Set([...AUD.all.map(v => v.name), ...D.votes.filter(v => v.kind === "apply").map(v => v.name)]).size, nA = rows.filter(x => x.who.length).length;
+  el.innerHTML = `<div class="bd-sum"><div><b>${nV}</b><span>vidéo${nV > 1 ? "s" : ""} reçue${nV > 1 ? "s" : ""}</span></div><div><b>${nP}</b><span>personne${nP > 1 ? "s" : ""} en lice</span></div><div><b>${nA} / ${rows.length}</b><span>rôles attribués</span></div></div>
+    <div class="bd-bar"><span class="note">Afficher :</span>${[["all", "Tous les rôles"], ["vids", "Avec vidéos"], ["todo", "À attribuer"]].map(([k, l]) => `<button class="chip" type="button" data-bdf="${k}" aria-pressed="${BD.filter === k}">${l}</button>`).join("")}<button class="btn sm" type="button" data-bdreload>↻ Actualiser</button></div>
+    <div class="bd-nav">${rows.map(x => `<a href="#casting" data-bdjump="${esc(x.r.id)}">${esc(x.r.name)} <b>${x.vids.length}</b></a>`).join("")}</div>
+    ${shown.map(x => `<section class="bd-role" id="bd-${esc(x.r.id)}">
+      <div class="bd-rh"><div><h3>${esc(x.r.name)}</h3>${x.r.desc ? `<p>${esc(x.r.desc)}</p>` : ""}</div>
+        <div class="bd-st">${x.who.length ? `<span class="tag ok">Attribué</span>${crewPeople(x.who)}` : `<span class="tag">À attribuer</span>`}<span class="tag">${x.vids.length} vidéo${x.vids.length > 1 ? "s" : ""}</span><span class="tag">${x.apps.length} candidat${x.apps.length > 1 ? "s" : ""}</span></div></div>
+      ${x.noVid.length ? `<div class="bd-wait">Ont postulé sans vidéo : ${crewPeople(x.noVid)}</div>` : ""}
+      ${x.vids.length ? `<div class="bd-vids">${x.vids.map(v => `<div class="bd-v${x.who.includes(v.name) ? " win" : ""}" data-vid-id="${esc(v.id)}">
+        <video controls preload="metadata" playsinline src="${esc(S.aurl(v.path))}"></video>
+        <div class="vb"><div class="vt"><span class="cp">${av(v.name)}<span>${esc(v.name)}</span></span><span class="mono mute" style="font-size:11px">${new Date(v.created_at).toLocaleString("fr-FR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})}</span></div>
+          <div class="stars" role="group" aria-label="Note">${[1, 2, 3, 4, 5].map(k => `<button type="button" class="${(v.stars || 0) >= k ? "on" : ""}" data-star="${k}" aria-label="${k} étoile${k > 1 ? "s" : ""}">★</button>`).join("")}</div>
+          <textarea data-note placeholder="Votre avis (visible par vous deux seulement)" maxlength="1000">${esc(v.note || "")}</textarea>
+          <div class="va">${x.who.includes(v.name) ? `<span class="btn sm pri" aria-disabled="true">✓ A le rôle</span>` : `<button class="btn sm pri" type="button" data-give="${esc(v.name)}" data-grole="${esc(x.r.name)}">Attribuer le rôle</button>`}<a class="btn sm" href="${esc(S.aurl(v.path))}" target="_blank" rel="noopener" download>Télécharger</a><button class="btn sm danger" type="button" data-viddel="${esc(v.id)}">Supprimer</button></div></div>
+      </div>`).join("")}</div>` : `<p class="bd-empty">Aucune vidéo reçue pour ce rôle.</p>`}
+    </section>`).join("") || `<p class="bd-empty">Aucun rôle dans ce filtre.</p>`}`;
+}
+async function saveNote(card, stars) {
+  const id = card.dataset.vidId, v = AUD.all.find(x => x.id === id); if (!v) return;
+  const st = stars ?? v.stars ?? null, note = card.querySelector("[data-note]").value.trim();
+  try { await S.rpc("colo_audition_note", {p_hash: myHash, p_id: id, p_stars: st, p_note: note}); v.stars = st; v.note = note; toast("Enregistré"); }
+  catch { toast("Pas enregistré : le script SQL des castings est-il à jour ?"); }
+}
+document.addEventListener("click", e => {
+  const f = e.target.closest("[data-bdf]"); if (f) { BD.filter = f.dataset.bdf; return renderBoard(); }
+  if (e.target.closest("[data-bdreload]")) return refresh();
+  const j = e.target.closest("[data-bdjump]"); if (j) { e.preventDefault(); if (BD.filter !== "all") { BD.filter = "all"; renderBoard(); } $("#bd-" + j.dataset.bdjump)?.scrollIntoView({behavior: "smooth"}); return; }
+  const st = e.target.closest("[data-star]");
+  if (st && isAdmin()) { const card = st.closest(".bd-v"), v = AUD.all.find(x => x.id === card.dataset.vidId), k = +st.dataset.star, nv = v && v.stars === k ? null : k;
+    card.querySelectorAll("[data-star]").forEach(b => b.classList.toggle("on", nv && +b.dataset.star <= nv)); saveNote(card, nv); }
+});
+document.addEventListener("input", e => { if (!e.target.matches?.("#board [data-note]")) return; const card = e.target.closest(".bd-v"); clearTimeout(card._t); card._t = setTimeout(() => saveNote(card), 1200); });
+document.addEventListener("focusout", e => { if (e.target.matches?.("#board [data-note]")) { const card = e.target.closest(".bd-v"), v = AUD.all.find(x => x.id === card.dataset.vidId); if (v && (v.note || "") !== e.target.value.trim()) saveNote(card); } });
 function openVids(role) {
   const s = ALLS().find(x => x.id === CONFIG.filmChosen), r = s && s.roles.find(x => x.id === role), list = AUD.all.filter(x => x.role === role);
   $("#dlgViT").textContent = "Vidéos · " + (r ? r.name : role);
@@ -1463,14 +1553,14 @@ document.addEventListener("click", async e => {
     const n = g.dataset.give, role = g.dataset.grole; if (!role || !confirm(`Attribuer « ${role} » à ${n} ?`)) return;
     await refresh(true);
     const cast = {...CAST(), [n]: {role, desc: (CAST()[n] || {}).desc || "", side: "act"}};
-    if (await adm("set", {key: "config", data: {...(C.config || {}), cast}}, "Rôle attribué")) $("#dlgVids").close();
+    if (await adm("set", {key: "config", data: {...(C.config || {}), cast}}, "Rôle attribué")) { if ($("#dlgVids").open) $("#dlgVids").close(); renderBoard(); }
     return;
   }
   const d = e.target.closest("[data-viddel]");
   if (d && isAdmin()) {
     if (!confirm("Supprimer cette vidéo de la liste ?")) return;
     try { await S.rpc("colo_audition_del", {p_hash: myHash, p_id: d.dataset.viddel}); toast("Vidéo supprimée"); } catch { toast("La suppression n'est pas passée"); }
-    const role = AUD.all.find(x => x.id === d.dataset.viddel)?.role; await refresh(); if (role) openVids(role);
+    const role = AUD.all.find(x => x.id === d.dataset.viddel)?.role; await refresh(); if (role && $("#dlgVids").open) openVids(role);
   }
 });
 const SCRIPT = () => (C.config && C.config.script) || {};
@@ -2130,7 +2220,7 @@ $("#propAct").addEventListener("submit", async e => {
 });
 
 /* ---------- navigation ---------- */
-const routes = ["accueil", "la-bande", "activites", "le-film", "chambres", "admin"];
+const routes = ["accueil", "la-bande", "activites", "le-film", "chambres", "casting", "admin"];
 function route() {
   const r = routes.includes(location.hash.slice(1)) ? location.hash.slice(1) : "accueil";
   for (const id of routes) $("#p-" + id).classList.toggle("on", id === r);
